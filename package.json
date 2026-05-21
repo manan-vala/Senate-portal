@@ -7,9 +7,13 @@
   "scripts": {
     "lint": "node --check models/index.js"
   },
-  "keywords": ["senate", "mongoose"],
+  "keywords": [
+    "senate",
+    "mongoose"
+  ],
   "license": "ISC",
   "dependencies": {
-    "mongoose": "^8.15.0"
+    "mongoose": "^8.15.0",
+    "multer": "^2.1.1"
   }
 }
