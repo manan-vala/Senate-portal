@@ -24,3 +24,10 @@ export const authorizeRoles = (...roles) => {
     next();
   };
 };
+
+export const blockCampusJanta = (req, res, next) => {
+  if (req.user && req.user.role === 'campus_janta') {
+    return res.status(403).json({ message: 'Campus Janta role is not allowed to access agenda routes' });
+  }
+  next();
+};

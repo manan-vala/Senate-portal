@@ -1,0 +1,103 @@
+import Minutes from '../models/Minutes.js';
+import Agenda from '../models/Agenda.js';
+import SenateMeeting from '../models/SenateMeeting.js';
+import { markCompleted } from './senateMeetingController.js';
+
+export const listMinutes = async (req, res) => {
+  try {
+    if (req.user && req.user.role === 'vp') {
+      const all = await Minutes.find({}).sort({ createdAt: -1 });
+      return res.json(all);
+    }
+
+    const published = await Minutes.find({ isPublished: true }).sort({ publishedAt: -1 });
+    res.json(published);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export const generateMinutes = async (req, res) => {
+  try {
+    const { senateId } = req.params;
+    const meeting = await SenateMeeting.findById(senateId);
+    if (!meeting) return res.status(404).json({ message: 'Meeting not found' });
+
+    // Aggregate agendas for the meeting and build minutes items
+    const agendas = await Agenda.find({ senate: senateId }).sort({ itemNumber: 1 }).lean();
+    if (!agendas || agendas.length === 0) {
+      return res.status(400).json({ message: 'No agendas found for this meeting' });
+    }
+
+    const items = agendas.map(a => ({
+      itemNumber: a.itemNumber || null,
+      agendaTitle: a.title,
+      discussion: a.discussionNotes || '',
+      consensus: a.consensus || '',
+      planOfAction: a.planOfAction || '',
+      agenda: a._id,
+    }));
+
+    const rawAiOutput = 'AI generation placeholder: merged discussion notes.';
+
+    let minutes = await Minutes.findOne({ senate: senateId });
+    if (minutes) {
+      minutes.items = items;
+      minutes.rawAiOutput = rawAiOutput;
+      minutes.isPublished = false;
+      minutes.publishedAt = undefined;
+      minutes = await minutes.save();
+    } else {
+      minutes = await Minutes.create({ senate: senateId, items, rawAiOutput });
+    }
+
+    res.status(201).json(minutes);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
+export const getMinutesForMeeting = async (req, res) => {
+  try {
+    const { senateId } = req.params;
+    const minutes = await Minutes.findOne({ senate: senateId }).populate('items.agenda', 'title agendaId');
+    if (!minutes) return res.status(404).json({ message: 'Minutes not found for this meeting' });
+
+    if (!minutes.isPublished && !(req.user && req.user.role === 'vp')) {
+      return res.status(403).json({ message: 'Minutes not published' });
+    }
+
+    res.json(minutes);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export const publishMinutes = async (req, res) => {
+  try {
+    const minutes = await Minutes.findById(req.params.id);
+    if (!minutes) return res.status(404).json({ message: 'Minutes not found' });
+
+    minutes.isPublished = true;
+    minutes.publishedAt = new Date();
+    const updated = await minutes.save();
+
+    // Attempt to mark meeting completed; swallow error but return minutes
+    try {
+      await markCompleted(updated.senate);
+    } catch (e) {
+      // If markCompleted fails (e.g., meeting not in scheduled state), do not block publishing
+    }
+
+    res.json(updated);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
+export default {
+  listMinutes,
+  generateMinutes,
+  getMinutesForMeeting,
+  publishMinutes,
+};
