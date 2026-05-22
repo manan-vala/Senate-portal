@@ -1,0 +1,216 @@
+import Agenda from '../models/Agenda.js';
+import SenateMeeting from '../models/SenateMeeting.js';
+
+export const createAgenda = async (req, res) => {
+	try {
+		const { title, description, category, boardOrConstituency, senate } = req.body;
+
+		if (!title || !description || !category || !boardOrConstituency || !senate) {
+			return res.status(400).json({ message: 'Missing required fields' });
+		}
+
+		const meeting = await SenateMeeting.findById(senate);
+		if (!meeting) return res.status(404).json({ message: 'Associated meeting not found' });
+		if (meeting.status !== 'open') return res.status(400).json({ message: 'Submissions are not open for this meeting' });
+
+		const agenda = new Agenda({
+			title,
+			description,
+			category,
+			boardOrConstituency,
+			senate,
+			submittedBy: req.user._id,
+		});
+
+		const created = await agenda.save();
+		res.status(201).json(created);
+	} catch (error) {
+		res.status(400).json({ message: error.message });
+	}
+};
+
+export const getAgendas = async (req, res) => {
+	try {
+		const { meetingId } = req.query;
+
+		// If meetingId provided, VP sees all agendas for that meeting; others see their own only
+		if (meetingId) {
+			const filter = { senate: meetingId };
+			if (!(req.user && req.user.role === 'vp')) {
+				filter.submittedBy = req.user._id;
+			}
+			const agendas = await Agenda.find(filter).sort({ createdAt: -1 });
+			return res.json(agendas);
+		}
+
+		if (req.user && req.user.role === 'vp') {
+			const all = await Agenda.find({}).sort({ createdAt: -1 });
+			return res.json(all);
+		}
+
+		// Default: return agendas submitted by the user
+		const mine = await Agenda.find({ submittedBy: req.user._id }).sort({ createdAt: -1 });
+		res.json(mine);
+	} catch (error) {
+		res.status(500).json({ message: error.message });
+	}
+};
+
+export const getAgendaById = async (req, res) => {
+	try {
+		const agenda = await Agenda.findById(req.params.id).populate('submittedBy', 'name email role').populate('senate');
+		if (!agenda) return res.status(404).json({ message: 'Agenda not found' });
+		// Ownership filter: VP sees all; submitter sees own; others blocked
+		if (req.user && req.user.role === 'vp') return res.json(agenda);
+		if (req.user && agenda.submittedBy && agenda.submittedBy._id.toString() === req.user._id) return res.json(agenda);
+		return res.status(403).json({ message: 'Not authorized to view this agenda' });
+	} catch (error) {
+		res.status(500).json({ message: error.message });
+	}
+};
+
+export const getStats = async (req, res) => {
+	try {
+		// Aggregate counts by status and by category
+		const statusAgg = await Agenda.aggregate([
+			{ $group: { _id: '$status', count: { $sum: 1 } } }
+		]);
+
+		const categoryAgg = await Agenda.aggregate([
+			{ $group: { _id: '$category', count: { $sum: 1 } } }
+		]);
+
+		const status = statusAgg.reduce((acc, cur) => ({ ...acc, [cur._id]: cur.count }), {});
+		const category = categoryAgg.reduce((acc, cur) => ({ ...acc, [cur._id]: cur.count }), {});
+
+		res.json({ status, category });
+	} catch (error) {
+		res.status(500).json({ message: error.message });
+	}
+};
+
+export const updateAgenda = async (req, res) => {
+	try {
+		const agenda = await Agenda.findById(req.params.id);
+		if (!agenda) return res.status(404).json({ message: 'Agenda not found' });
+
+		const isVP = req.user && req.user.role === 'vp';
+		const isSubmitter = req.user && agenda.submittedBy.toString() === req.user._id;
+
+		// Submitter editable fields (only while status = 'submitted')
+		if (isSubmitter && agenda.status === 'submitted') {
+			const { title, description, category, boardOrConstituency } = req.body;
+			if (title) agenda.title = title;
+			if (description) agenda.description = description;
+			if (category) agenda.category = category;
+			if (boardOrConstituency) agenda.boardOrConstituency = boardOrConstituency;
+			const updated = await agenda.save();
+			return res.json(updated);
+		}
+
+		// VP actions: assign itemNumber, set status, vpRemarks, merge, discussion notes
+		if (isVP) {
+			const { itemNumber, vpRemarks, status, mergedInto, discussionNotes, consensus, planOfAction } = req.body;
+			if (typeof itemNumber === 'number') agenda.itemNumber = itemNumber;
+			if (vpRemarks !== undefined) agenda.vpRemarks = vpRemarks;
+			if (status) {
+				if (!['submitted', 'under_review', 'accepted', 'rejected', 'merged'].includes(status)) {
+					return res.status(400).json({ message: 'Invalid status' });
+				}
+				agenda.status = status;
+			}
+			if (mergedInto) agenda.mergedInto = mergedInto;
+			if (discussionNotes !== undefined) agenda.discussionNotes = discussionNotes;
+			if (consensus !== undefined) agenda.consensus = consensus;
+			if (planOfAction !== undefined) agenda.planOfAction = planOfAction;
+
+			const updated = await agenda.save();
+			return res.json(updated);
+		}
+
+		return res.status(403).json({ message: 'Not authorized to update this agenda' });
+	} catch (error) {
+		res.status(400).json({ message: error.message });
+	}
+};
+
+export const deleteAgenda = async (req, res) => {
+	try {
+		const agenda = await Agenda.findById(req.params.id);
+		if (!agenda) return res.status(404).json({ message: 'Agenda not found' });
+
+		const isVP = req.user && req.user.role === 'vp';
+		const isSubmitter = req.user && agenda.submittedBy.toString() === req.user._id;
+
+		if (isSubmitter && agenda.status === 'submitted') {
+			await agenda.deleteOne();
+			return res.json({ message: 'Agenda removed' });
+		}
+
+		if (isVP) {
+			await agenda.deleteOne();
+			return res.json({ message: 'Agenda removed by VP' });
+		}
+
+		return res.status(403).json({ message: 'Not authorized to delete this agenda' });
+	} catch (error) {
+		res.status(500).json({ message: error.message });
+	}
+};
+
+export const reviewAgenda = async (req, res) => {
+	try {
+		const agenda = await Agenda.findById(req.params.id);
+		if (!agenda) return res.status(404).json({ message: 'Agenda not found' });
+
+		// Only VP reaches here via route-level authorizeRoles
+		const { action, itemNumber, mergedInto, vpRemarks } = req.body;
+
+		if (!action || !['accept', 'reject', 'merge'].includes(action)) {
+			return res.status(400).json({ message: 'Invalid action. Use accept, reject or merge.' });
+		}
+
+		if (action === 'accept') {
+			agenda.status = 'accepted';
+			if (typeof itemNumber === 'number') agenda.itemNumber = itemNumber;
+		} else if (action === 'reject') {
+			agenda.status = 'rejected';
+		} else if (action === 'merge') {
+			if (!mergedInto) return res.status(400).json({ message: 'mergedInto id is required for merge action' });
+			agenda.status = 'merged';
+			agenda.mergedInto = mergedInto;
+		}
+
+		if (vpRemarks !== undefined) agenda.vpRemarks = vpRemarks;
+
+		const updated = await agenda.save();
+		res.json(updated);
+	} catch (error) {
+		res.status(400).json({ message: error.message });
+	}
+};
+
+export const addDiscussion = async (req, res) => {
+	try {
+		const agenda = await Agenda.findById(req.params.id);
+		if (!agenda) return res.status(404).json({ message: 'Agenda not found' });
+
+		const { discussionNotes, consensus, planOfAction } = req.body;
+		if (discussionNotes !== undefined) agenda.discussionNotes = discussionNotes;
+		if (consensus !== undefined) agenda.consensus = consensus;
+		if (planOfAction !== undefined) agenda.planOfAction = planOfAction;
+
+		const updated = await agenda.save();
+		res.json(updated);
+	} catch (error) {
+		res.status(400).json({ message: error.message });
+	}
+};
+
+export default {
+	createAgenda,
+	getAgendas,
+	getAgendaById,
+	updateAgenda,
+	deleteAgenda,
+};

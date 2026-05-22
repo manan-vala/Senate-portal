@@ -5,6 +5,9 @@ import { fileURLToPath } from 'url';
 import connectDB from './config/db.js';
 import senateMeetingRoutes from './routes/senateMeetingRoutes.js';
 import userRoutes from './routes/userRoutes.js';
+import agendaRoutes from './routes/agendaRoutes.js';
+import minutesRoutes from './routes/minutesRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -22,6 +25,9 @@ app.use(express.json());
 // Routes
 app.use('/api/senate-meetings', senateMeetingRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/agendas', agendaRoutes);
+app.use('/api/minutes', minutesRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 app.get('/', (req, res) => {
   res.send('Senate Portal API is running...');

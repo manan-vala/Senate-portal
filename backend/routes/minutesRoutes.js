@@ -1,0 +1,24 @@
+import express from 'express';
+import {
+  listMinutes,
+  generateMinutes,
+  getMinutesForMeeting,
+  publishMinutes,
+} from '../controllers/MinutesController.js';
+import { protect, authorizeRoles } from '../middleware/authMiddleware.js';
+
+const router = express.Router();
+
+// Published MoM archive. VP sees drafts as well.
+router.get('/', protect, listMinutes);
+
+// VP only - triggers AI generation (placeholder)
+router.post('/generate/:senateId', protect, authorizeRoles('vp'), generateMinutes);
+
+// Get MoM for a specific meeting. Non-VP only get published MoM.
+router.get('/:senateId', protect, getMinutesForMeeting);
+
+// VP only - publish minutes; marks meeting as completed
+router.patch('/:id/publish', protect, authorizeRoles('vp'), publishMinutes);
+
+export default router;

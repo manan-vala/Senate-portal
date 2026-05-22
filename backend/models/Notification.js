@@ -24,10 +24,10 @@ const notificationSchema = new mongoose.Schema({
   // Dynamic reference to link the notification to its origin entity
   relatedEntity: {
     entityId: { type: mongoose.Schema.Types.ObjectId, refPath: 'relatedEntity.entityType' },
-    entityType: {
-      type: String,
-      enum: ['SenateMeeting', 'Agenda', 'CampusIssue']
-    }
+      entityType: {
+        type: String,
+        enum: ['SenateMeeting', 'Agenda', 'CampusIssue', 'Minutes']
+      }
   },
   isRead: {
     type: Boolean,
