@@ -6,7 +6,8 @@ import {
   updateUserRole,
   toggleUserStatus,
 } from '../controllers/userController.js';
-import { protect, authorizeRoles } from '../middleware/authMiddleware.js';
+import { protect } from '../middleware/authMiddleware.js';
+import { roleMiddleware } from '../middleware/roleMiddleware.js';
 
 const router = express.Router();
 
@@ -15,8 +16,8 @@ router.get('/profile', protect, getUserProfile);
 router.patch('/profile', protect, updateUserProfile);
 
 // (VP Only) - Admin Management
-router.get('/', protect, authorizeRoles('vp'), getAllUsers);
-router.patch('/:id/role', protect, authorizeRoles('vp'), updateUserRole);
-router.patch('/:id/status', protect, authorizeRoles('vp'), toggleUserStatus);
+router.get('/', protect, roleMiddleware('vp'), getAllUsers);
+router.patch('/:id/role', protect, roleMiddleware('vp'), updateUserRole);
+router.patch('/:id/status', protect, roleMiddleware('vp'), toggleUserStatus);
 
 export default router;

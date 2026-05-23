@@ -8,6 +8,7 @@ import userRoutes from './routes/userRoutes.js';
 import agendaRoutes from './routes/agendaRoutes.js';
 import minutesRoutes from './routes/minutesRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
+import { notFound, errorHandler } from './middleware/error.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -35,6 +36,10 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.get('/', (req, res) => {
   res.send('Senate Portal API is running...');
 });
+
+// Global error handling
+app.use(notFound);
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 

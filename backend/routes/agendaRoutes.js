@@ -9,32 +9,33 @@ import {
   reviewAgenda,
   addDiscussion,
 } from '../controllers/AgendaController.js';
-import { protect, authorizeRoles, blockCampusJanta } from '../middleware/authMiddleware.js';
+import { protect } from '../middleware/authMiddleware.js';
+import { roleMiddleware } from '../middleware/roleMiddleware.js';
 
 const router = express.Router();
 
-// Create an agenda (senator/gs/vp) - campus_janta blocked
-router.post('/', protect, blockCampusJanta, createAgenda);
+// Create an agenda (vp/gs/senator)
+router.post('/', protect, roleMiddleware('vp', 'gs', 'senator'), createAgenda);
 
-// List agendas. VP sees all; senator/gs see own only - campus_janta blocked
-router.get('/', protect, blockCampusJanta, getAgendas);
+// List agendas. VP sees all; gs/senator see own only
+router.get('/', protect, roleMiddleware('vp', 'gs', 'senator'), getAgendas);
 
 // VP only - aggregate stats
-router.get('/stats', protect, authorizeRoles('vp'), getStats);
+router.get('/stats', protect, roleMiddleware('vp'), getStats);
 
-// Get single agenda - campus_janta blocked; ownership checked in controller
-router.get('/:id', protect, blockCampusJanta, getAgendaById);
+// Get single agenda - ownership checked in controller
+router.get('/:id', protect, roleMiddleware('vp', 'gs', 'senator'), getAgendaById);
 
 // Update agenda (submitter editable while submitted; VP may perform some actions via review endpoint)
-router.patch('/:id', protect, blockCampusJanta, updateAgenda);
+router.patch('/:id', protect, roleMiddleware('vp', 'gs', 'senator'), updateAgenda);
 
 // Delete agenda (submitter when submitted OR VP)
-router.delete('/:id', protect, blockCampusJanta, deleteAgenda);
+router.delete('/:id', protect, roleMiddleware('vp', 'gs', 'senator'), deleteAgenda);
 
 // VP only - review (accept/reject/merge) and assign item number
-router.patch('/:id/review', protect, authorizeRoles('vp'), reviewAgenda);
+router.patch('/:id/review', protect, roleMiddleware('vp'), reviewAgenda);
 
 // VP only - post-meeting discussion notes
-router.patch('/:id/discussion', protect, authorizeRoles('vp'), addDiscussion);
+router.patch('/:id/discussion', protect, roleMiddleware('vp'), addDiscussion);
 
 export default router;

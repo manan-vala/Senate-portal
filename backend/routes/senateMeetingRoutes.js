@@ -13,7 +13,8 @@ import {
   removeAnnouncement,
   deleteMeeting
 } from '../controllers/senateMeetingController.js';
-import { protect, authorizeRoles } from '../middleware/authMiddleware.js';
+import { protect } from '../middleware/authMiddleware.js';
+import { roleMiddleware } from '../middleware/roleMiddleware.js';
 
 const router = express.Router();
 
@@ -22,19 +23,19 @@ router.get('/upcoming', getUpcoming);
 router.get('/stats', getStats);
 
 // Protected Routes (All Roles)
-router.get('/', protect, authorizeRoles('vp', 'senator', 'gs', 'campus_janta'), getMeetings);
-router.get('/:id', protect, authorizeRoles('vp', 'senator', 'gs', 'campus_janta'), getMeetingById);
+router.get('/', protect, roleMiddleware('vp', 'senator', 'gs', 'campus_janta'), getMeetings);
+router.get('/:id', protect, roleMiddleware('vp', 'senator', 'gs', 'campus_janta'), getMeetingById);
 
 // Protected Routes (VP Only)
-router.post('/', protect, authorizeRoles('vp'), createMeeting);
-router.patch('/:id', protect, authorizeRoles('vp'), updateMeeting);
-router.delete('/:id', protect, authorizeRoles('vp'), deleteMeeting);
+router.post('/', protect, roleMiddleware('vp'), createMeeting);
+router.patch('/:id', protect, roleMiddleware('vp'), updateMeeting);
+router.delete('/:id', protect, roleMiddleware('vp'), deleteMeeting);
 
-router.patch('/:id/open', protect, authorizeRoles('vp'), openSubmissions);
-router.patch('/:id/close', protect, authorizeRoles('vp'), closeSubmissions);
-router.patch('/:id/schedule', protect, authorizeRoles('vp'), scheduleConfirmed);
+router.patch('/:id/open', protect, roleMiddleware('vp'), openSubmissions);
+router.patch('/:id/close', protect, roleMiddleware('vp'), closeSubmissions);
+router.patch('/:id/schedule', protect, roleMiddleware('vp'), scheduleConfirmed);
 
-router.post('/:id/announcements', protect, authorizeRoles('vp'), addAnnouncement);
-router.delete('/:id/announcements/:announcementIndex', protect, authorizeRoles('vp'), removeAnnouncement);
+router.post('/:id/announcements', protect, roleMiddleware('vp'), addAnnouncement);
+router.delete('/:id/announcements/:announcementIndex', protect, roleMiddleware('vp'), removeAnnouncement);
 
 export default router;

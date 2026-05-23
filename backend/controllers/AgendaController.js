@@ -169,7 +169,7 @@ export const reviewAgenda = async (req, res) => {
 		const agenda = await Agenda.findById(req.params.id);
 		if (!agenda) return res.status(404).json({ message: 'Agenda not found' });
 
-		// Only VP reaches here via route-level authorizeRoles
+		// Only VP reaches here via route-level roleMiddleware
 		const { action, itemNumber, mergedInto, vpRemarks } = req.body;
 
 		if (!action || !['accept', 'reject', 'merge'].includes(action)) {

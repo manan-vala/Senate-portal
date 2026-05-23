@@ -36,7 +36,7 @@ export const markRead = async (req, res) => {
     const notification = await Notification.findById(id);
     if (!notification)
       return res.status(404).json({ message: "Notification not found" });
-    if (notification.recipient.toString() !== req.user._id)
+    if (notification.recipient.toString() !== req.user._id.toString())
       return res.status(403).json({ message: "Not authorized" });
 
     await notification.markAsRead();
