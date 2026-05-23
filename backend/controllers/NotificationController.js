@@ -89,7 +89,8 @@ export const announceMeetingNotifications = async (req, res) => {
       target = "all",
       roles = [],
       recipients = [],
-      eventTypes = ["submission", "deadline", "meeting"],
+      // supported event types: submission_open, submission_closed, deadline, meeting, minutes
+      eventTypes = ["submission_open", "deadline", "meeting"],
     } = req.body;
     if (!senateId)
       return res.status(400).json({ message: "senateId is required" });
@@ -99,10 +100,17 @@ export const announceMeetingNotifications = async (req, res) => {
 
     // Build messages per requested eventTypes
     const msgs = [];
-    if (eventTypes.includes("submission")) {
+    if (eventTypes.includes("submission_open")) {
       msgs.push({
         title: `Agenda submissions open: ${meeting.title}`,
         message: `Agenda submissions are open from ${new Date(meeting.submissionStartDate).toLocaleString()} to ${new Date(meeting.submissionDeadline).toLocaleString()} for ${meeting.title} (Meeting ${meeting.meetingNumber}).`,
+        type: "MEETING_ANNOUNCEMENT",
+      });
+    }
+    if (eventTypes.includes("submission_closed")) {
+      msgs.push({
+        title: `Agenda submissions closed: ${meeting.title}`,
+        message: `Agenda submissions for ${meeting.title} (Meeting ${meeting.meetingNumber}) are now closed. Thank you for your submissions.`,
         type: "MEETING_ANNOUNCEMENT",
       });
     }

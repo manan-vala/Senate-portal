@@ -29,6 +29,9 @@ app.use('/api/agendas', agendaRoutes);
 app.use('/api/minutes', minutesRoutes);
 app.use('/api/notifications', notificationRoutes);
 
+// Serve uploaded files
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
 app.get('/', (req, res) => {
   res.send('Senate Portal API is running...');
 });

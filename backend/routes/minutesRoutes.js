@@ -4,8 +4,10 @@ import {
   generateMinutes,
   getMinutesForMeeting,
   publishMinutes,
+  uploadMinutesFile,
 } from '../controllers/MinutesController.js';
 import { protect, authorizeRoles } from '../middleware/authMiddleware.js';
+import uploadDocument from '../middleware/uploadpdf.js';
 
 const router = express.Router();
 
@@ -20,5 +22,8 @@ router.get('/:senateId', protect, getMinutesForMeeting);
 
 // VP only - publish minutes; marks meeting as completed
 router.patch('/:id/publish', protect, authorizeRoles('vp'), publishMinutes);
+
+// VP only - upload minutes document (pdf/docx)
+router.post('/upload/:senateId', protect, authorizeRoles('vp'), uploadDocument.single('file'), uploadMinutesFile);
 
 export default router;

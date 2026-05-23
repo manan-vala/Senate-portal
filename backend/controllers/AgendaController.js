@@ -13,6 +13,12 @@ export const createAgenda = async (req, res) => {
 		if (!meeting) return res.status(404).json({ message: 'Associated meeting not found' });
 		if (meeting.status !== 'open') return res.status(400).json({ message: 'Submissions are not open for this meeting' });
 
+		// Only VP, GS and Senator are allowed to submit agendas
+		const allowedSubmitters = ['vp', 'gs', 'senator'];
+		if (!(req.user && allowedSubmitters.includes(req.user.role))) {
+			return res.status(403).json({ message: 'Not authorized to submit an agenda' });
+		}
+
 		const agenda = new Agenda({
 			title,
 			description,
@@ -62,7 +68,7 @@ export const getAgendaById = async (req, res) => {
 		if (!agenda) return res.status(404).json({ message: 'Agenda not found' });
 		// Ownership filter: VP sees all; submitter sees own; others blocked
 		if (req.user && req.user.role === 'vp') return res.json(agenda);
-		if (req.user && agenda.submittedBy && agenda.submittedBy._id.toString() === req.user._id) return res.json(agenda);
+		if (req.user && agenda.submittedBy && agenda.submittedBy._id.toString() === req.user._id.toString()) return res.json(agenda);
 		return res.status(403).json({ message: 'Not authorized to view this agenda' });
 	} catch (error) {
 		res.status(500).json({ message: error.message });
@@ -95,7 +101,7 @@ export const updateAgenda = async (req, res) => {
 		if (!agenda) return res.status(404).json({ message: 'Agenda not found' });
 
 		const isVP = req.user && req.user.role === 'vp';
-		const isSubmitter = req.user && agenda.submittedBy.toString() === req.user._id;
+		const isSubmitter = req.user && agenda.submittedBy.toString() === req.user._id.toString();
 
 		// Submitter editable fields (only while status = 'submitted')
 		if (isSubmitter && agenda.status === 'submitted') {
@@ -140,7 +146,7 @@ export const deleteAgenda = async (req, res) => {
 		if (!agenda) return res.status(404).json({ message: 'Agenda not found' });
 
 		const isVP = req.user && req.user.role === 'vp';
-		const isSubmitter = req.user && agenda.submittedBy.toString() === req.user._id;
+		const isSubmitter = req.user && agenda.submittedBy.toString() === req.user._id.toString();
 
 		if (isSubmitter && agenda.status === 'submitted') {
 			await agenda.deleteOne();
