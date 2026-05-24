@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 const userSchema = new mongoose.Schema(
   {
     microsoftId: { type: String, required: true, unique: true, trim: true },
+    tenantId: { type: String, trim: true, default: null },
     email: { 
       type: String, 
       required: true, 
@@ -15,6 +16,11 @@ const userSchema = new mongoose.Schema(
       } 
     },
     name: { type: String, required: true, trim: true, maxlength: 150 },
+    givenName: { type: String, trim: true, default: null },
+    surname: { type: String, trim: true, default: null },
+    jobTitle: { type: String, trim: true, default: null },
+    officeLocation: { type: String, trim: true, default: null },
+    photoUrl: { type: String, trim: true, default: null },
     role: { type: String, enum: ['vp', 'senator', 'gs', 'campus_janta'], default: 'campus_janta' },
     rollNumber: { type: String, trim: true, default: null },
     department: { type: String, trim: true, default: null },
@@ -33,5 +39,64 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.index({ role: 1, isActive: 1 });
+
+userSchema.statics.upsertMicrosoftUser = async function (profile, accessToken = null) {
+  const microsoftId = profile?.id || profile?.oid || profile?.sub;
+  if (!microsoftId) {
+    throw new Error('Microsoft profile is missing a stable id');
+  }
+
+  const email = String(
+    profile?.mail || profile?.userPrincipalName || profile?.preferredUsername || ''
+  ).trim().toLowerCase();
+
+  if (!email) {
+    throw new Error('Microsoft profile is missing an email address');
+  }
+
+  const displayName =
+    profile?.displayName ||
+    [profile?.givenName, profile?.surname].filter(Boolean).join(' ').trim() ||
+    email;
+
+  const update = {
+    microsoftId,
+    tenantId: profile?.tid || profile?.tenantId || null,
+    email,
+    name: displayName,
+    givenName: profile?.givenName || null,
+    surname: profile?.surname || null,
+    jobTitle: profile?.jobTitle || null,
+    officeLocation: profile?.officeLocation || null,
+    photoUrl: profile?.photoUrl || null,
+    lastLoginAt: new Date(),
+  };
+
+  if (accessToken) {
+    update.msAccessToken = accessToken;
+  }
+
+  return this.findOneAndUpdate(
+    { $or: [{ microsoftId }, { email }] },
+    {
+      $set: update,
+      $setOnInsert: {
+        isActive: true,
+        notificationPrefs: {
+          emailOnAgendaStatusChange: true,
+          emailOnNewAnnouncement: true,
+          emailOnMeetingScheduled: true,
+          emailOnMinutesPublished: true,
+        },
+      },
+    },
+    {
+      new: true,
+      upsert: true,
+      runValidators: true,
+      setDefaultsOnInsert: true,
+    }
+  ).select('-msAccessToken');
+};
 
 export default mongoose.model('User', userSchema);

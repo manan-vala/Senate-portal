@@ -33,11 +33,48 @@ export const updateUserProfile = async (req, res) => {
         };
       }
 
+      if (req.body.department !== undefined) {
+        user.department = req.body.department;
+      }
+
+      if (req.body.boardOrConstituency !== undefined) {
+        user.boardOrConstituency = req.body.boardOrConstituency;
+      }
+
+      if (req.body.jobTitle !== undefined) {
+        user.jobTitle = req.body.jobTitle;
+      }
+
+      if (req.body.officeLocation !== undefined) {
+        user.officeLocation = req.body.officeLocation;
+      }
+
       const updatedUser = await user.save();
       res.json(updatedUser);
     } else {
       res.status(404).json({ message: 'User not found in database. Create a real user to test updates.' });
     }
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
+export const syncMicrosoftProfile = async (req, res) => {
+  try {
+    const profile = {
+      id: req.user.microsoftId || req.body.microsoftId || req.user._id,
+      displayName: req.body.name || req.user.name,
+      givenName: req.body.givenName || null,
+      surname: req.body.surname || null,
+      mail: req.body.email || req.user.email,
+      userPrincipalName: req.body.email || req.user.email,
+      jobTitle: req.body.jobTitle || null,
+      officeLocation: req.body.officeLocation || null,
+      tenantId: req.body.tenantId || null,
+    };
+
+    const user = await User.upsertMicrosoftUser(profile, req.body.accessToken || null);
+    res.status(200).json(user);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }

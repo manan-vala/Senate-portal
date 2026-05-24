@@ -1,13 +1,26 @@
 
+import { verifyAuthToken } from '../utils/authToken.js';
+
 export const protect = async (req, res, next) => {
   try {
+    const authHeader = req.headers.authorization || req.headers.Authorization;
+    const bearerToken = typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+      ? authHeader.slice(7)
+      : req.headers['x-auth-token'];
+
+    if (bearerToken) {
+      req.user = verifyAuthToken(bearerToken);
+      return next();
+    }
+
     const mockRole = req.headers['x-mock-role'] || 'campus_janta';
-    
+
     req.user = {
-      _id: 'mock_user_id',
-      name: 'Mock User',
+      _id: req.headers['x-mock-user-id'] || 'mock_user_id',
+      microsoftId: req.headers['x-microsoft-id'] || null,
+      name: req.headers['x-user-name'] || 'Mock User',
       role: mockRole,
-      email: 'mock@iitg.ac.in'
+      email: req.headers['x-user-email'] || 'mock@iitg.ac.in'
     };
 
     next();
