@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Home, FileText, Calendar, BookOpen, Bell, Lock, Menu, X } from 'lucide-react';
 import './Navbar.css';
-import logo from '../assets/logo.png';
+import logo from '../../assets/logo.png';
 
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);

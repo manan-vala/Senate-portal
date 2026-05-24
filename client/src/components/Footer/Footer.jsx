@@ -1,7 +1,7 @@
 import React from 'react';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import './Footer.css';
-import logo from '../assets/logo.png';
+import logo from '../../assets/logo.png';
 
 const Footer = () => {
   return (
