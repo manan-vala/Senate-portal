@@ -1,0 +1,141 @@
+import User from '../models/User.js';
+import { signAuthToken } from '../utils/authToken.js';
+
+const MICROSOFT_GRAPH_SCOPES = [
+  'openid',
+  'profile',
+  'email',
+  'offline_access',
+  'User.Read',
+];
+
+const getMicrosoftAuthorizeUrl = () => {
+  const tenantId = process.env.MICROSOFT_GRAPH_TENANT_ID;
+  const clientId = process.env.MICROSOFT_GRAPH_CLIENT_ID;
+  const redirectUri = process.env.MICROSOFT_GRAPH_REDIRECT_URI;
+
+  if (!tenantId || !clientId || !redirectUri) {
+    throw new Error('Microsoft Graph configuration is incomplete');
+  }
+
+  const query = new URLSearchParams({
+    client_id: clientId,
+    response_type: 'code',
+    redirect_uri: redirectUri,
+    response_mode: 'query',
+    scope: MICROSOFT_GRAPH_SCOPES.join(' '),
+  });
+
+  return `https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/authorize?${query.toString()}`;
+};
+
+const exchangeCodeForToken = async (code) => {
+  const tenantId = process.env.MICROSOFT_GRAPH_TENANT_ID;
+  const clientId = process.env.MICROSOFT_GRAPH_CLIENT_ID;
+  const clientSecret = process.env.MICROSOFT_GRAPH_CLIENT_SECRET;
+  const redirectUri = process.env.MICROSOFT_GRAPH_REDIRECT_URI;
+
+  const body = new URLSearchParams({
+    client_id: clientId,
+    client_secret: clientSecret,
+    grant_type: 'authorization_code',
+    code,
+    redirect_uri: redirectUri,
+    scope: MICROSOFT_GRAPH_SCOPES.join(' '),
+  });
+
+  const response = await fetch(
+    `https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: body.toString(),
+    }
+  );
+
+  const tokenData = await response.json();
+  if (!response.ok) {
+    throw new Error(tokenData.error_description || 'Failed to exchange Microsoft authorization code');
+  }
+
+  return tokenData;
+};
+
+const fetchMicrosoftProfile = async (accessToken) => {
+  const response = await fetch(
+    'https://graph.microsoft.com/v1.0/me?$select=id,displayName,givenName,surname,mail,userPrincipalName,jobTitle,officeLocation,tenantId',
+    {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    }
+  );
+
+  const profile = await response.json();
+  if (!response.ok) {
+    throw new Error(profile.error?.message || 'Failed to fetch Microsoft profile');
+  }
+
+  return profile;
+};
+
+export const redirectToMicrosoftLogin = (req, res) => {
+  try {
+    res.redirect(getMicrosoftAuthorizeUrl());
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export const handleMicrosoftCallback = async (req, res) => {
+  try {
+    const { code, error, error_description: errorDescription } = req.query;
+
+    if (error) {
+      return res.status(400).json({ message: errorDescription || error });
+    }
+
+    if (!code) {
+      return res.status(400).json({ message: 'Missing Microsoft authorization code' });
+    }
+
+    const tokenData = await exchangeCodeForToken(code);
+    const microsoftProfile = await fetchMicrosoftProfile(tokenData.access_token);
+
+    const user = await User.upsertMicrosoftUser(microsoftProfile, tokenData.access_token);
+    const authToken = signAuthToken({
+      _id: user._id.toString(),
+      microsoftId: user.microsoftId,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+    });
+
+    res.json({
+      message: 'Microsoft login successful',
+      token: authToken,
+      user,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export const getCurrentMicrosoftUser = async (req, res) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: 'Not authorized' });
+    }
+
+    const user = await User.findById(req.user._id).select('-msAccessToken');
+    if (user) {
+      return res.json(user);
+    }
+
+    return res.json(req.user);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};

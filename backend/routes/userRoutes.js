@@ -2,6 +2,7 @@ import express from 'express';
 import {
   getUserProfile,
   updateUserProfile,
+  syncMicrosoftProfile,
   getAllUsers,
   updateUserRole,
   toggleUserStatus,
@@ -14,6 +15,7 @@ const router = express.Router();
 // (All Roles) - Self Management
 router.get('/profile', protect, getUserProfile);
 router.patch('/profile', protect, updateUserProfile);
+router.post('/profile/sync', protect, syncMicrosoftProfile);
 
 // (VP Only) - Admin Management
 router.get('/', protect, roleMiddleware('vp'), getAllUsers);
