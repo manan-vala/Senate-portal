@@ -120,8 +120,8 @@ export const updateAgenda = async (req, res) => {
 		const isVP = req.user && req.user.role === 'vp';
 		const isSubmitter = req.user && agenda.submittedBy.toString() === req.user._id.toString();
 
-		// Submitter editable fields (only while status = 'submitted')
-		if (isSubmitter && agenda.status === 'submitted') {
+		// Submitter editable fields (submitter may edit their agenda)
+		if (isSubmitter) {
 			const { title, description, boardOrConstituency } = req.body;
 			if (title) agenda.title = title;
 			if (description) agenda.description = description;
@@ -174,7 +174,7 @@ export const deleteAgenda = async (req, res) => {
 		const isVP = req.user && req.user.role === 'vp';
 		const isSubmitter = req.user && agenda.submittedBy.toString() === req.user._id.toString();
 
-		if (isSubmitter && agenda.status === 'submitted') {
+		if (isSubmitter) {
 			await agenda.deleteOne();
 			return res.json({ message: 'Agenda removed' });
 		}

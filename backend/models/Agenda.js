@@ -107,7 +107,7 @@ agendaSchema.pre("save", function (next) {
   next();
 });
 
-// Only users with role 'senator' or 'gs' may submit agendas.
+// Only users with role 'senator', 'gs' or 'vp' may submit agendas.
 agendaSchema.pre('validate', async function enforceSubmitterRole(next) {
   try {
     if (!this.submittedBy) return next();
@@ -120,9 +120,9 @@ agendaSchema.pre('validate', async function enforceSubmitterRole(next) {
       return next(new Error('Submitting user not found'));
     }
 
-    if (!['senator', 'gs'].includes(user.role)) {
-      this.invalidate('submittedBy', 'Only users with role senator or gs may submit agendas');
-      return next(new Error('Only users with role senator or gs may submit agendas'));
+    if (!['senator', 'gs', 'vp'].includes(user.role)) {
+      this.invalidate('submittedBy', 'Only users with role senator, gs or vp may submit agendas');
+      return next(new Error('Only users with role senator, gs or vp may submit agendas'));
     }
 
     return next();
