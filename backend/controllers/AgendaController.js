@@ -1,5 +1,6 @@
 import Agenda from '../models/Agenda.js';
 import SenateMeeting from '../models/SenateMeeting.js';
+import mongoose from 'mongoose';
 
 export const createAgenda = async (req, res) => {
 	try {
@@ -9,7 +10,17 @@ export const createAgenda = async (req, res) => {
 			return res.status(400).json({ message: 'Missing required fields' });
 		}
 
-		const meeting = await SenateMeeting.findById(senate);
+		// Accept either a MongoDB ObjectId or a meeting number
+		let meeting = null;
+		if (senate && mongoose.Types.ObjectId.isValid(senate)) {
+			meeting = await SenateMeeting.findById(senate);
+		}
+		if (!meeting) {
+			const meeNum = Number(senate);
+			if (!Number.isNaN(meeNum)) {
+				meeting = await SenateMeeting.findOne({ meetingNumber: meeNum });
+			}
+		}
 		if (!meeting) return res.status(404).json({ message: 'Associated meeting not found' });
 		if (meeting.status !== 'open') return res.status(400).json({ message: 'Submissions are not open for this meeting' });
 
@@ -19,11 +30,18 @@ export const createAgenda = async (req, res) => {
 			return res.status(403).json({ message: 'Not authorized to submit an agenda' });
 		}
 
+		// Attach uploaded files (if any)
+		const files = req.files || {};
+		const mainDocument = files.document && files.document[0] ? `/uploads/pdfs/${files.document[0].filename}` : null;
+		const supportingFiles = files.supporting ? files.supporting.map(f => `/uploads/pdfs/${f.filename}`) : [];
+
 		const agenda = new Agenda({
 			title,
 			description,
 			boardOrConstituency,
-			senate,
+			senate: meeting._id,
+			mainDocument,
+			supportingFiles,
 			submittedBy: req.user._id,
 		});
 
@@ -108,6 +126,16 @@ export const updateAgenda = async (req, res) => {
 			if (title) agenda.title = title;
 			if (description) agenda.description = description;
 			if (boardOrConstituency) agenda.boardOrConstituency = boardOrConstituency;
+
+			// Allow submitter to update files as well
+			const files = req.files || {};
+			if (files.document && files.document[0]) {
+				agenda.mainDocument = `/uploads/pdfs/${files.document[0].filename}`;
+			}
+			if (files.supporting) {
+				agenda.supportingFiles = files.supporting.map(f => `/uploads/pdfs/${f.filename}`);
+			}
+
 			const updated = await agenda.save();
 			return res.json(updated);
 		}
