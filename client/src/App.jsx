@@ -7,9 +7,7 @@ function App() {
   return (
     <div className="app-container">
       <Navbar />
-      <main className="main-content">
-        {/* Placeholder for the rest of the application */}
-      </main>
+      
       <Footer />
     </div>
   );
