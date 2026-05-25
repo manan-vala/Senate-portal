@@ -60,8 +60,10 @@ const Footer = () => {
 
       <div className="footer-bottom">
         <div className="footer-bottom-left">
-          <img src="/swc.png" alt="SWC Logo" className="swc-logo" />
-          <span>2026 @Students' Web Committee</span>
+          <a href="https://swc.iitg.ac.in/swc" target="_blank" rel="noopener noreferrer" className="footer-swc-link">
+            <img src="/swc.png" alt="SWC Logo" className="swc-logo" />
+            <span>2026 @Students' Web Committee</span>
+          </a>
         </div>
         <div className="footer-bottom-right">
           <span>© 2025 All Rights Reserved</span>
