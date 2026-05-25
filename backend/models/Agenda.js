@@ -18,8 +18,7 @@ const agendaSchema = new mongoose.Schema(
       type: String,
       required: false,
     },
-
-    category: {
+    BoardOrConstituency: {
       type: String,
       enum: [
         "Academic",
@@ -31,13 +30,9 @@ const agendaSchema = new mongoose.Schema(
         "Finance",
         "Welfare",
         "Administrative",
+        "Senate",
         "Other",
       ],
-      required: true,
-    },
-
-    boardOrConstituency: {
-      type: String,
       required: true,
     },
 

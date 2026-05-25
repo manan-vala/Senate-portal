@@ -3,9 +3,9 @@ import SenateMeeting from '../models/SenateMeeting.js';
 
 export const createAgenda = async (req, res) => {
 	try {
-		const { title, description, category, boardOrConstituency, senate } = req.body;
+		const { title, description, boardOrConstituency, senate } = req.body;
 
-		if (!title || !description || !category || !boardOrConstituency || !senate) {
+		if (!title || !description || !boardOrConstituency || !senate) {
 			return res.status(400).json({ message: 'Missing required fields' });
 		}
 
@@ -22,7 +22,6 @@ export const createAgenda = async (req, res) => {
 		const agenda = new Agenda({
 			title,
 			description,
-			category,
 			boardOrConstituency,
 			senate,
 			submittedBy: req.user._id,
@@ -77,19 +76,19 @@ export const getAgendaById = async (req, res) => {
 
 export const getStats = async (req, res) => {
 	try {
-		// Aggregate counts by status and by category
+		// Aggregate counts by status and by boardOrConstituency
 		const statusAgg = await Agenda.aggregate([
 			{ $group: { _id: '$status', count: { $sum: 1 } } }
 		]);
 
-		const categoryAgg = await Agenda.aggregate([
-			{ $group: { _id: '$category', count: { $sum: 1 } } }
+		const boardAgg = await Agenda.aggregate([
+			{ $group: { _id: '$boardOrConstituency', count: { $sum: 1 } } }
 		]);
 
 		const status = statusAgg.reduce((acc, cur) => ({ ...acc, [cur._id]: cur.count }), {});
-		const category = categoryAgg.reduce((acc, cur) => ({ ...acc, [cur._id]: cur.count }), {});
+		const boardOrConstituency = boardAgg.reduce((acc, cur) => ({ ...acc, [cur._id]: cur.count }), {});
 
-		res.json({ status, category });
+		res.json({ status, boardOrConstituency });
 	} catch (error) {
 		res.status(500).json({ message: error.message });
 	}
@@ -105,10 +104,9 @@ export const updateAgenda = async (req, res) => {
 
 		// Submitter editable fields (only while status = 'submitted')
 		if (isSubmitter && agenda.status === 'submitted') {
-			const { title, description, category, boardOrConstituency } = req.body;
+			const { title, description, boardOrConstituency } = req.body;
 			if (title) agenda.title = title;
 			if (description) agenda.description = description;
-			if (category) agenda.category = category;
 			if (boardOrConstituency) agenda.boardOrConstituency = boardOrConstituency;
 			const updated = await agenda.save();
 			return res.json(updated);
