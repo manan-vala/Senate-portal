@@ -51,4 +51,4 @@ const minutesSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.model('Minutes', minutesSchema);
+export default mongoose.models.Minutes || mongoose.model('Minutes', minutesSchema);

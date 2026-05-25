@@ -9,13 +9,14 @@ const agendaSchema = new mongoose.Schema(
 
     title: {
       type: String,
-      required: true,
+      required: false,
       maxlength: 200,
+
     },
 
     description: {
       type: String,
-      required: true,
+      required: false,
     },
 
     category: {
@@ -126,4 +127,4 @@ agendaSchema.pre('validate', async function enforceSubmitterRole(next) {
   }
 });
 
-export default mongoose.model('Agenda', agendaSchema);
+export default mongoose.models.Agenda || mongoose.model('Agenda', agendaSchema);

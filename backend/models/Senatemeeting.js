@@ -66,4 +66,4 @@ senateMeetingSchema.virtual("isSubmissionOpen").get(function () {
   );
 });
 
-export default mongoose.model('SenateMeeting', senateMeetingSchema);
+export default mongoose.models.SenateMeeting || mongoose.model('SenateMeeting', senateMeetingSchema);

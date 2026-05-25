@@ -61,4 +61,4 @@ notificationSchema.statics.send = function sendNotification({ recipient, title, 
   return this.create({ recipient, title, message, type, relatedEntity });
 };
 
-export default mongoose.model('Notification', notificationSchema);
+export default mongoose.models.Notification || mongoose.model('Notification', notificationSchema);
