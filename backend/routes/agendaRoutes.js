@@ -11,11 +11,21 @@ import {
 } from '../controllers/AgendaController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { roleMiddleware } from '../middleware/roleMiddleware.js';
+import uploadDocument from '../middleware/uploadpdf.js';
 
 const router = express.Router();
 
-// Create an agenda (vp/gs/senator)
-router.post('/', protect, roleMiddleware('vp', 'gs', 'senator'), createAgenda);
+// Create an agenda (vp/gs/senator) - accept one main document and multiple supporting files
+router.post(
+  '/',
+  protect,
+  roleMiddleware('vp', 'gs', 'senator'),
+  uploadDocument.fields([
+    { name: 'document', maxCount: 1 },
+    { name: 'supporting', maxCount: 5 },
+  ]),
+  createAgenda,
+);
 
 // List agendas. VP sees all; gs/senator see own only
 router.get('/', protect, roleMiddleware('vp', 'gs', 'senator'), getAgendas);
@@ -27,7 +37,16 @@ router.get('/stats', protect, roleMiddleware('vp'), getStats);
 router.get('/:id', protect, roleMiddleware('vp', 'gs', 'senator'), getAgendaById);
 
 // Update agenda (submitter editable while submitted; VP may perform some actions via review endpoint)
-router.patch('/:id', protect, roleMiddleware('vp', 'gs', 'senator'), updateAgenda);
+router.patch(
+  '/:id',
+  protect,
+  roleMiddleware('vp', 'gs', 'senator'),
+  uploadDocument.fields([
+    { name: 'document', maxCount: 1 },
+    { name: 'supporting', maxCount: 5 },
+  ]),
+  updateAgenda,
+);
 
 // Delete agenda (submitter when submitted OR VP)
 router.delete('/:id', protect, roleMiddleware('vp', 'gs', 'senator'), deleteAgenda);

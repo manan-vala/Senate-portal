@@ -82,6 +82,15 @@ const agendaSchema = new mongoose.Schema(
     planOfAction: {
       type: String,
     },
+    mainDocument: {
+      type: String,
+      default: null,
+    },
+
+    supportingFiles: {
+      type: [String],
+      default: [],
+    },
   },
   { timestamps: true }
 );
