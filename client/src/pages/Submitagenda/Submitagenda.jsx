@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import './Submitagenda.css';
+import { useEffect } from 'react';
 
 const BOARD_OPTIONS = [
   'Academic',
@@ -81,7 +82,7 @@ const Submitagenda = () => {
       }
 
       const apiConfig = {
-        headers: token ? { Authorization: `Bearer ${token}` } : {}
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       };
 
       // Use axios for multipart upload (browser will set Content-Type boundary)
@@ -101,6 +102,24 @@ const Submitagenda = () => {
       setLoading(false);
     }
   };
+
+  // If user opened the app via a meeting notification link, capture meetingId and prefill senate
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const meetingId = params.get('meetingId');
+      if (meetingId) {
+        // persist so navigation doesn't lose it
+        localStorage.setItem('pendingMeetingId', meetingId);
+        setSenate(meetingId);
+      } else {
+        const pending = localStorage.getItem('pendingMeetingId');
+        if (pending && !senate) setSenate(pending);
+      }
+    } catch (err) {
+      // ignore
+    }
+  }, []);
 
   
 
@@ -172,8 +191,8 @@ const Submitagenda = () => {
         </label>
 
         <label>
-          Senate Meeting No
-          <input value={senate} onChange={(e) => setSenate(e.target.value)} placeholder="Meeting number (e.g. 12)" />
+          Senate Meeting ID
+          <input value={senate} onChange={(e) => setSenate(e.target.value)} placeholder="Meeting ID (e.g. 64a7f3e2b9c4d5f6a7b8c9d0)" />
         </label>
 
         <button type="submit" className="submit-btn" disabled={loading}>{loading ? 'Submitting…' : 'Submit'}</button>

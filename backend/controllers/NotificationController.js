@@ -179,6 +179,9 @@ export const announceMeetingNotifications = async (req, res) => {
     if (!users || users.length === 0)
       return res.status(400).json({ message: "No recipients found" });
 
+    // Client base URL for links
+    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+
     // Build notifications
     const docs = [];
     for (const u of users) {
@@ -186,10 +189,12 @@ export const announceMeetingNotifications = async (req, res) => {
         const rel = m.minutesId
           ? { entityId: m.minutesId, entityType: "Minutes" }
           : { entityId: senateId, entityType: "SenateMeeting" };
+        // Append a login link containing the meeting id so recipients can open the client and be routed
+        const link = `${clientUrl}/login?meetingId=${senateId}`;
         docs.push({
           recipient: u._id,
           title: m.title,
-          message: m.message,
+          message: `${m.message}\n\nOpen in portal: ${link}`,
           type: m.type,
           relatedEntity: rel,
         });

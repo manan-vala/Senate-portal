@@ -10,17 +10,11 @@ export const createAgenda = async (req, res) => {
 			return res.status(400).json({ message: 'Missing required fields' });
 		}
 
-		// Accept either a MongoDB ObjectId or a meeting number
-		let meeting = null;
-		if (senate && mongoose.Types.ObjectId.isValid(senate)) {
-			meeting = await SenateMeeting.findById(senate);
+		// Require a valid SenateMeeting ObjectId (no meeting-number fallback)
+		if (!senate || !mongoose.Types.ObjectId.isValid(senate)) {
+			return res.status(400).json({ message: 'senate must be a valid SenateMeeting id' });
 		}
-		if (!meeting) {
-			const meeNum = Number(senate);
-			if (!Number.isNaN(meeNum)) {
-				meeting = await SenateMeeting.findOne({ meetingNumber: meeNum });
-			}
-		}
+		const meeting = await SenateMeeting.findById(senate);
 		if (!meeting) return res.status(404).json({ message: 'Associated meeting not found' });
 		if (meeting.status !== 'open') return res.status(400).json({ message: 'Submissions are not open for this meeting' });
 

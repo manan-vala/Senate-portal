@@ -1,5 +1,6 @@
 import express from 'express';
 import dotenv from 'dotenv';
+import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import connectDB from './config/db.js';
@@ -25,6 +26,7 @@ app.set('view engine', 'ejs');
 
 // Middleware to parse JSON
 app.use(express.json());
+app.use(cors());
 app.use('/static', express.static(path.join(__dirname, 'public')));
 
 // Routes
