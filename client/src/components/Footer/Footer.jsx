@@ -64,7 +64,7 @@ const Footer = () => {
           <span>2026 @Students' Web Committee</span>
         </div>
         <div className="footer-bottom-right">
-          <span>© 2025 All Rights Reserved</span>
+          <span>© 2026 All Rights Reserved</span>
         </div>
       </div>
     </footer>
