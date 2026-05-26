@@ -1,0 +1,49 @@
+/* Note: Inherits structural layouts from .timeline-card class */
+.orange-icon {
+  background-color: #fff4e5;
+  color: #b45309;
+}
+
+.orange-text {
+  color: #c26100;
+}
+
+.text-dark-orange {
+  color: #b45309;
+}
+
+.meta-info-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.meta-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.meta-label {
+  font-size: 13px;
+  color: #1e293b;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.meta-value {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.venue-text {
+  color: #334155;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.banner-orange {
+  background-color: #fff4e5;
+  color: #b45309;
+}
