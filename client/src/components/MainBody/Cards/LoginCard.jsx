@@ -1,6 +1,12 @@
 import './CSS/LoginCard.css';
 
 const LoginCard = () => {
+  const backend = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+
+  const handleLogin = () => {
+    window.location.href = `${backend}/auth/microsoft`;
+  };
+
   return (
     <div className="senate-card login-card">
       <div className="card-header-row">
@@ -20,8 +26,8 @@ const LoginCard = () => {
       <p className="card-description">
         Access the dashboard to manage agendas, meetings and minutes.
       </p>
-      <button className="card-btn btn-blue">
-        Login Now 
+      <button className="card-btn btn-blue" onClick={handleLogin}>
+        Login Now
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="btn-arrow">
           <line x1="5" y1="12" x2="19" y2="12"></line>
           <polyline points="12 5 19 12 12 19"></polyline>

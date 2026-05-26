@@ -29,6 +29,26 @@ export const protect = async (req, res, next) => {
   }
 };
 
+// Strict middleware that requires a valid bearer token. Unlike `protect`,
+// this will not create a mock user — it will return 401 if token is missing.
+export const requireAuth = async (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization || req.headers.Authorization;
+    const bearerToken = typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+      ? authHeader.slice(7)
+      : req.headers['x-auth-token'];
+
+    if (!bearerToken) {
+      return res.status(401).json({ message: 'Not authorized, token missing' });
+    }
+
+    req.user = verifyAuthToken(bearerToken);
+    next();
+  } catch (error) {
+    res.status(401).json({ message: 'Not authorized, token invalid' });
+  }
+};
+
 export const authorizeRoles = (...roles) => {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {

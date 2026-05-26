@@ -6,13 +6,14 @@ import SubmissionCard from '../../components/MainBody/Cards/SubmissionCard';
 
 // Importing the four components
 import CalendarWidget from '../../components/MainBody/Calendar/CalendarWidget';
-import Overview from '../../components/MainBody/Overview/Overview';
 import HowItWorks from '../../components/MainBody/HowItWorks/HowItWorks';
-import RecentAnnouncements from '../../components/MainBody/RecentAnnouncements/RecentAnnouncements';
 
 const Home = () => {
   return (
-    <div className="home-page-wrapper">
+    <div
+      className="home-page-wrapper"
+      style={{ '--home-bg-url': "url('/images/home-bg.png')" }}
+    >
       
       {/* Top Hero Row (Welcome Text, Action Cards, and Deadlines/Calendar Grid) */}
       <div className="portal-hero-row">
@@ -42,10 +43,7 @@ const Home = () => {
         </div>
       </div>
 
-      {/* Middle Row: Overview Component */}
-      <div className="portal-overview-row">
-        <Overview />
-      </div>
+      {/* Middle Row removed: Overview component deleted */}
 
       {/* Bottom Row: Split layout between Process Flow and Announcements */}
       <div className="portal-bottom-grid">
@@ -53,7 +51,7 @@ const Home = () => {
           <HowItWorks />
         </div>
         <div className="bottom-right-panel">
-          <RecentAnnouncements />
+          {/* RecentAnnouncements removed */}
         </div>
       </div>
 

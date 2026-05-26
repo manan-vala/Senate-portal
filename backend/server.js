@@ -17,12 +17,25 @@ const __dirname = path.dirname(__filename);
 
 dotenv.config({ path: path.join(__dirname, '.env') });
 
+// Validate important Microsoft Graph environment variables early
+(() => {
+  const requiredForAuth = [
+    'MICROSOFT_GRAPH_TENANT_ID',
+    'MICROSOFT_GRAPH_CLIENT_ID',
+    'MICROSOFT_GRAPH_REDIRECT_URI'
+  ];
+
+  const missing = requiredForAuth.filter((k) => !process.env[k]);
+  if (missing.length) {
+    console.warn('\n[WARN] Microsoft Graph configuration is incomplete. Missing environment variables:', missing.join(', '));
+    console.warn('[WARN] Without these the /auth/microsoft flow will return an error.\n');
+  }
+})();
+
 // Connect to MongoDB
 connectDB();
 
 const app = express();
-app.set('views', path.join(__dirname, 'views'));
-app.set('view engine', 'ejs');
 
 // Middleware to parse JSON
 app.use(express.json());
@@ -44,9 +57,7 @@ app.get('/', (req, res) => {
   res.send('Senate Portal API is running...');
 });
 
-app.get('/login', (req, res) => {
-  res.render('auth/login');
-});
+// EJS login page removed; auth endpoints now handled by backend OAuth routes
 
 // Global error handling
 app.use(notFound);

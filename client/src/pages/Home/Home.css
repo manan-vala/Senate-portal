@@ -11,7 +11,36 @@
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   display: flex;
   flex-direction: column;
-  gap: 28px; 
+  gap: 28px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Background image support for Home page.
+   Set the CSS custom property `--home-bg-url` to `url('/path/to/image.jpg')`
+   to enable the background. By default it points to `/images/home-bg.jpg`.
+*/
+.home-page-wrapper {
+  background-image: var(--home-bg-url);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* subtle dark overlay for readability when a background image is present */
+.home-page-wrapper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(0,0,0,0.28), rgba(0,0,0,0.28));
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ensure page content sits above the overlay */
+.home-page-wrapper > * {
+  position: relative;
+  z-index: 1;
 }
 
 /* Master Hero Row layout configuration */
@@ -93,6 +122,9 @@
   height: 100%;
   box-sizing: border-box;
 }
+
+/* Ensure the third child (Calendar) sits on its own row beneath the two cards */
+/* calendar wrap rule removed to restore original three-column layout */
 
 /* Overview layout wrapper styling */
 .portal-overview-row {
