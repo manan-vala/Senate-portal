@@ -47,3 +47,25 @@
   background-color: #fff4e5;
   color: #b45309;
 }
+
+@media (min-width: 1251px) {
+  .meta-info-section {
+    gap: 10px;
+  }
+
+  .meta-label {
+    margin-bottom: 2px;
+  }
+
+  .meta-value {
+    font-size: 15px;
+  }
+
+  .venue-text {
+    font-size: 13px;
+  }
+
+  .banner-orange {
+    padding: 8px;
+  }
+}

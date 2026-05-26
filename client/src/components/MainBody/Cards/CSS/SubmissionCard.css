@@ -95,3 +95,30 @@
   background-color: #f3effe;
   color: #5b21b6;
 }
+
+@media (min-width: 1251px) {
+  .timeline-card {
+    padding: 16px;
+  }
+
+  .timeline-header {
+    margin-bottom: 14px;
+  }
+
+  .timeline-title {
+    font-size: 14px;
+  }
+
+  .timeline-body {
+    gap: 8px;
+  }
+
+  .date-value {
+    font-size: 23px;
+  }
+
+  .status-banner {
+    margin-top: 12px;
+    padding: 8px;
+  }
+}

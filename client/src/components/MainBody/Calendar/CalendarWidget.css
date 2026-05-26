@@ -140,3 +140,143 @@
   font-weight: 500;
   color: #374151;
 }
+
+/* React Calendar overrides */
+.react-calendar-widget {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+}
+
+.react-calendar-widget .react-calendar__navigation {
+  display: flex;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.react-calendar-widget .react-calendar__navigation button {
+  min-width: 32px;
+  padding: 4px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #1f2937;
+}
+
+.react-calendar-widget .react-calendar__navigation button:enabled:hover,
+.react-calendar-widget .react-calendar__navigation button:enabled:focus {
+  background-color: #f3f4f6;
+}
+
+.react-calendar-widget .react-calendar__navigation__label {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+  background: transparent;
+  text-transform: none;
+}
+
+.react-calendar-widget .react-calendar__month-view__weekdays {
+  margin-bottom: 8px;
+  text-transform: none;
+  font-size: 11px;
+  font-weight: 500;
+  color: #4b5563;
+}
+
+.react-calendar-widget .react-calendar__month-view__weekdays__weekday abbr {
+  text-decoration: none;
+}
+
+.react-calendar-widget .react-calendar__month-view__days {
+  row-gap: 10px;
+}
+
+.react-calendar-widget .react-calendar__tile {
+  min-height: 32px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #111827;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.react-calendar-widget .react-calendar__tile:enabled:hover,
+.react-calendar-widget .react-calendar__tile:enabled:focus {
+  background-color: #f8fafc;
+}
+
+.react-calendar-widget .react-calendar__tile--now {
+  background: #eef2ff;
+  border-radius: 9999px;
+}
+
+.react-calendar-widget .react-calendar__tile--active {
+  background: #e2e8f0;
+  border-radius: 9999px;
+  color: #111827;
+}
+
+.react-calendar-widget .react-calendar__month-view__days__day--neighboringMonth {
+  color: #9ca3af;
+}
+
+.react-calendar-widget .day-cell {
+  min-height: 32px;
+  height: 32px;
+  width: 100%;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.react-calendar-widget .standard-padding-day {
+  color: #9ca3af;
+}
+
+.react-calendar-widget .highlighted-submission {
+  border: 1.5px solid #7c3aed;
+  color: #111827;
+  background: #ffffff;
+}
+
+.react-calendar-widget .highlighted-meeting {
+  background-color: #ea580c;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+@media (min-width: 1251px) {
+  .calendar-card {
+    padding: 18px;
+    max-width: 360px;
+  }
+
+  .calendar-header {
+    margin-bottom: 18px;
+  }
+
+  .days-of-week-grid {
+    margin-bottom: 8px;
+  }
+
+  .days-grid {
+    row-gap: 10px;
+  }
+
+  .day-cell {
+    height: 28px;
+  }
+
+  .calendar-divider {
+    margin: 14px 0 12px 0;
+  }
+
+  .calendar-legend {
+    gap: 18px;
+    padding-left: 4px;
+  }
+}
