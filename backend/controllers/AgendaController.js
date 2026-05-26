@@ -6,7 +6,7 @@ export const createAgenda = async (req, res) => {
 	try {
 		const { title, description, boardOrConstituency, senate } = req.body;
 
-		if (!title || !description || !boardOrConstituency || !senate) {
+		if (!description || !boardOrConstituency || !senate) {
 			return res.status(400).json({ message: 'Missing required fields' });
 		}
 
@@ -27,8 +27,11 @@ export const createAgenda = async (req, res) => {
 			return res.status(403).json({ message: 'Not authorized to submit an agenda' });
 		}
 
-		// Attach uploaded files (if any)
+		// Attach uploaded files (if any) and require main document
 		const files = req.files || {};
+		if (!files.document || !files.document[0]) {
+			return res.status(400).json({ message: 'Agenda document is required' });
+		}
 		const mainDocument = files.document && files.document[0] ? `/uploads/pdfs/${files.document[0].filename}` : null;
 		const supportingFiles = files.supporting ? files.supporting.map(f => `/uploads/pdfs/${f.filename}`) : [];
 

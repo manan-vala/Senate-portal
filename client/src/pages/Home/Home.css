@@ -1,0 +1,197 @@
+/* ==========================================================================
+   Home Dashboard Master Stylesheet (Pixel-Perfect Alignment Patch)
+   ========================================================================== */
+
+/* Base page container setup */
+.home-page-wrapper {
+  padding: 32px 48px;
+  background-color: #f8fafc; 
+  min-height: 100vh;
+  box-sizing: border-box;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Background image support for Home page.
+   Set the CSS custom property `--home-bg-url` to `url('/path/to/image.jpg')`
+   to enable the background. By default it points to `/images/home-bg.jpg`.
+*/
+.home-page-wrapper {
+  background-image: var(--home-bg-url);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* subtle dark overlay for readability when a background image is present */
+.home-page-wrapper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(0,0,0,0.28), rgba(0,0,0,0.28));
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ensure page content sits above the overlay */
+.home-page-wrapper > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Master Hero Row layout configuration */
+.portal-hero-row {
+  display: flex;
+  flex-direction: row;
+  gap: 32px; 
+  align-items: stretch;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* Left side container (Typography header block + Action Buttons) */
+.welcome-hero-block {
+  flex: 1.1; 
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+/* Typography adjustments matching mockup */
+.welcome-header {
+  max-width: 580px;
+  padding-top: 6px;
+}
+
+.welcome-subtitle {
+  font-size: 16px;
+  font-weight: 500;
+  color: #64748b;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.welcome-title {
+  font-size: 40px; 
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 12px 0;
+  letter-spacing: -1px;
+}
+
+.welcome-description {
+  font-size: 14.5px;
+  color: #64748b;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Action button layout configuration */
+.action-cards-subgrid {
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+  width: 100%;
+}
+
+.action-cards-subgrid > div {
+  flex: 1; 
+}
+
+/* Right side scheduling container layout map:
+   Uses explicit fractions to ensure the calendar takes up its proper 
+   extended width allocation compared to the vertical tracking alerts.
+*/
+.schedule-cards-group {
+  flex: 1.9; 
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.35fr; 
+  gap: 20px;
+  align-items: stretch;
+}
+
+.schedule-cards-group > div {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* Ensure the third child (Calendar) sits on its own row beneath the two cards */
+/* calendar wrap rule removed to restore original three-column layout */
+
+/* Overview layout wrapper styling */
+.portal-overview-row {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* Bottom process split layout container dimensions */
+.portal-bottom-grid {
+  display: grid;
+  grid-template-columns: 2.33fr 1fr; 
+  gap: 24px;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  align-items: stretch;
+}
+
+.bottom-left-panel, 
+.bottom-right-panel {
+  width: 100%;
+  display: flex;
+}
+
+.bottom-left-panel > div, 
+.bottom-right-panel > div {
+  width: 100%;
+}
+
+/* ==========================================================================
+   Responsive UI Adapters
+   ========================================================================== */
+@media (max-width: 1400px) {
+  .portal-bottom-grid {
+    grid-template-columns: 1.95fr 1fr;
+  }
+}
+
+@media (max-width: 1250px) {
+  .portal-hero-row {
+    flex-direction: column;
+    gap: 32px;
+  }
+  
+  .welcome-hero-block {
+    width: 100%;
+    gap: 24px;
+  }
+
+  .schedule-cards-group {
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+
+  .portal-bottom-grid {
+    grid-template-columns: 1fr; 
+    gap: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .action-cards-subgrid {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .home-page-wrapper {
+    padding: 24px 16px;
+  }
+}

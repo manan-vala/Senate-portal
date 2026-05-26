@@ -1,0 +1,18 @@
+/* Note: Inherits baseline properties from .senate-card inside your project layout */
+.green-bg {
+  background-color: #eef8f4;
+  color: #0a5c36;
+}
+
+.green-text {
+  color: #064e2b;
+}
+
+.btn-green {
+  background-color: #0a5c36;
+  color: #ffffff;
+}
+
+.btn-green:hover {
+  background-color: #063f24;
+}

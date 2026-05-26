@@ -24,6 +24,12 @@ const getMicrosoftAuthorizeUrl = () => {
     redirect_uri: redirectUri,
     response_mode: 'query',
     scope: MICROSOFT_GRAPH_SCOPES.join(' '),
+    // Force reauthentication so the user must enter credentials each time.
+    // This ensures the password is requested even if the user has an active MS session.
+    prompt: 'login',
+    // Additionally ensure immediate reauthentication by setting max_age to 0
+    // which forces the identity provider to reauthenticate.
+    max_age: '0',
   });
 
   return `https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/authorize?${query.toString()}`;
@@ -83,8 +89,19 @@ const fetchMicrosoftProfile = async (accessToken) => {
 
 export const redirectToMicrosoftLogin = (req, res) => {
   try {
+    // Debug: print presence of required env vars without revealing values
+    const keys = [
+      'MICROSOFT_GRAPH_TENANT_ID',
+      'MICROSOFT_GRAPH_CLIENT_ID',
+      'MICROSOFT_GRAPH_REDIRECT_URI',
+      'MICROSOFT_GRAPH_CLIENT_SECRET'
+    ];
+    const present = keys.reduce((acc, k) => ({ ...acc, [k]: !!process.env[k] }), {});
+    console.debug('[auth] Microsoft env presence:', present);
+
     res.redirect(getMicrosoftAuthorizeUrl());
   } catch (error) {
+    console.error('[auth] redirect error:', error.message);
     res.status(500).json({ message: error.message });
   }
 };

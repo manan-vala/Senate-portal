@@ -1,0 +1,97 @@
+.timeline-card {
+  background: #ffffff;
+  border: 1px solid #eef2f6;
+  border-radius: 16px;
+  padding: 20px;
+  width: 250px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.01);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  box-sizing: border-box;
+}
+
+.timeline-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.timeline-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.purple-icon {
+  background-color: #f3effe;
+  color: #5b21b6;
+}
+
+.timeline-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.3;
+}
+
+.timeline-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.date-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.date-label {
+  font-size: 13px;
+  color: #475569;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.date-value {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.purple-text {
+  color: #5b21b6;
+}
+
+.day-value {
+  font-size: 14px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.divider-line {
+  border-top: 1px dotted #cbd5e1;
+  margin: 4px 0;
+}
+
+.status-banner {
+  margin-top: 20px;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.banner-purple {
+  background-color: #f3effe;
+  color: #5b21b6;
+}
