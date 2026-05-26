@@ -18,10 +18,6 @@ export const createAgenda = async (req, res) => {
 		if (!meeting) return res.status(404).json({ message: 'Associated meeting not found' });
 		if (meeting.status !== 'open') return res.status(400).json({ message: 'Submissions are not open for this meeting' });
 
-		if (meeting.meetingType === 'vp_gs' && req.user?.role === 'senator') {
-			return res.status(403).json({ message: 'Senators cannot submit agendas for VP and GS meetings' });
-		}
-
 		// Only VP, GS and Senator are allowed to submit agendas
 		const allowedSubmitters = ['vp', 'gs', 'senator'];
 		if (!(req.user && allowedSubmitters.includes(req.user.role))) {

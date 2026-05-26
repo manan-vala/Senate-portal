@@ -86,7 +86,7 @@ export const announceMeetingNotifications = async (req, res) => {
   try {
     const {
       senateId,
-      target,
+      target = "all",
       roles = [],
       recipients = [],
       // supported event types: submission_open, submission_closed, deadline, meeting, minutes
@@ -98,18 +98,12 @@ export const announceMeetingNotifications = async (req, res) => {
     const meeting = await SenateMeeting.findById(senateId).lean();
     if (!meeting) return res.status(404).json({ message: "Meeting not found" });
 
-    const defaultRoles = meeting.meetingType === 'vp_gs' ? ['vp', 'gs', 'senator'] : ['vp', 'gs', 'senator'];
-    const effectiveTarget = target || 'roles';
-    const effectiveRoles = Array.isArray(roles) && roles.length > 0 ? roles : defaultRoles;
-
     // Build messages per requested eventTypes
     const msgs = [];
     if (eventTypes.includes("submission_open")) {
       msgs.push({
         title: `Agenda submissions open: ${meeting.title}`,
-        message: meeting.meetingType === 'vp_gs'
-          ? `VP and GS meeting alert for ${meeting.title} (Meeting ${meeting.meetingNumber}). Senators can view this notification, but agenda submission is restricted for this meeting.`
-          : `Agenda submissions are open from ${new Date(meeting.submissionStartDate).toLocaleString()} to ${new Date(meeting.submissionDeadline).toLocaleString()} for ${meeting.title} (Meeting ${meeting.meetingNumber}).`,
+        message: `Agenda submissions are open from ${new Date(meeting.submissionStartDate).toLocaleString()} to ${new Date(meeting.submissionDeadline).toLocaleString()} for ${meeting.title} (Meeting ${meeting.meetingNumber}).`,
         type: "MEETING_ANNOUNCEMENT",
       });
     }
@@ -162,13 +156,17 @@ export const announceMeetingNotifications = async (req, res) => {
 
     // Determine recipients
     let users = [];
-    if (effectiveTarget === "all") {
+    if (target === "all") {
       users = await User.find({ isActive: true }).select("_id").lean();
-    } else if (effectiveTarget === "roles") {
-      users = await User.find({ role: { $in: effectiveRoles }, isActive: true })
+    } else if (target === "roles") {
+      if (!Array.isArray(roles) || roles.length === 0)
+        return res
+          .status(400)
+          .json({ message: "roles array required when target=roles" });
+      users = await User.find({ role: { $in: roles }, isActive: true })
         .select("_id")
         .lean();
-    } else if (effectiveTarget === "users") {
+    } else if (target === "users") {
       if (!Array.isArray(recipients) || recipients.length === 0)
         return res
           .status(400)
