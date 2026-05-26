@@ -103,28 +103,28 @@ export const announceMeetingNotifications = async (req, res) => {
     if (eventTypes.includes("submission_open")) {
       msgs.push({
         title: `Agenda submissions open: ${meeting.title}`,
-        message: `Agenda submissions are open from ${new Date(meeting.submissionStartDate).toLocaleString()} to ${new Date(meeting.submissionDeadline).toLocaleString()} for ${meeting.title} (Meeting ${meeting.meetingNumber}).`,
+        message: `Agenda submissions are open from ${new Date(meeting.submissionStartDate).toLocaleString()} to ${new Date(meeting.submissionDeadline).toLocaleString()} for ${meeting.title} (Meeting ${meeting.meetingNumber})${meeting.meetingType === 'vp_gs' ? ' [VP and GS only]' : ''}.`,
         type: "MEETING_ANNOUNCEMENT",
       });
     }
     if (eventTypes.includes("submission_closed")) {
       msgs.push({
         title: `Agenda submissions closed: ${meeting.title}`,
-        message: `Agenda submissions for ${meeting.title} (Meeting ${meeting.meetingNumber}) are now closed. Thank you for your submissions.`,
+        message: `Agenda submissions for ${meeting.title} (Meeting ${meeting.meetingNumber}) are now closed. Thank you for your submissions.${meeting.meetingType === 'vp_gs' ? ' This was a VP and GS only meeting.' : ''}`,
         type: "MEETING_ANNOUNCEMENT",
       });
     }
     if (eventTypes.includes("deadline")) {
       msgs.push({
         title: `Submission deadline reminder: ${meeting.title}`,
-        message: `Reminder: submission deadline for ${meeting.title} (Meeting ${meeting.meetingNumber}) is ${new Date(meeting.submissionDeadline).toLocaleString()}.`,
+        message: `Reminder: submission deadline for ${meeting.title} (Meeting ${meeting.meetingNumber}) is ${new Date(meeting.submissionDeadline).toLocaleString()}.${meeting.meetingType === 'vp_gs' ? ' Senators may view the notification but cannot submit agendas for this meeting.' : ''}`,
         type: "DEADLINE_REMINDER",
       });
     }
     if (eventTypes.includes("meeting")) {
       msgs.push({
         title: `Senate meeting scheduled: ${meeting.title}`,
-        message: `Senate meeting ${meeting.title} (Meeting ${meeting.meetingNumber}) is scheduled on ${meeting.meetingDate ? new Date(meeting.meetingDate).toLocaleString() : "TBD"} at ${meeting.meetingTime || "TBD"} in ${meeting.venue}.`,
+        message: `Senate meeting ${meeting.title} (Meeting ${meeting.meetingNumber}) is scheduled on ${meeting.meetingDate ? new Date(meeting.meetingDate).toLocaleString() : "TBD"} at ${meeting.meetingTime || "TBD"} in ${meeting.venue}.${meeting.meetingType === 'vp_gs' ? ' This is a VP and GS only meeting.' : ' Senate may participate in this meeting.'}`,
         type: "MEETING_ANNOUNCEMENT",
       });
     }

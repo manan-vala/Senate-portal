@@ -12,6 +12,13 @@ const senateMeetingSchema = new mongoose.Schema(
       required: true,
     },
 
+    meetingType: {
+      type: String,
+      enum: ["vp_gs", "vp_gs_senate"],
+      default: "vp_gs_senate",
+      required: true,
+    },
+
     status: {
       type: String,
       enum: ["draft", "open", "review", "scheduled", "completed"],
