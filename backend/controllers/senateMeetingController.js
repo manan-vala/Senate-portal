@@ -3,8 +3,14 @@ import SenateMeeting from '../models/SenateMeeting.js';
 const roleBasedStatusFilter = (user) => {
   if (!user) return { status: 'completed' };
   if (user.role === 'vp') return {};
-  if (user.role === 'senator' || user.role === 'gs') {
+  if (user.role === 'gs') {
     return { status: { $in: ['open', 'review', 'scheduled', 'completed'] } };
+  }
+  if (user.role === 'senator') {
+    return {
+      status: { $in: ['open', 'review', 'scheduled', 'completed'] },
+      meetingType: { $ne: 'vp_gs' },
+    };
   }
   return { status: 'completed' };
 };
@@ -52,6 +58,9 @@ export const getMeetingById = async (req, res) => {
          return res.status(403).json({ message: 'Not authorized to view this meeting' });
       }
     }
+    if (filter.meetingType && meeting.meetingType === 'vp_gs') {
+      return res.status(403).json({ message: 'Not authorized to view this meeting' });
+    }
 
     res.json(meeting);
   } catch (error) {
@@ -62,11 +71,16 @@ export const getMeetingById = async (req, res) => {
 
 export const createMeeting = async (req, res) => {
   try {
-    const { title, meetingNumber, submissionStartDate, submissionDeadline, meetingDate, meetingTime, venue } = req.body;
+    const { title, meetingNumber, meetingType, submissionStartDate, submissionDeadline, meetingDate, meetingTime, venue } = req.body;
+
+    if (meetingType && !['vp_gs', 'vp_gs_senate'].includes(meetingType)) {
+      return res.status(400).json({ message: 'Invalid meetingType' });
+    }
     
     const meeting = new SenateMeeting({
       title,
       meetingNumber,
+      meetingType: meetingType || 'vp_gs_senate',
       submissionStartDate,
       submissionDeadline,
       meetingDate,
@@ -92,10 +106,16 @@ export const updateMeeting = async (req, res) => {
       return res.status(400).json({ message: 'Meeting is locked and cannot be edited in its current status' });
     }
 
-    const { title, meetingNumber, submissionStartDate, submissionDeadline, meetingDate, meetingTime, venue } = req.body;
+    const { title, meetingNumber, meetingType, submissionStartDate, submissionDeadline, meetingDate, meetingTime, venue } = req.body;
 
     if (title) meeting.title = title;
     if (meetingNumber) meeting.meetingNumber = meetingNumber;
+    if (meetingType) {
+      if (!['vp_gs', 'vp_gs_senate'].includes(meetingType)) {
+        return res.status(400).json({ message: 'Invalid meetingType' });
+      }
+      meeting.meetingType = meetingType;
+    }
     if (submissionStartDate) meeting.submissionStartDate = submissionStartDate;
     if (submissionDeadline) meeting.submissionDeadline = submissionDeadline;
     if (meetingDate) meeting.meetingDate = meetingDate;
