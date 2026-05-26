@@ -61,8 +61,8 @@ const Submitagenda = () => {
     e.preventDefault();
     setMessage(null);
 
-    if (!title.trim() || !description.trim() || !board || !senate.trim()) {
-      setMessage({ type: 'error', text: 'Please fill all required fields.' });
+    if (!description.trim() || !board || !senate.trim() || !documentFile) {
+      setMessage({ type: 'error', text: 'Please fill all required fields and attach the agenda document.' });
       return;
     }
 
@@ -112,8 +112,8 @@ const Submitagenda = () => {
         )}
 
         <label>
-          Title
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Short descriptive title" />
+          Title (optional)
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Short descriptive title (optional)" />
         </label>
 
         <label>

@@ -18,7 +18,7 @@ const agendaSchema = new mongoose.Schema(
       type: String,
       required: false,
     },
-    BoardOrConstituency: {
+    boardOrConstituency: {
       type: String,
       enum: [
         "Academic",
