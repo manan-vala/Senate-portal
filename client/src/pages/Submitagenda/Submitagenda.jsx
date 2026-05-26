@@ -80,10 +80,12 @@ const Submitagenda = () => {
         supportingFiles.forEach((f) => form.append('supporting', f));
       }
 
-      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const apiConfig = {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      };
 
       // Use axios for multipart upload (browser will set Content-Type boundary)
-      const res = await axios.post('/api/agendas', form, { headers });
+      const res = await axios.post('/api/agendas', form, apiConfig);
 
       setMessage({ type: 'success', text: res.data?.message || 'Agenda submitted successfully.' });
       setTitle('');
