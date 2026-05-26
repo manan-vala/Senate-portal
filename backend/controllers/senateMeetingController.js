@@ -9,9 +9,20 @@ const roleBasedStatusFilter = (user) => {
   return { status: 'completed' };
 };
 
+const roleBasedMeetingTypeFilter = (user) => {
+  if (!user) return { meetingType: 'vp_gs_senate' };
+  if (user.role === 'vp') return {};
+  if (user.role === 'gs') return { meetingType: { $in: ['vp_gs', 'vp_gs_senate'] } };
+  if (user.role === 'senator') return { meetingType: 'vp_gs_senate' };
+  return { meetingType: 'vp_gs_senate' };
+};
+
 export const getUpcoming = async (req, res) => {
   try {
-    const meetings = await SenateMeeting.find({ status: 'open' }).sort({ submissionDeadline: 1 });
+    const meetings = await SenateMeeting.find({
+      status: 'open',
+      ...roleBasedMeetingTypeFilter(req.user),
+    }).sort({ submissionDeadline: 1 });
     res.json(meetings);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -32,7 +43,10 @@ export const getStats = async (req, res) => {
 export const getMeetings = async (req, res) => {
   try {
     const filter = roleBasedStatusFilter(req.user);
-    const meetings = await SenateMeeting.find(filter).sort({ meetingDate: -1, createdAt: -1 });
+    const meetings = await SenateMeeting.find({
+      ...filter,
+      ...roleBasedMeetingTypeFilter(req.user),
+    }).sort({ meetingDate: -1, createdAt: -1 });
     res.json(meetings);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -43,6 +57,15 @@ export const getMeetingById = async (req, res) => {
   try {
     const meeting = await SenateMeeting.findById(req.params.id);
     if (!meeting) return res.status(404).json({ message: 'Meeting not found' });
+
+    const typeFilter = roleBasedMeetingTypeFilter(req.user);
+    if (typeFilter.meetingType && meeting.meetingType !== typeFilter.meetingType) {
+      return res.status(403).json({ message: 'Not authorized to view this meeting' });
+    }
+
+    if (typeFilter.meetingType && typeFilter.meetingType.$in && !typeFilter.meetingType.$in.includes(meeting.meetingType)) {
+      return res.status(403).json({ message: 'Not authorized to view this meeting' });
+    }
     
     const filter = roleBasedStatusFilter(req.user);
     if (filter.status) {
@@ -62,10 +85,11 @@ export const getMeetingById = async (req, res) => {
 
 export const createMeeting = async (req, res) => {
   try {
-    const { title, meetingNumber, submissionStartDate, submissionDeadline, meetingDate, meetingTime, venue } = req.body;
+    const { title, meetingType, meetingNumber, submissionStartDate, submissionDeadline, meetingDate, meetingTime, venue } = req.body;
     
     const meeting = new SenateMeeting({
       title,
+      meetingType: meetingType || 'vp_gs_senate',
       meetingNumber,
       submissionStartDate,
       submissionDeadline,
@@ -92,9 +116,10 @@ export const updateMeeting = async (req, res) => {
       return res.status(400).json({ message: 'Meeting is locked and cannot be edited in its current status' });
     }
 
-    const { title, meetingNumber, submissionStartDate, submissionDeadline, meetingDate, meetingTime, venue } = req.body;
+    const { title, meetingType, meetingNumber, submissionStartDate, submissionDeadline, meetingDate, meetingTime, venue } = req.body;
 
     if (title) meeting.title = title;
+    if (meetingType) meeting.meetingType = meetingType;
     if (meetingNumber) meeting.meetingNumber = meetingNumber;
     if (submissionStartDate) meeting.submissionStartDate = submissionStartDate;
     if (submissionDeadline) meeting.submissionDeadline = submissionDeadline;
