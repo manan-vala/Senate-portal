@@ -6,6 +6,8 @@ import {
   markManyRead,
   createNotification,
   announceMeetingNotifications,
+  updateNotification,
+  deleteNotification,
 } from '../controllers/NotificationController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { roleMiddleware } from '../middleware/roleMiddleware.js';
@@ -23,5 +25,9 @@ router.post('/', protect, roleMiddleware('vp'), createNotification);
 
 // VP only - announce meeting-related notifications (submission/deadline/meeting)
 router.post('/announce', protect, roleMiddleware('vp'), announceMeetingNotifications);
+
+// VP only - edit or delete any notification
+router.put('/:id', protect, roleMiddleware('vp'), updateNotification);
+router.delete('/:id', protect, roleMiddleware('vp'), deleteNotification);
 
 export default router;

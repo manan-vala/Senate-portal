@@ -62,17 +62,17 @@ export const getAgendas = async (req, res) => {
 			if (!(req.user && req.user.role === 'vp')) {
 				filter.submittedBy = req.user._id;
 			}
-			const agendas = await Agenda.find(filter).sort({ createdAt: -1 });
+			const agendas = await Agenda.find(filter).sort({ createdAt: -1 }).populate('submittedBy', 'name email role');
 			return res.json(agendas);
 		}
 
 		if (req.user && req.user.role === 'vp') {
-			const all = await Agenda.find({}).sort({ createdAt: -1 });
+			const all = await Agenda.find({}).sort({ createdAt: -1 }).populate('submittedBy', 'name email role');
 			return res.json(all);
 		}
 
 		// Default: return agendas submitted by the user
-		const mine = await Agenda.find({ submittedBy: req.user._id }).sort({ createdAt: -1 });
+		const mine = await Agenda.find({ submittedBy: req.user._id }).sort({ createdAt: -1 }).populate('submittedBy', 'name email role');
 		res.json(mine);
 	} catch (error) {
 		res.status(500).json({ message: error.message });
