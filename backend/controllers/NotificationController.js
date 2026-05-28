@@ -235,8 +235,11 @@ export const announceMeetingNotifications = async (req, res) => {
         const rel = m.minutesId
           ? { entityId: m.minutesId, entityType: "Minutes" }
           : { entityId: senateId, entityType: "SenateMeeting" };
-        // Append a login link containing the meeting id so recipients can open the client and be routed
-        const link = `${clientUrl}/login?meetingId=${senateId}`;
+        // Append a login link that initiates Microsoft auth and then redirects back to client submit page
+        // Build backend base url from request host so the auth route is reachable
+        const backendBase = (req && req.protocol && req.get) ? `${req.protocol}://${req.get('host')}` : (process.env.SERVER_URL || 'http://localhost:5000');
+        const clientRedirectPath = `/submit-agenda?meetingId=${senateId}`;
+        const authLink = `${backendBase}/auth/microsoft?redirect=${encodeURIComponent(clientRedirectPath)}`;
         
         let finalMessage = m.message;
         if (customText && customText.trim()) {
@@ -246,7 +249,7 @@ export const announceMeetingNotifications = async (req, res) => {
         docs.push({
           recipient: u._id,
           title: m.title,
-          message: `${finalMessage}\n\nOpen in portal: ${link}`,
+          message: `${finalMessage}\n\nOpen in portal: ${authLink}`,
           type: m.type,
           relatedEntity: rel,
         });
