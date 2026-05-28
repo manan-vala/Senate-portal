@@ -9,7 +9,7 @@ const MICROSOFT_GRAPH_SCOPES = [
   'User.Read',
 ];
 
-const getMicrosoftAuthorizeUrl = () => {
+const getMicrosoftAuthorizeUrl = (state) => {
   const tenantId = process.env.MICROSOFT_GRAPH_TENANT_ID;
   const clientId = process.env.MICROSOFT_GRAPH_CLIENT_ID;
   const redirectUri = process.env.MICROSOFT_GRAPH_REDIRECT_URI;
@@ -31,6 +31,12 @@ const getMicrosoftAuthorizeUrl = () => {
     // which forces the identity provider to reauthenticate.
     max_age: '0',
   });
+
+  if (state) {
+    // Store the client redirect in state so it is returned on callback
+    // Keep state small and URL-safe by encoding it
+    query.append('state', encodeURIComponent(state));
+  }
 
   return `https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/authorize?${query.toString()}`;
 };
@@ -89,6 +95,8 @@ const fetchMicrosoftProfile = async (accessToken) => {
 
 export const redirectToMicrosoftLogin = (req, res) => {
   try {
+    // Allow the caller to pass a client redirect path which we will round-trip via OAuth 'state'
+    const clientRedirect = req.query.redirect || '';
     // Debug: print presence of required env vars without revealing values
     const keys = [
       'MICROSOFT_GRAPH_TENANT_ID',
@@ -99,7 +107,7 @@ export const redirectToMicrosoftLogin = (req, res) => {
     const present = keys.reduce((acc, k) => ({ ...acc, [k]: !!process.env[k] }), {});
     console.debug('[auth] Microsoft env presence:', present);
 
-    res.redirect(getMicrosoftAuthorizeUrl());
+    res.redirect(getMicrosoftAuthorizeUrl(clientRedirect));
   } catch (error) {
     console.error('[auth] redirect error:', error.message);
     res.status(500).json({ message: error.message });
@@ -109,6 +117,8 @@ export const redirectToMicrosoftLogin = (req, res) => {
 export const handleMicrosoftCallback = async (req, res) => {
   try {
     const { code, error, error_description: errorDescription } = req.query;
+      // If the OIDC 'state' was set, it will be present here (encoded). Use it as final client redirect when present.
+      const { state } = req.query;
 
     if (error) {
       return res.status(400).json({ message: errorDescription || error });
@@ -138,9 +148,21 @@ export const handleMicrosoftCallback = async (req, res) => {
     const vpEmailsEnv = process.env.VP_EMAILS || 'v.sonarkar@iitg.ac.in,more.ananda@iitg.ac.in,raunak.khetan@iitg.ac.in,akshatj7004@iitg.ac.in';
     const vpEmails = vpEmailsEnv.split(',').map(e => String(e || '').trim().toLowerCase()).filter(Boolean);
 
-    // If the signed-in email is in the VP list, redirect to VP dashboard.
-    const userEmail = String(user.email || '').trim().toLowerCase();
-    const targetPath = vpEmails.includes(userEmail) ? '/vp-dashboard' : '/';
+    // If state is present, prefer it as the client redirect target (decode it)
+    let targetPath = '';
+    if (state) {
+      try {
+        targetPath = decodeURIComponent(state.toString());
+      } catch (e) {
+        targetPath = String(state);
+      }
+    }
+
+    if (!targetPath) {
+      // If the signed-in email is in the VP list, redirect to VP dashboard.
+      const userEmail = String(user.email || '').trim().toLowerCase();
+      targetPath = vpEmails.includes(userEmail) ? '/vp-dashboard' : '/';
+    }
 
     const redirectUrl = `${clientUrl}/auth/handle?token=${encodeURIComponent(authToken)}&redirect=${encodeURIComponent(targetPath)}`;
 
