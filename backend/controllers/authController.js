@@ -117,8 +117,8 @@ export const redirectToMicrosoftLogin = (req, res) => {
 export const handleMicrosoftCallback = async (req, res) => {
   try {
     const { code, error, error_description: errorDescription } = req.query;
-      // If the OIDC 'state' was set, it will be present here (encoded). Use it as final client redirect when present.
-      const { state } = req.query;
+    // If the OIDC 'state' was set, it will be present here (encoded). Use it as final client redirect when present.
+    const { state } = req.query;
 
     if (error) {
       return res.status(400).json({ message: errorDescription || error });
@@ -147,6 +147,7 @@ export const handleMicrosoftCallback = async (req, res) => {
     // Determine VP emails from environment (same logic as in User model)
     const vpEmailsEnv = process.env.VP_EMAILS || 'v.sonarkar@iitg.ac.in,more.ananda@iitg.ac.in,raunak.khetan@iitg.ac.in,akshatj7004@iitg.ac.in';
     const vpEmails = vpEmailsEnv.split(',').map(e => String(e || '').trim().toLowerCase()).filter(Boolean);
+    const userEmail = String(user.email || '').trim().toLowerCase();
 
     // If state is present, prefer it as the client redirect target (decode it)
     let targetPath = '';
@@ -160,7 +161,6 @@ export const handleMicrosoftCallback = async (req, res) => {
 
     if (!targetPath) {
       // If the signed-in email is in the VP list, redirect to VP dashboard.
-      const userEmail = String(user.email || '').trim().toLowerCase();
       targetPath = vpEmails.includes(userEmail) ? '/vp-dashboard' : '/';
     }
 
