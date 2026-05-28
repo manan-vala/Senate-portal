@@ -6,10 +6,14 @@ import Minutes from "../models/Minutes.js";
 export const listNotifications = async (req, res) => {
   try {
     const { unreadOnly } = req.query;
-    const filter = { recipient: req.user._id };
+    let filter = {};
+    if (req.user.role !== 'vp') {
+      filter.recipient = req.user._id;
+    }
     if (unreadOnly === "true") filter.isRead = false;
 
     const notifications = await Notification.find(filter)
+      .populate('recipient', 'name role email')
       .sort({ createdAt: -1 })
       .lean();
     res.json(notifications);
@@ -20,10 +24,11 @@ export const listNotifications = async (req, res) => {
 
 export const getUnreadCount = async (req, res) => {
   try {
-    const count = await Notification.countDocuments({
-      recipient: req.user._id,
-      isRead: false,
-    });
+    let filter = { isRead: false };
+    if (req.user.role !== 'vp') {
+      filter.recipient = req.user._id;
+    }
+    const count = await Notification.countDocuments(filter);
     res.json({ unread: count });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -36,7 +41,7 @@ export const markRead = async (req, res) => {
     const notification = await Notification.findById(id);
     if (!notification)
       return res.status(404).json({ message: "Notification not found" });
-    if (notification.recipient.toString() !== req.user._id.toString())
+    if (notification.recipient.toString() !== req.user._id.toString() && req.user.role !== 'vp')
       return res.status(403).json({ message: "Not authorized" });
 
     await notification.markAsRead();
@@ -52,8 +57,13 @@ export const markManyRead = async (req, res) => {
     if (!Array.isArray(ids) || ids.length === 0)
       return res.status(400).json({ message: "ids array required" });
 
+    let filter = { _id: { $in: ids }, isRead: false };
+    if (req.user.role !== 'vp') {
+      filter.recipient = req.user._id;
+    }
+
     await Notification.updateMany(
-      { _id: { $in: ids }, recipient: req.user._id, isRead: false },
+      filter,
       { $set: { isRead: true, readAt: new Date() } },
     );
 
@@ -91,6 +101,7 @@ export const announceMeetingNotifications = async (req, res) => {
       recipients = [],
       // supported event types: submission_open, submission_closed, deadline, meeting, minutes
       eventTypes = ["submission_open", "deadline", "meeting"],
+      customText,
     } = req.body;
     if (!senateId)
       return res.status(400).json({ message: "senateId is required" });
@@ -164,8 +175,8 @@ export const announceMeetingNotifications = async (req, res) => {
           .status(400)
           .json({ message: "roles array required when target=roles" });
       users = await User.find({ role: { $in: roles }, isActive: true })
-        .select("_id")
-        .lean();
+          .select("_id")
+          .lean();
     } else if (target === "users") {
       if (!Array.isArray(recipients) || recipients.length === 0)
         return res
@@ -191,10 +202,16 @@ export const announceMeetingNotifications = async (req, res) => {
           : { entityId: senateId, entityType: "SenateMeeting" };
         // Append a login link containing the meeting id so recipients can open the client and be routed
         const link = `${clientUrl}/login?meetingId=${senateId}`;
+        
+        let finalMessage = m.message;
+        if (customText && customText.trim()) {
+          finalMessage = `${finalMessage}\n\nNote from VP:\n${customText.trim()}`;
+        }
+
         docs.push({
           recipient: u._id,
           title: m.title,
-          message: `${m.message}\n\nOpen in portal: ${link}`,
+          message: `${finalMessage}\n\nOpen in portal: ${link}`,
           type: m.type,
           relatedEntity: rel,
         });
@@ -208,6 +225,41 @@ export const announceMeetingNotifications = async (req, res) => {
   }
 };
 
+export const updateNotification = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { title, message, type, relatedEntity } = req.body;
+
+    const notification = await Notification.findById(id);
+    if (!notification)
+      return res.status(404).json({ message: 'Notification not found' });
+
+    // Update allowed fields
+    if (title) notification.title = title;
+    if (message) notification.message = message;
+    if (type) notification.type = type;
+    if (relatedEntity) notification.relatedEntity = relatedEntity;
+
+    await notification.save();
+    res.json({ message: 'Notification updated', notification });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
+export const deleteNotification = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const notification = await Notification.findByIdAndDelete(id);
+    if (!notification)
+      return res.status(404).json({ message: 'Notification not found' });
+
+    res.json({ message: 'Notification deleted' });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
 export default {
   listNotifications,
   getUnreadCount,
@@ -215,4 +267,6 @@ export default {
   markManyRead,
   createNotification,
   announceMeetingNotifications,
+  updateNotification,
+  deleteNotification,
 };
