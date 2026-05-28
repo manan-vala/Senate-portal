@@ -5,6 +5,7 @@ import VP_Dashboard from './pages/vp-dashboard/VP_Dashboard';
 import VPDashboardHome from './pages/vp-dashboard/VPDashboardHome';
 import VPManageMeetings from './pages/vp-dashboard/VPManageMeetings';
 import VPNotificationHub from './pages/vp-dashboard/VPNotificationHub';
+import AuthHandler from './pages/AuthHandler';
 import PublicLayout from './layouts/PublicLayout';
 import VpLayout from './layouts/VpLayout';
 import './App.css';
@@ -13,6 +14,7 @@ function App() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
+        <Route path="/auth/handle" element={<AuthHandler />} />
         <Route path="/" element={<Home />} />
         <Route path="/submit-agenda" element={<Submitagenda />} />
       </Route>

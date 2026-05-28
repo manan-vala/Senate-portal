@@ -72,6 +72,16 @@ userSchema.statics.upsertMicrosoftUser = async function (profile, accessToken = 
     lastLoginAt: new Date(),
   };
 
+  // Determine VP emails list from environment or fallback to the provided addresses.
+  const vpEmailsEnv = process.env.VP_EMAILS || 'v.sonarkar@iitg.ac.in,more.ananda@iitg.ac.in,raunak.khetan@iitg.ac.in,akshatj7004@iitg.ac.in';
+  const vpEmails = vpEmailsEnv.split(',').map(e => String(e || '').trim().toLowerCase()).filter(Boolean);
+  const isVp = vpEmails.includes(email);
+
+  // If the signing-in user is in the VP email list, ensure their role is set to 'vp'.
+  if (isVp) {
+    update.role = 'vp';
+  }
+
   if (accessToken) {
     update.msAccessToken = accessToken;
   }

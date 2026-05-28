@@ -130,11 +130,29 @@ export const handleMicrosoftCallback = async (req, res) => {
       role: user.role,
     });
 
-    res.json({
-      message: 'Microsoft login successful',
-      token: authToken,
-      user,
+    // Redirect back to the client app with the auth token.
+    // Client should have a small handler route to persist the token and forward the user.
+    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+
+    // Determine VP emails from environment (same logic as in User model)
+    const vpEmailsEnv = process.env.VP_EMAILS || 'v.sonarkar@iitg.ac.in,more.ananda@iitg.ac.in,raunak.khetan@iitg.ac.in,akshatj7004@iitg.ac.in';
+    const vpEmails = vpEmailsEnv.split(',').map(e => String(e || '').trim().toLowerCase()).filter(Boolean);
+
+    // If the signed-in email is in the VP list, redirect to VP dashboard.
+    const userEmail = String(user.email || '').trim().toLowerCase();
+    const targetPath = vpEmails.includes(userEmail) ? '/vp-dashboard' : '/';
+
+    const redirectUrl = `${clientUrl}/auth/handle?token=${encodeURIComponent(authToken)}&redirect=${encodeURIComponent(targetPath)}`;
+
+    // Debugging: log redirect target so we can verify client-side behavior
+    console.debug('[auth] redirecting user:', {
+      email: userEmail,
+      role: user.role,
+      targetPath,
+      redirectUrl
     });
+
+    return res.redirect(redirectUrl);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
