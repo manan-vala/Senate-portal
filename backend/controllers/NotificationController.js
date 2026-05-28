@@ -102,40 +102,75 @@ export const announceMeetingNotifications = async (req, res) => {
       // supported event types: submission_open, submission_closed, deadline, meeting, minutes
       eventTypes = ["submission_open", "deadline", "meeting"],
       customText,
+      // Optional overrides (may be used for message text without persisting)
+      submissionStartDate: overrideSubStart,
+      submissionDeadline: overrideSubEnd,
+      meetingDate: overrideMeetingDate,
+      meetingTime: overrideMeetingTime,
+      venue: overrideVenue,
+      // If true, persist overrides to the meeting record before announcing
+      applyChanges = false,
     } = req.body;
     if (!senateId)
       return res.status(400).json({ message: "senateId is required" });
 
-    const meeting = await SenateMeeting.findById(senateId).lean();
+    let meeting = await SenateMeeting.findById(senateId).lean();
     if (!meeting) return res.status(404).json({ message: "Meeting not found" });
+
+    // If applyChanges is requested, persist provided overrides to the meeting
+    if (applyChanges) {
+      const updatePayload = {};
+      if (overrideSubStart) updatePayload.submissionStartDate = new Date(overrideSubStart);
+      if (overrideSubEnd) updatePayload.submissionDeadline = new Date(overrideSubEnd);
+      if (overrideMeetingDate) updatePayload.meetingDate = new Date(overrideMeetingDate);
+      if (overrideMeetingTime) updatePayload.meetingTime = overrideMeetingTime;
+      if (overrideVenue) updatePayload.venue = overrideVenue;
+
+      if (Object.keys(updatePayload).length > 0) {
+        await SenateMeeting.findByIdAndUpdate(senateId, { $set: updatePayload }, { new: true });
+        // reload meeting
+        meeting = await SenateMeeting.findById(senateId).lean();
+      }
+    }
+
+    // Build a working meeting object which prefers overrides for message text (without persisting)
+    const m = {
+      ...meeting,
+      submissionStartDate: overrideSubStart || meeting.submissionStartDate,
+      submissionDeadline: overrideSubEnd || meeting.submissionDeadline,
+      meetingDate: overrideMeetingDate || meeting.meetingDate,
+      meetingTime: overrideMeetingTime || meeting.meetingTime,
+      venue: overrideVenue || meeting.venue,
+    };
 
     // Build messages per requested eventTypes
     const msgs = [];
+    const meetingDay = m.meetingDate ? new Date(m.meetingDate).toLocaleDateString('en-US', { weekday: 'long' }) : "TBD";
     if (eventTypes.includes("submission_open")) {
       msgs.push({
-        title: `Agenda submissions open: ${meeting.title}`,
-        message: `Agenda submissions are open from ${new Date(meeting.submissionStartDate).toLocaleString()} to ${new Date(meeting.submissionDeadline).toLocaleString()} for ${meeting.title} (Meeting ${meeting.meetingNumber})${meeting.meetingType === 'vp_gs' ? ' [VP and GS only]' : ''}.`,
+        title: `Agenda submissions open: ${m.title}`,
+        message: `Agenda submissions are open from ${m.submissionStartDate ? new Date(m.submissionStartDate).toLocaleString() : 'TBD'} to ${m.submissionDeadline ? new Date(m.submissionDeadline).toLocaleString() : 'TBD'} for ${m.title} (Meeting ${m.meetingNumber})${m.meetingType === 'vp_gs' ? ' [VP and GS only]' : ''}.`,
         type: "MEETING_ANNOUNCEMENT",
       });
     }
     if (eventTypes.includes("submission_closed")) {
       msgs.push({
-        title: `Agenda submissions closed: ${meeting.title}`,
-        message: `Agenda submissions for ${meeting.title} (Meeting ${meeting.meetingNumber}) are now closed. Thank you for your submissions.${meeting.meetingType === 'vp_gs' ? ' This was a VP and GS only meeting.' : ''}`,
+        title: `Agenda submissions closed: ${m.title}`,
+        message: `Agenda submissions for ${m.title} (Meeting ${m.meetingNumber}) are now closed. Thank you for your submissions.${m.meetingType === 'vp_gs' ? ' This was a VP and GS only meeting.' : ''}`,
         type: "MEETING_ANNOUNCEMENT",
       });
     }
     if (eventTypes.includes("deadline")) {
       msgs.push({
-        title: `Submission deadline reminder: ${meeting.title}`,
-        message: `Reminder: submission deadline for ${meeting.title} (Meeting ${meeting.meetingNumber}) is ${new Date(meeting.submissionDeadline).toLocaleString()}.${meeting.meetingType === 'vp_gs' ? ' Senators may view the notification but cannot submit agendas for this meeting.' : ''}`,
+        title: `Submission deadline reminder: ${m.title}`,
+        message: `Reminder: submission deadline for ${m.title} (Meeting ${m.meetingNumber}) is ${m.submissionDeadline ? new Date(m.submissionDeadline).toLocaleString() : 'TBD'}.${m.meetingType === 'vp_gs' ? ' Senators may view the notification but cannot submit agendas for this meeting.' : ''}`,
         type: "DEADLINE_REMINDER",
       });
     }
     if (eventTypes.includes("meeting")) {
       msgs.push({
-        title: `Senate meeting scheduled: ${meeting.title}`,
-        message: `Senate meeting ${meeting.title} (Meeting ${meeting.meetingNumber}) is scheduled on ${meeting.meetingDate ? new Date(meeting.meetingDate).toLocaleString() : "TBD"} at ${meeting.meetingTime || "TBD"} in ${meeting.venue}.${meeting.meetingType === 'vp_gs' ? ' This is a VP and GS only meeting.' : ' Senate may participate in this meeting.'}`,
+        title: `Senate meeting scheduled: ${m.title}`,
+        message: `Senate meeting ${m.title} (Meeting ${m.meetingNumber}) is scheduled on ${m.meetingDate ? new Date(m.meetingDate).toLocaleDateString() : "TBD"} (${meetingDay}) at ${m.meetingTime || "TBD"} in ${m.venue || 'TBD'}.${m.meetingType === 'vp_gs' ? ' This is a VP and GS only meeting.' : ' Senate may participate in this meeting.'}`,
         type: "MEETING_ANNOUNCEMENT",
       });
     }
@@ -144,22 +179,22 @@ export const announceMeetingNotifications = async (req, res) => {
       const minutes = await Minutes.findOne({ senate: senateId }).lean();
       if (minutes && minutes.pdfUrl) {
         msgs.push({
-          title: `Minutes published: ${meeting.title}`,
-          message: `Minutes for ${meeting.title} (Meeting ${meeting.meetingNumber}) have been published. Download PDF: ${minutes.pdfUrl}`,
+          title: `Minutes published: ${m.title}`,
+          message: `Minutes for ${m.title} (Meeting ${m.meetingNumber}) have been published. Download PDF: ${minutes.pdfUrl}`,
           type: "MEETING_ANNOUNCEMENT",
           minutesId: minutes._id,
           pdfUrl: minutes.pdfUrl,
         });
       } else if (minutes) {
         msgs.push({
-          title: `Minutes prepared: ${meeting.title}`,
-          message: `Minutes for ${meeting.title} (Meeting ${meeting.meetingNumber}) have been prepared and will be published soon.`,
+          title: `Minutes prepared: ${m.title}`,
+          message: `Minutes for ${m.title} (Meeting ${m.meetingNumber}) have been prepared and will be published soon.`,
           type: "MEETING_ANNOUNCEMENT",
         });
       } else {
         msgs.push({
-          title: `Minutes pending: ${meeting.title}`,
-          message: `Minutes for ${meeting.title} (Meeting ${meeting.meetingNumber}) will be published soon.`,
+          title: `Minutes pending: ${m.title}`,
+          message: `Minutes for ${m.title} (Meeting ${m.meetingNumber}) will be published soon.`,
           type: "MEETING_ANNOUNCEMENT",
         });
       }
