@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { useNavigate, Outlet, useLocation } from 'react-router-dom';
+import React, { useState, useMemo } from "react";
+import { useNavigate, Outlet, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   FileText,
@@ -20,14 +20,14 @@ import {
   Trash2,
   Megaphone,
   X,
-  Lock
-} from 'lucide-react';
-import useAgendas from '../../hooks/useAgendas';
-import useUpcomingMeeting from '../../hooks/useUpcomingMeeting';
-import useMeetings from '../../hooks/useMeetings';
-import useNotifications from '../../hooks/useNotifications';
-import Overview from '../../components/Overview/Overview';
-import './vp-dashboard.css';
+  Lock,
+} from "lucide-react";
+import useAgendas from "../../hooks/useAgendas";
+import useUpcomingMeeting from "../../hooks/useUpcomingMeeting";
+import useMeetings from "../../hooks/useMeetings";
+import useNotifications from "../../hooks/useNotifications";
+import Overview from "../../components/Overview/Overview";
+import "./vp-dashboard.css";
 
 // =========================================================================
 // VP Dashboard Main Component
@@ -39,9 +39,13 @@ const VP_Dashboard = () => {
   // --- Live Backend Hook Calls ---
   // useAgendas: Retrieves all agendas in the system from the backend /api/agendas endpoint
   const { agendas, loading, error, stats, reviewAgenda } = useAgendas();
-  
+
   // useUpcomingMeeting: Fetches upcoming/active meeting metadata from the backend
-  const { upcomingMeeting, loading: meetingLoading, refetch: refetchUpcoming } = useUpcomingMeeting();
+  const {
+    upcomingMeeting,
+    loading: meetingLoading,
+    refetch: refetchUpcoming,
+  } = useUpcomingMeeting();
 
   // useMeetings: Fetches all meetings and handles CRUD / Lifecycle / Announcements
   const {
@@ -70,7 +74,7 @@ const VP_Dashboard = () => {
     markAllRead,
     announceMeetingNotifications,
     updateNotification,
-    deleteNotification
+    deleteNotification,
   } = useNotifications();
 
   // --- Sidebar Responsive Toggle Handlers ---
@@ -86,8 +90,9 @@ const VP_Dashboard = () => {
   };
 
   // --- View Switcher State ---
-  const [activeView, setActiveView] = useState('dashboard'); // 'dashboard' | 'meetings'
-  const [isNotificationDropdownOpen, setIsNotificationDropdownOpen] = useState(false);
+  const [activeView, setActiveView] = useState("dashboard"); // 'dashboard' | 'meetings'
+  const [isNotificationDropdownOpen, setIsNotificationDropdownOpen] =
+    useState(false);
   const [isBroadcastModalOpen, setIsBroadcastModalOpen] = useState(false);
 
   // --- Notifications Hub Truncation/Slicing Toggles ---
@@ -97,15 +102,15 @@ const VP_Dashboard = () => {
   // --- Edit Notification Modal States ---
   const [isEditNotifModalOpen, setIsEditNotifModalOpen] = useState(false);
   const [editingNotif, setEditingNotif] = useState(null);
-  const [editNotifTitle, setEditNotifTitle] = useState('');
-  const [editNotifMessage, setEditNotifMessage] = useState('');
-  const [editNotifType, setEditNotifType] = useState('GENERAL');
+  const [editNotifTitle, setEditNotifTitle] = useState("");
+  const [editNotifMessage, setEditNotifMessage] = useState("");
+  const [editNotifType, setEditNotifType] = useState("GENERAL");
   const [editNotifError, setEditNotifError] = useState(null);
   const [editNotifLoading, setEditNotifLoading] = useState(false);
 
   // --- Tabs Navigation State ---
   // Controls which categorized list is currently active in the registry card
-  const [activeTab, setActiveTab] = useState('own'); // 'own' | 'gs' | 'senate'
+  const [activeTab, setActiveTab] = useState("own"); // 'own' | 'gs' | 'senate'
 
   // --- Create Meeting Modal States ---
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -113,50 +118,63 @@ const VP_Dashboard = () => {
   const [formLoading, setFormLoading] = useState(false);
 
   // Form Fields
-  const [mTitle, setMTitle] = useState('');
-  const [mNumber, setMNumber] = useState('');
-  const [mType, setMType] = useState('vp_gs_senate');
-  const [mSubStart, setMSubStart] = useState('');
-  const [mSubEnd, setMSubEnd] = useState('');
-  const [mDate, setMDate] = useState('');
-  const [mTime, setMTime] = useState('05:00 PM');
+  const [mTitle, setMTitle] = useState("");
+  const [mNumber, setMNumber] = useState("");
+  const [mType, setMType] = useState("vp_gs_senate");
+  const [mSubStart, setMSubStart] = useState("");
+  const [mSubEnd, setMSubEnd] = useState("");
+  const [mDate, setMDate] = useState("");
+  const [mTime, setMTime] = useState("05:00 PM");
   const [mVenue, setMVenue] = useState("Students' Activity Centre (SAC)");
 
   // --- Announcements Modal States ---
   const [isAnnounceModalOpen, setIsAnnounceModalOpen] = useState(false);
   const [selectedMeeting, setSelectedMeeting] = useState(null);
-  const [newAnnounceText, setNewAnnounceText] = useState('');
+  const [newAnnounceText, setNewAnnounceText] = useState("");
   const [announceLoading, setAnnounceLoading] = useState(false);
   const [announceError, setAnnounceError] = useState(null);
 
   // --- Edit Meeting Modal States ---
   const [isEditMeetingModalOpen, setIsEditMeetingModalOpen] = useState(false);
   const [editingMeeting, setEditingMeeting] = useState(null);
-  const [editSubDeadline, setEditSubDeadline] = useState('');
-  const [editMeetingDate, setEditMeetingDate] = useState('');
-  const [editMeetingTime, setEditMeetingTime] = useState('');
-  const [editVenue, setEditVenue] = useState('');
+  const [editSubDeadline, setEditSubDeadline] = useState("");
+  const [editMeetingDate, setEditMeetingDate] = useState("");
+  const [editMeetingTime, setEditMeetingTime] = useState("");
+  const [editVenue, setEditVenue] = useState("");
   const [editFormError, setEditFormError] = useState(null);
   const [editFormLoading, setEditFormLoading] = useState(false);
 
   // --- Agenda Review Modal States ---
   const [selectedAgenda, setSelectedAgenda] = useState(null);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
-  const [reviewItemNumber, setReviewItemNumber] = useState('');
-  const [reviewMergedInto, setReviewMergedInto] = useState('');
-  const [reviewVpRemarks, setReviewVpRemarks] = useState('');
+  const [reviewItemNumber, setReviewItemNumber] = useState("");
+  const [reviewMergedInto, setReviewMergedInto] = useState("");
+  const [reviewVpRemarks, setReviewVpRemarks] = useState("");
   const [reviewFormError, setReviewFormError] = useState(null);
   const [reviewFormLoading, setReviewFormLoading] = useState(false);
 
   // --- Broadcast Notification Modal States ---
-  const [broadcastMeetingId, setBroadcastMeetingId] = useState('');
-  const [broadcastTarget, setBroadcastTarget] = useState('all');
+  const [broadcastMeetingId, setBroadcastMeetingId] = useState("");
+  const [broadcastTarget, setBroadcastTarget] = useState("all");
   const [broadcastRoles, setBroadcastRoles] = useState([]); // ['senator', 'gs', 'campus_janta']
-  const [broadcastEventTypes, setBroadcastEventTypes] = useState(['submission_open', 'deadline', 'meeting']);
-  const [broadcastCustomText, setBroadcastCustomText] = useState('');
+  const [broadcastEventTypes, setBroadcastEventTypes] = useState([
+    "submission_open",
+    "deadline",
+    "meeting",
+  ]);
+  const [broadcastCustomText, setBroadcastCustomText] = useState("");
   const [broadcastLoading, setBroadcastLoading] = useState(false);
   const [broadcastError, setBroadcastError] = useState(null);
   const [broadcastSuccess, setBroadcastSuccess] = useState(false);
+  const [broadcastMeetingNumber, setBroadcastMeetingNumber] = useState("");
+  // Fields exposed to VP Notification Hub for optional meeting overrides
+  const [broadcastSubStart, setBroadcastSubStart] = useState("");
+  const [broadcastSubEnd, setBroadcastSubEnd] = useState("");
+  const [broadcastMeetingDate, setBroadcastMeetingDate] = useState("");
+  const [broadcastMeetingTime, setBroadcastMeetingTime] = useState("");
+  const [broadcastVenue, setBroadcastVenue] = useState("");
+  const [broadcastApplyChanges, setBroadcastApplyChanges] = useState(false);
+ 
 
   // --- Submitter Roles Filtration Logic ---
   // Memoized: Extracts only the agendas submitted by the VP (Own agendas)
@@ -164,25 +182,23 @@ const VP_Dashboard = () => {
     return agendas.filter(
       (a) =>
         a.submittedBy &&
-        (a.submittedBy.role === 'vp' ||
-          a.submittedBy._id === 'mock_vp_user_id' ||
-          a.submittedBy._id === '6a166657773e193e97b48592' ||
-          a.submittedBy.email?.toLowerCase().includes('vp') ||
-          a.submittedBy.email?.toLowerCase() === 'sourabh@iitg.ac.in')
+        (a.submittedBy.role === "vp" ||
+          a.submittedBy._id === "mock_vp_user_id" ||
+          a.submittedBy._id === "6a166657773e193e97b48592" ||
+          a.submittedBy.email?.toLowerCase().includes("vp") ||
+          a.submittedBy.email?.toLowerCase() === "sourabh@iitg.ac.in"),
     );
   }, [agendas]);
 
   // Memoized: Extracts agendas submitted by General Secretaries (GS agendas)
   const gsAgendas = useMemo(() => {
-    return agendas.filter(
-      (a) => a.submittedBy && a.submittedBy.role === 'gs'
-    );
+    return agendas.filter((a) => a.submittedBy && a.submittedBy.role === "gs");
   }, [agendas]);
 
   // Memoized: Extracts agendas submitted by Senators (Senate agendas)
   const senateAgendas = useMemo(() => {
     return agendas.filter(
-      (a) => a.submittedBy && a.submittedBy.role === 'senator'
+      (a) => a.submittedBy && a.submittedBy.role === "senator",
     );
   }, [agendas]);
 
@@ -190,36 +206,38 @@ const VP_Dashboard = () => {
   // Separates agendas based on activeTab and automatically sorts them by newest first
   const activeAgendasList = useMemo(() => {
     let list = [];
-    if (activeTab === 'own') list = ownAgendas;
-    else if (activeTab === 'gs') list = gsAgendas;
-    else if (activeTab === 'senate') list = senateAgendas;
+    if (activeTab === "own") list = ownAgendas;
+    else if (activeTab === "gs") list = gsAgendas;
+    else if (activeTab === "senate") list = senateAgendas;
 
     // Default sorting: Newest created records appear first
-    return [...list].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    return [...list].sort(
+      (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+    );
   }, [activeTab, ownAgendas, gsAgendas, senateAgendas]);
 
   // --- Date Formatter Utility ---
   // Formats ISO date strings into clean "DD MMM YYYY" format (e.g., 25 May 2026)
   const formatDate = (dateString) => {
-    if (!dateString) return 'TBD';
+    if (!dateString) return "TBD";
     const d = new Date(dateString);
-    return d.toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
+    return d.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
     });
   };
 
   const getDayOfWeek = (dateString) => {
-    if (!dateString) return '';
+    if (!dateString) return "";
     const d = new Date(dateString);
-    return d.toLocaleDateString('en-US', { weekday: 'long' });
+    return d.toLocaleDateString("en-US", { weekday: "long" });
   };
 
   const getOrdinalSuffix = (num) => {
-    if (!num) return '';
+    if (!num) return "";
     const s = ["th", "st", "nd", "rd"],
-          v = num % 100;
+      v = num % 100;
     return s[(v - 20) % 10] || s[v] || s[0];
   };
 
@@ -234,7 +252,9 @@ const VP_Dashboard = () => {
 
     // Basic Validation
     if (!mTitle.trim() || !mNumber || !mSubStart || !mSubEnd || !mDate) {
-      setFormError('Please fill in all required fields (Title, Number, Submission start/end, and Meeting date).');
+      setFormError(
+        "Please fill in all required fields (Title, Number, Submission start/end, and Meeting date).",
+      );
       return;
     }
 
@@ -252,20 +272,20 @@ const VP_Dashboard = () => {
       });
 
       // Clear Form Fields on Success
-      setMTitle('');
-      setMNumber('');
-      setMType('vp_gs_senate');
-      setMSubStart('');
-      setMSubEnd('');
-      setMDate('');
-      setMTime('05:00 PM');
+      setMTitle("");
+      setMNumber("");
+      setMType("vp_gs_senate");
+      setMSubStart("");
+      setMSubEnd("");
+      setMDate("");
+      setMTime("05:00 PM");
       setMVenue("Students' Activity Centre (SAC)");
       setIsCreateModalOpen(false);
 
       // Refresh Live Dashboard Counters & Cards
       refetchUpcoming();
     } catch (err) {
-      setFormError(err.message || 'Failed to create meeting.');
+      setFormError(err.message || "Failed to create meeting.");
     } finally {
       setFormLoading(false);
     }
@@ -273,12 +293,16 @@ const VP_Dashboard = () => {
 
   // --- Delete Meeting Handler ---
   const handleDeleteMeeting = async (id) => {
-    if (window.confirm('Are you sure you want to permanently cancel and delete this meeting? This action cannot be undone.')) {
+    if (
+      window.confirm(
+        "Are you sure you want to permanently cancel and delete this meeting? This action cannot be undone.",
+      )
+    ) {
       try {
         await deleteMeeting(id);
         refetchUpcoming();
       } catch (err) {
-        alert(err.message || 'Failed to delete meeting.');
+        alert(err.message || "Failed to delete meeting.");
       }
     }
   };
@@ -289,7 +313,7 @@ const VP_Dashboard = () => {
     setEditFormError(null);
 
     if (!editSubDeadline) {
-      setEditFormError('Submission deadline date is required.');
+      setEditFormError("Submission deadline date is required.");
       return;
     }
 
@@ -314,15 +338,15 @@ const VP_Dashboard = () => {
       // Close modal and reset fields
       setIsEditMeetingModalOpen(false);
       setEditingMeeting(null);
-      setEditSubDeadline('');
-      setEditMeetingDate('');
-      setEditMeetingTime('');
-      setEditVenue('');
-      
+      setEditSubDeadline("");
+      setEditMeetingDate("");
+      setEditMeetingTime("");
+      setEditVenue("");
+
       // Refresh
       refetchUpcoming();
     } catch (err) {
-      setEditFormError(err.message || 'Failed to update meeting.');
+      setEditFormError(err.message || "Failed to update meeting.");
     } finally {
       setEditFormLoading(false);
     }
@@ -334,18 +358,21 @@ const VP_Dashboard = () => {
     setAnnounceError(null);
 
     if (!newAnnounceText.trim()) {
-      setAnnounceError('Announcement message cannot be empty.');
+      setAnnounceError("Announcement message cannot be empty.");
       return;
     }
 
     setAnnounceLoading(true);
     try {
-      const updated = await addAnnouncement(selectedMeeting._id, newAnnounceText);
+      const updated = await addAnnouncement(
+        selectedMeeting._id,
+        newAnnounceText,
+      );
       setSelectedMeeting(updated); // Sync current modal details
-      setNewAnnounceText('');
+      setNewAnnounceText("");
       refetchUpcoming();
     } catch (err) {
-      setAnnounceError(err.message || 'Failed to post announcement.');
+      setAnnounceError(err.message || "Failed to post announcement.");
     } finally {
       setAnnounceLoading(false);
     }
@@ -353,14 +380,18 @@ const VP_Dashboard = () => {
 
   // --- Remove Announcement Handler ---
   const handleRemoveAnnouncement = async (index) => {
-    if (window.confirm('Are you sure you want to delete this announcement from the meeting record?')) {
+    if (
+      window.confirm(
+        "Are you sure you want to delete this announcement from the meeting record?",
+      )
+    ) {
       setAnnounceError(null);
       try {
         const updated = await removeAnnouncement(selectedMeeting._id, index);
         setSelectedMeeting(updated); // Sync current modal details
         refetchUpcoming();
       } catch (err) {
-        setAnnounceError(err.message || 'Failed to delete announcement.');
+        setAnnounceError(err.message || "Failed to delete announcement.");
       }
     }
   };
@@ -368,37 +399,37 @@ const VP_Dashboard = () => {
   // --- Agenda Review Handler ---
   const handleReviewAgenda = async (action) => {
     if (!selectedAgenda) return;
-    
+
     setReviewFormLoading(true);
     setReviewFormError(null);
     try {
       const payload = { action };
-      
-      if (action === 'accept') {
+
+      if (action === "accept") {
         if (reviewItemNumber) {
           payload.itemNumber = Number(reviewItemNumber);
         }
-      } else if (action === 'merge') {
+      } else if (action === "merge") {
         if (!reviewMergedInto) {
-          throw new Error('Please select a target agenda to merge into.');
+          throw new Error("Please select a target agenda to merge into.");
         }
         payload.mergedInto = reviewMergedInto;
       }
-      
+
       if (reviewVpRemarks.trim()) {
         payload.vpRemarks = reviewVpRemarks;
       }
-      
+
       await reviewAgenda(selectedAgenda._id, payload);
-      
+
       // Close Modal and reset inputs
       setIsReviewModalOpen(false);
       setSelectedAgenda(null);
-      setReviewItemNumber('');
-      setReviewMergedInto('');
-      setReviewVpRemarks('');
+      setReviewItemNumber("");
+      setReviewMergedInto("");
+      setReviewVpRemarks("");
     } catch (err) {
-      setReviewFormError(err.message || 'Failed to submit review.');
+      setReviewFormError(err.message || "Failed to submit review.");
     } finally {
       setReviewFormLoading(false);
     }
@@ -410,30 +441,58 @@ const VP_Dashboard = () => {
     setBroadcastError(null);
     setBroadcastSuccess(false);
 
-    if (!broadcastMeetingId) {
-      setBroadcastError('Please select a target Senate Meeting.');
+    if (!broadcastMeetingId && !broadcastMeetingNumber) {
+      setBroadcastError("Please provide the target meeting number.");
       return;
     }
 
-    if (broadcastTarget === 'roles' && broadcastRoles.length === 0) {
-      setBroadcastError('Please select at least one role target audience.');
+    if (broadcastTarget === "roles" && broadcastRoles.length === 0) {
+      setBroadcastError("Please select at least one role target audience.");
       return;
     }
 
     if (broadcastEventTypes.length === 0) {
-      setBroadcastError('Please select at least one notification event type.');
+      setBroadcastError("Please select at least one notification event type.");
       return;
     }
 
     setBroadcastLoading(true);
     try {
+      // Resolve senateId from meeting number if provided
+      let senateId = broadcastMeetingId;
+      if (!senateId && broadcastMeetingNumber) {
+        const found = meetings.find((m) => String(m.meetingNumber) === String(broadcastMeetingNumber));
+        if (!found) {
+          setBroadcastError("Meeting with provided number not found.");
+          setBroadcastLoading(false);
+          return;
+        }
+        senateId = found._id;
+      }
+
+      // If requested, apply provided meeting overrides (e.g., extend deadline)
+      if (broadcastApplyChanges) {
+        const updatePayload = {};
+        if (broadcastSubStart) updatePayload.submissionStartDate = new Date(broadcastSubStart).toISOString();
+        if (broadcastSubEnd) updatePayload.submissionDeadline = new Date(broadcastSubEnd).toISOString();
+        if (broadcastMeetingDate) updatePayload.meetingDate = new Date(broadcastMeetingDate).toISOString();
+        if (broadcastMeetingTime) updatePayload.meetingTime = broadcastMeetingTime;
+        if (broadcastVenue) updatePayload.venue = broadcastVenue;
+
+        if (Object.keys(updatePayload).length > 0) {
+          await updateMeeting(senateId, updatePayload);
+          // refresh meeting lists
+          refetchUpcoming();
+          refetchMeetings();
+        }
+      }
       const payload = {
-        senateId: broadcastMeetingId,
+        senateId: senateId,
         target: broadcastTarget,
         eventTypes: broadcastEventTypes,
       };
 
-      if (broadcastTarget === 'roles') {
+      if (broadcastTarget === "roles") {
         payload.roles = broadcastRoles;
       }
 
@@ -449,14 +508,21 @@ const VP_Dashboard = () => {
       setTimeout(() => {
         setIsBroadcastModalOpen(false);
         setBroadcastSuccess(false);
-        setBroadcastMeetingId('');
-        setBroadcastTarget('all');
+        setBroadcastMeetingId("");
+        setBroadcastMeetingNumber("");
+        setBroadcastTarget("all");
         setBroadcastRoles([]);
-        setBroadcastEventTypes(['submission_open', 'deadline', 'meeting']);
-        setBroadcastCustomText('');
+        setBroadcastEventTypes(["submission_open", "deadline", "meeting"]);
+        setBroadcastCustomText("");
+        setBroadcastSubStart("");
+        setBroadcastSubEnd("");
+        setBroadcastMeetingDate("");
+        setBroadcastMeetingTime("");
+        setBroadcastVenue("");
+        setBroadcastApplyChanges(false);
       }, 1500);
     } catch (err) {
-      setBroadcastError(err.message || 'Failed to broadcast notifications.');
+      setBroadcastError(err.message || "Failed to broadcast notifications.");
     } finally {
       setBroadcastLoading(false);
     }
@@ -473,11 +539,15 @@ const VP_Dashboard = () => {
 
   const handleDeleteNotification = async (e, id) => {
     e.stopPropagation();
-    if (window.confirm('Are you sure you want to permanently delete this notification? This action cannot be undone.')) {
+    if (
+      window.confirm(
+        "Are you sure you want to permanently delete this notification? This action cannot be undone.",
+      )
+    ) {
       try {
         await deleteNotification(id);
       } catch (err) {
-        alert(err.message || 'Failed to delete notification.');
+        alert(err.message || "Failed to delete notification.");
       }
     }
   };
@@ -485,9 +555,9 @@ const VP_Dashboard = () => {
   const handleOpenEditNotif = (e, notif) => {
     e.stopPropagation();
     setEditingNotif(notif);
-    setEditNotifTitle(notif.title || '');
-    setEditNotifMessage(notif.message || '');
-    setEditNotifType(notif.type || 'GENERAL');
+    setEditNotifTitle(notif.title || "");
+    setEditNotifMessage(notif.message || "");
+    setEditNotifType(notif.type || "GENERAL");
     setIsEditNotifModalOpen(true);
   };
 
@@ -495,7 +565,7 @@ const VP_Dashboard = () => {
     e.preventDefault();
     setEditNotifError(null);
     if (!editNotifTitle.trim() || !editNotifMessage.trim()) {
-      setEditNotifError('Title and message are required.');
+      setEditNotifError("Title and message are required.");
       return;
     }
     setEditNotifLoading(true);
@@ -503,12 +573,12 @@ const VP_Dashboard = () => {
       await updateNotification(editingNotif._id, {
         title: editNotifTitle,
         message: editNotifMessage,
-        type: editNotifType
+        type: editNotifType,
       });
       setIsEditNotifModalOpen(false);
       setEditingNotif(null);
     } catch (err) {
-      setEditNotifError(err.message || 'Failed to update notification.');
+      setEditNotifError(err.message || "Failed to update notification.");
     } finally {
       setEditNotifLoading(false);
     }
@@ -516,21 +586,28 @@ const VP_Dashboard = () => {
 
   return (
     // MAIN WRAPPER CONTAINER: Implements flexbox for the sidebar and main body panels
-    <div className={`vp-dashboard-wrapper ${isSidebarCollapsed ? 'collapsed' : ''} ${isSidebarOpen ? 'mobile-open' : ''}`}>
-      
+    <div
+      className={`vp-dashboard-wrapper ${isSidebarCollapsed ? "collapsed" : ""} ${isSidebarOpen ? "mobile-open" : ""}`}
+    >
       {/* Mobile Responsive Drawer Backdrop */}
       {isSidebarOpen && (
-        <div className="vp-sidebar-overlay" onClick={() => setIsSidebarOpen(false)}></div>
+        <div
+          className="vp-sidebar-overlay"
+          onClick={() => setIsSidebarOpen(false)}
+        ></div>
       )}
-      
+
       {/* ==========================================
           SECTION A: LEFT SIDEBAR NAVIGATION PANEL
           ========================================== */}
       <aside className="vp-sidebar">
-        
         {/* Brand/Logo Sub-section: Portal title and visual badge */}
         <div className="vp-sidebar-brand">
-          <img src="/images/iitg_logo.png" alt="IITG Logo" className="vp-brand-logo" />
+          <img
+            src="/images/iitg_logo.png"
+            alt="IITG Logo"
+            className="vp-brand-logo"
+          />
           <div className="vp-brand-text">
             <h2>Senate Portal</h2>
             <p>Vice President Panel</p>
@@ -539,15 +616,14 @@ const VP_Dashboard = () => {
 
         {/* Sidebar Nav Links Sub-section: Grouped menus with Lucide icons */}
         <nav className="vp-sidebar-menu">
-          
           {/* Home Group: Standard entrypoint */}
           <div className="vp-menu-group">
             <span className="vp-menu-group-title">Home</span>
             <ul className="vp-menu-list">
               <li>
                 <span
-                  className={`vp-menu-link ${location.pathname === '/vp-dashboard' || location.pathname === '/vp-dashboard/' ? 'active' : ''}`}
-                  onClick={() => navigate('/vp-dashboard')}
+                  className={`vp-menu-link ${location.pathname === "/vp-dashboard" || location.pathname === "/vp-dashboard/" ? "active" : ""}`}
+                  onClick={() => navigate("/vp-dashboard")}
                 >
                   <LayoutDashboard size={18} />
                   Dashboard
@@ -561,7 +637,10 @@ const VP_Dashboard = () => {
             <span className="vp-menu-group-title">Agenda Management</span>
             <ul className="vp-menu-list">
               <li>
-                <span className="vp-menu-link" onClick={() => navigate('/submit-agenda')}>
+                <span
+                  className="vp-menu-link"
+                  onClick={() => navigate("/submit-agenda")}
+                >
                   <Plus size={18} />
                   Submit Agenda
                 </span>
@@ -570,8 +649,8 @@ const VP_Dashboard = () => {
                 <span
                   className="vp-menu-link"
                   onClick={() => {
-                    navigate('/vp-dashboard');
-                    setActiveTab('own');
+                    navigate("/vp-dashboard");
+                    setActiveTab("own");
                   }}
                 >
                   <FileText size={18} />
@@ -587,8 +666,8 @@ const VP_Dashboard = () => {
             <ul className="vp-menu-list">
               <li>
                 <span
-                  className={`vp-menu-link ${location.pathname.startsWith('/vp-dashboard/manage-meetings') ? 'active' : ''}`}
-                  onClick={() => navigate('/vp-dashboard/manage-meetings')}
+                  className={`vp-menu-link ${location.pathname.startsWith("/vp-dashboard/manage-meetings") ? "active" : ""}`}
+                  onClick={() => navigate("/vp-dashboard/manage-meetings")}
                 >
                   <Calendar size={18} />
                   Manage Meetings
@@ -609,13 +688,20 @@ const VP_Dashboard = () => {
             <ul className="vp-menu-list">
               <li>
                 <span
-                  className={`vp-menu-link ${location.pathname.startsWith('/vp-dashboard/notification') ? 'active' : ''}`}
-                  onClick={() => navigate('/vp-dashboard/notification')}
+                  className={`vp-menu-link ${location.pathname.startsWith("/vp-dashboard/notification") ? "active" : ""}`}
+                  onClick={() => navigate("/vp-dashboard/notification")}
                 >
                   <Bell size={18} />
                   Notifications Hub
                   {unreadCount > 0 && (
-                    <span className="vp-tab-count" style={{ marginLeft: 'auto', backgroundColor: '#ef4444', color: '#fff' }}>
+                    <span
+                      className="vp-tab-count"
+                      style={{
+                        marginLeft: "auto",
+                        backgroundColor: "#ef4444",
+                        color: "#fff",
+                      }}
+                    >
                       {unreadCount}
                     </span>
                   )}
@@ -627,7 +713,7 @@ const VP_Dashboard = () => {
 
         {/* Sidebar Footer Sub-section: Help Desk widget and navigation exit */}
         <div className="vp-sidebar-footer">
-          <span className="vp-menu-link" onClick={() => navigate('/')}>
+          <span className="vp-menu-link" onClick={() => navigate("/")}>
             <LogOut size={18} />
             Back to Home
           </span>
@@ -638,7 +724,6 @@ const VP_Dashboard = () => {
           SECTION B: RIGHT-HAND SIDE MAIN CONTENT WRAPPER
           ========================================== */}
       <main className="vp-main-panel">
-        
         {/* Header/Navbar Sub-section: Brand banner, notifications, and profile details */}
         <header className="vp-header">
           {/* Header Left: Responsive toggle and council label */}
@@ -649,29 +734,41 @@ const VP_Dashboard = () => {
           </div>
 
           {/* Header Right: Stateful Notification Bell & User profile card */}
-          <div className="vp-header-right" style={{ position: 'relative' }}>
+          <div className="vp-header-right" style={{ position: "relative" }}>
             <button
               className="vp-notification-btn"
-              onClick={() => setIsNotificationDropdownOpen(!isNotificationDropdownOpen)}
+              onClick={() =>
+                setIsNotificationDropdownOpen(!isNotificationDropdownOpen)
+              }
               title="Notifications"
             >
               <Bell size={20} />
-              {unreadCount > 0 && <span className="vp-notification-badge">{unreadCount}</span>}
+              {unreadCount > 0 && (
+                <span className="vp-notification-badge">{unreadCount}</span>
+              )}
             </button>
 
             {isNotificationDropdownOpen && (
               <div className="vp-notifications-dropdown">
                 <div className="vp-notifications-header">
                   <h3>System Notifications</h3>
-                  <div style={{ display: 'flex', gap: '8px' }}>
+                  <div style={{ display: "flex", gap: "8px" }}>
                     {unreadCount > 0 && (
-                      <button className="vp-notif-action-btn" onClick={markAllRead}>
+                      <button
+                        className="vp-notif-action-btn"
+                        onClick={markAllRead}
+                      >
                         Mark all read
                       </button>
                     )}
                     <button
                       className="vp-notif-action-btn primary"
-                      style={{ backgroundColor: 'var(--primary-blue)', color: 'var(--white)', padding: '2px 8px', borderRadius: '4px' }}
+                      style={{
+                        backgroundColor: "var(--primary-blue)",
+                        color: "var(--white)",
+                        padding: "2px 8px",
+                        borderRadius: "4px",
+                      }}
                       onClick={() => {
                         setIsNotificationDropdownOpen(false);
                         setIsBroadcastModalOpen(true);
@@ -696,19 +793,29 @@ const VP_Dashboard = () => {
                     notifications.map((notif) => (
                       <div
                         key={notif._id}
-                        className={`vp-notif-item ${notif.isRead ? 'read' : 'unread'}`}
+                        className={`vp-notif-item ${notif.isRead ? "read" : "unread"}`}
                         onClick={() => !notif.isRead && markAsRead(notif._id)}
                       >
                         <div className="vp-notif-badge-dot"></div>
                         <div className="vp-notif-content">
                           <h4 className="vp-notif-title">{notif.title}</h4>
                           {notif.recipient && (
-                            <span style={{ fontSize: '0.68rem', fontWeight: 600, color: 'var(--primary-blue)', margin: '2px 0' }}>
-                              To: {notif.recipient.name} ({notif.recipient.role?.toUpperCase()})
+                            <span
+                              style={{
+                                fontSize: "0.68rem",
+                                fontWeight: 600,
+                                color: "var(--primary-blue)",
+                                margin: "2px 0",
+                              }}
+                            >
+                              To: {notif.recipient.name} (
+                              {notif.recipient.role?.toUpperCase()})
                             </span>
                           )}
                           <p className="vp-notif-msg">{notif.message}</p>
-                          <span className="vp-notif-time">{formatDate(notif.createdAt)}</span>
+                          <span className="vp-notif-time">
+                            {formatDate(notif.createdAt)}
+                          </span>
                         </div>
                       </div>
                     ))
@@ -793,7 +900,7 @@ const VP_Dashboard = () => {
               setIsReviewModalOpen,
               setSelectedMeeting,
               setIsAnnounceModalOpen,
-              
+
               // Manage details edit meeting modal state handlers
               setEditingMeeting,
               setEditSubDeadline,
@@ -814,6 +921,8 @@ const VP_Dashboard = () => {
               // Broadcast states
               broadcastMeetingId,
               setBroadcastMeetingId,
+              broadcastMeetingNumber,
+              setBroadcastMeetingNumber,
               broadcastTarget,
               setBroadcastTarget,
               broadcastRoles,
@@ -825,7 +934,19 @@ const VP_Dashboard = () => {
               broadcastLoading,
               broadcastSuccess,
               broadcastError,
-              handleBroadcastAnnouncement
+              broadcastSubStart,
+              setBroadcastSubStart,
+              broadcastSubEnd,
+              setBroadcastSubEnd,
+              broadcastMeetingDate,
+              setBroadcastMeetingDate,
+              broadcastMeetingTime,
+              setBroadcastMeetingTime,
+              broadcastVenue,
+              setBroadcastVenue,
+              broadcastApplyChanges,
+              setBroadcastApplyChanges,
+              handleBroadcastAnnouncement,
             }}
           />
 
@@ -837,15 +958,33 @@ const VP_Dashboard = () => {
               <div className="vp-modal-content">
                 <div className="vp-modal-header">
                   <h3>Create New Senate Meeting</h3>
-                  <button className="vp-modal-close-btn" onClick={() => setIsCreateModalOpen(false)}>
+                  <button
+                    className="vp-modal-close-btn"
+                    onClick={() => setIsCreateModalOpen(false)}
+                  >
                     <X size={20} />
                   </button>
                 </div>
                 <form onSubmit={handleCreateMeeting}>
                   <div className="vp-modal-body">
                     {formError && (
-                      <div className="vp-loading-state" style={{ color: '#ef4444', padding: '0 0 16px 0', alignItems: 'flex-start' }}>
-                        <p style={{ margin: 0, fontSize: '0.8rem', fontWeight: 600 }}>Error: {formError}</p>
+                      <div
+                        className="vp-loading-state"
+                        style={{
+                          color: "#ef4444",
+                          padding: "0 0 16px 0",
+                          alignItems: "flex-start",
+                        }}
+                      >
+                        <p
+                          style={{
+                            margin: 0,
+                            fontSize: "0.8rem",
+                            fontWeight: 600,
+                          }}
+                        >
+                          Error: {formError}
+                        </p>
                       </div>
                     )}
 
@@ -880,7 +1019,9 @@ const VP_Dashboard = () => {
                           value={mType}
                           onChange={(e) => setMType(e.target.value)}
                         >
-                          <option value="vp_gs_senate">Senate and GS (Standard)</option>
+                          <option value="vp_gs_senate">
+                            Senate and GS (Standard)
+                          </option>
                           <option value="vp_gs">VP and GS only</option>
                         </select>
                       </div>
@@ -958,7 +1099,7 @@ const VP_Dashboard = () => {
                       className="vp-btn vp-btn-primary"
                       disabled={formLoading}
                     >
-                      {formLoading ? 'Creating...' : 'Create Meeting'}
+                      {formLoading ? "Creating..." : "Create Meeting"}
                     </button>
                   </div>
                 </form>
@@ -975,7 +1116,12 @@ const VP_Dashboard = () => {
                 <div className="vp-modal-header">
                   <div>
                     <h3 style={{ margin: 0 }}>Meeting Announcements</h3>
-                    <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                    <span
+                      style={{
+                        fontSize: "0.74rem",
+                        color: "var(--text-muted)",
+                      }}
+                    >
                       #{selectedMeeting.meetingNumber} - {selectedMeeting.title}
                     </span>
                   </div>
@@ -992,14 +1138,39 @@ const VP_Dashboard = () => {
 
                 <div className="vp-modal-body">
                   {announceError && (
-                    <div className="vp-loading-state" style={{ color: '#ef4444', padding: '0 0 16px 0', alignItems: 'flex-start' }}>
-                      <p style={{ margin: 0, fontSize: '0.8rem', fontWeight: 600 }}>Error: {announceError}</p>
+                    <div
+                      className="vp-loading-state"
+                      style={{
+                        color: "#ef4444",
+                        padding: "0 0 16px 0",
+                        alignItems: "flex-start",
+                      }}
+                    >
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: "0.8rem",
+                          fontWeight: 600,
+                        }}
+                      >
+                        Error: {announceError}
+                      </p>
                     </div>
                   )}
 
                   {/* Announcement Creation Form */}
-                  <form onSubmit={handleAddAnnouncement} style={{ display: 'flex', gap: '12px', alignItems: 'flex-end' }}>
-                    <div className="vp-form-group" style={{ flex: 1, marginBottom: 0 }}>
+                  <form
+                    onSubmit={handleAddAnnouncement}
+                    style={{
+                      display: "flex",
+                      gap: "12px",
+                      alignItems: "flex-end",
+                    }}
+                  >
+                    <div
+                      className="vp-form-group"
+                      style={{ flex: 1, marginBottom: 0 }}
+                    >
                       <label>Broadcast New Alert / Announcement</label>
                       <input
                         type="text"
@@ -1010,26 +1181,53 @@ const VP_Dashboard = () => {
                         required
                       />
                     </div>
-                    <button type="submit" className="vp-btn vp-btn-primary" style={{ height: '41px' }} disabled={announceLoading}>
-                      {announceLoading ? 'Posting...' : 'Broadcast'}
+                    <button
+                      type="submit"
+                      className="vp-btn vp-btn-primary"
+                      style={{ height: "41px" }}
+                      disabled={announceLoading}
+                    >
+                      {announceLoading ? "Posting..." : "Broadcast"}
                     </button>
                   </form>
 
                   {/* Announcements List */}
-                  <div style={{ marginTop: '24px' }}>
-                    <h4 style={{ fontSize: '0.82rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: '0.5px' }}>
-                      Active Announcements ({selectedMeeting.announcements ? selectedMeeting.announcements.length : 0})
+                  <div style={{ marginTop: "24px" }}>
+                    <h4
+                      style={{
+                        fontSize: "0.82rem",
+                        fontWeight: 700,
+                        textTransform: "uppercase",
+                        color: "var(--text-muted)",
+                        letterSpacing: "0.5px",
+                      }}
+                    >
+                      Active Announcements (
+                      {selectedMeeting.announcements
+                        ? selectedMeeting.announcements.length
+                        : 0}
+                      )
                     </h4>
 
-                    {!selectedMeeting.announcements || selectedMeeting.announcements.length === 0 ? (
-                      <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '12px 0 0 0', textAlign: 'center' }}>
+                    {!selectedMeeting.announcements ||
+                    selectedMeeting.announcements.length === 0 ? (
+                      <p
+                        style={{
+                          fontSize: "0.8rem",
+                          color: "var(--text-muted)",
+                          margin: "12px 0 0 0",
+                          textAlign: "center",
+                        }}
+                      >
                         No announcements posted for this meeting yet.
                       </p>
                     ) : (
                       <ul className="vp-announcements-list">
                         {selectedMeeting.announcements.map((ann, idx) => (
                           <li key={idx} className="vp-announcement-item">
-                            <span className="vp-announcement-item-text">{ann}</span>
+                            <span className="vp-announcement-item-text">
+                              {ann}
+                            </span>
                             <button
                               className="vp-announcement-delete-btn"
                               onClick={() => handleRemoveAnnouncement(idx)}
@@ -1064,12 +1262,18 @@ const VP_Dashboard = () => {
               ========================================== */}
           {isReviewModalOpen && selectedAgenda && (
             <div className="vp-modal-overlay">
-              <div className="vp-modal-content" style={{ maxWidth: '640px' }}>
+              <div className="vp-modal-content" style={{ maxWidth: "640px" }}>
                 <div className="vp-modal-header">
                   <div>
                     <h3 style={{ margin: 0 }}>Review Agenda Submission</h3>
-                    <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                      ID: {selectedAgenda.agendaId || 'TBD'} | Submitted {formatDate(selectedAgenda.createdAt)}
+                    <span
+                      style={{
+                        fontSize: "0.74rem",
+                        color: "var(--text-muted)",
+                      }}
+                    >
+                      ID: {selectedAgenda.agendaId || "TBD"} | Submitted{" "}
+                      {formatDate(selectedAgenda.createdAt)}
                     </span>
                   </div>
                   <button
@@ -1083,52 +1287,185 @@ const VP_Dashboard = () => {
                   </button>
                 </div>
 
-                <div className="vp-modal-body" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
+                <div
+                  className="vp-modal-body"
+                  style={{ maxHeight: "70vh", overflowY: "auto" }}
+                >
                   {reviewFormError && (
-                    <div className="vp-loading-state" style={{ color: '#ef4444', padding: '0 0 16px 0', alignItems: 'flex-start' }}>
-                      <p style={{ margin: 0, fontSize: '0.8rem', fontWeight: 600 }}>Error: {reviewFormError}</p>
+                    <div
+                      className="vp-loading-state"
+                      style={{
+                        color: "#ef4444",
+                        padding: "0 0 16px 0",
+                        alignItems: "flex-start",
+                      }}
+                    >
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: "0.8rem",
+                          fontWeight: 600,
+                        }}
+                      >
+                        Error: {reviewFormError}
+                      </p>
                     </div>
                   )}
 
                   {/* Agenda Title & Full Description */}
-                  <div style={{ marginBottom: '20px', borderBottom: '1px solid var(--card-border)', paddingBottom: '16px' }}>
-                    <h4 style={{ margin: '0 0 8px 0', fontSize: '1.05rem', color: 'var(--text-primary)', fontWeight: 600 }}>
-                      {selectedAgenda.title || 'Untitled Agenda'}
+                  <div
+                    style={{
+                      marginBottom: "20px",
+                      borderBottom: "1px solid var(--card-border)",
+                      paddingBottom: "16px",
+                    }}
+                  >
+                    <h4
+                      style={{
+                        margin: "0 0 8px 0",
+                        fontSize: "1.05rem",
+                        color: "var(--text-primary)",
+                        fontWeight: 600,
+                      }}
+                    >
+                      {selectedAgenda.title || "Untitled Agenda"}
                     </h4>
-                    <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-muted)', lineHeight: '1.5', whiteSpace: 'pre-wrap' }}>
-                      {selectedAgenda.description || 'No description provided.'}
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: "0.86rem",
+                        color: "var(--text-muted)",
+                        lineHeight: "1.5",
+                        whiteSpace: "pre-wrap",
+                      }}
+                    >
+                      {selectedAgenda.description || "No description provided."}
                     </p>
                   </div>
 
                   {/* Agenda Metadata Grid */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px', marginBottom: '20px', backgroundColor: '#f8fafc', padding: '14px', borderRadius: '8px' }}>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(2, 1fr)",
+                      gap: "16px",
+                      marginBottom: "20px",
+                      backgroundColor: "#f8fafc",
+                      padding: "14px",
+                      borderRadius: "8px",
+                    }}
+                  >
                     <div>
-                      <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.5px' }}>Board / Constituency</span>
-                      <span style={{ fontSize: '0.84rem', fontWeight: 500, color: 'var(--text-primary)' }}>{selectedAgenda.boardOrConstituency}</span>
-                    </div>
-                    <div>
-                      <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.5px' }}>Submitted By</span>
-                      <span style={{ fontSize: '0.84rem', fontWeight: 500, color: 'var(--text-primary)' }}>
-                        {selectedAgenda.submittedBy?.name || 'Mock Submitter'} ({selectedAgenda.submittedBy?.role || 'Senator'})
+                      <span
+                        style={{
+                          display: "block",
+                          fontSize: "0.72rem",
+                          color: "var(--text-muted)",
+                          textTransform: "uppercase",
+                          fontWeight: 600,
+                          letterSpacing: "0.5px",
+                        }}
+                      >
+                        Board / Constituency
+                      </span>
+                      <span
+                        style={{
+                          fontSize: "0.84rem",
+                          fontWeight: 500,
+                          color: "var(--text-primary)",
+                        }}
+                      >
+                        {selectedAgenda.boardOrConstituency}
                       </span>
                     </div>
                     <div>
-                      <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.5px' }}>Current Status</span>
-                      <span className={`vp-status-badge ${selectedAgenda.status}`} style={{ display: 'inline-block', marginTop: '2px' }}>
-                        {selectedAgenda.status?.replace('_', ' ')}
+                      <span
+                        style={{
+                          display: "block",
+                          fontSize: "0.72rem",
+                          color: "var(--text-muted)",
+                          textTransform: "uppercase",
+                          fontWeight: 600,
+                          letterSpacing: "0.5px",
+                        }}
+                      >
+                        Submitted By
+                      </span>
+                      <span
+                        style={{
+                          fontSize: "0.84rem",
+                          fontWeight: 500,
+                          color: "var(--text-primary)",
+                        }}
+                      >
+                        {selectedAgenda.submittedBy?.name || "Mock Submitter"} (
+                        {selectedAgenda.submittedBy?.role || "Senator"})
                       </span>
                     </div>
                     <div>
-                      <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.5px' }}>Item Number / Remarks</span>
-                      <span style={{ fontSize: '0.84rem', color: 'var(--text-primary)' }}>
-                        {selectedAgenda.itemNumber ? `#${selectedAgenda.itemNumber}` : 'None assigned'}
+                      <span
+                        style={{
+                          display: "block",
+                          fontSize: "0.72rem",
+                          color: "var(--text-muted)",
+                          textTransform: "uppercase",
+                          fontWeight: 600,
+                          letterSpacing: "0.5px",
+                        }}
+                      >
+                        Current Status
+                      </span>
+                      <span
+                        className={`vp-status-badge ${selectedAgenda.status}`}
+                        style={{ display: "inline-block", marginTop: "2px" }}
+                      >
+                        {selectedAgenda.status?.replace("_", " ")}
+                      </span>
+                    </div>
+                    <div>
+                      <span
+                        style={{
+                          display: "block",
+                          fontSize: "0.72rem",
+                          color: "var(--text-muted)",
+                          textTransform: "uppercase",
+                          fontWeight: 600,
+                          letterSpacing: "0.5px",
+                        }}
+                      >
+                        Item Number / Remarks
+                      </span>
+                      <span
+                        style={{
+                          fontSize: "0.84rem",
+                          color: "var(--text-primary)",
+                        }}
+                      >
+                        {selectedAgenda.itemNumber
+                          ? `#${selectedAgenda.itemNumber}`
+                          : "None assigned"}
                       </span>
                     </div>
                   </div>
 
                   {/* Main PDF Document Download link */}
-                  <div style={{ marginBottom: '20px', borderBottom: '1px solid var(--card-border)', paddingBottom: '16px' }}>
-                    <h5 style={{ margin: '0 0 10px 0', fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  <div
+                    style={{
+                      marginBottom: "20px",
+                      borderBottom: "1px solid var(--card-border)",
+                      paddingBottom: "16px",
+                    }}
+                  >
+                    <h5
+                      style={{
+                        margin: "0 0 10px 0",
+                        fontSize: "0.84rem",
+                        fontWeight: 700,
+                        color: "var(--text-primary)",
+                        textTransform: "uppercase",
+                        letterSpacing: "0.5px",
+                      }}
+                    >
                       Main Document (PDF)
                     </h5>
                     {selectedAgenda.mainDocument ? (
@@ -1138,58 +1475,81 @@ const VP_Dashboard = () => {
                         rel="noopener noreferrer"
                         className="vp-btn vp-btn-secondary"
                         style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                          width: 'auto',
-                          textDecoration: 'none',
-                          padding: '10px 16px',
-                          fontSize: '0.84rem',
-                          backgroundColor: '#eff6ff',
-                          color: '#1d4ed8',
-                          border: '1px solid #bfdbfe'
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "8px",
+                          width: "auto",
+                          textDecoration: "none",
+                          padding: "10px 16px",
+                          fontSize: "0.84rem",
+                          backgroundColor: "#eff6ff",
+                          color: "#1d4ed8",
+                          border: "1px solid #bfdbfe",
                         }}
                       >
                         <FileText size={16} /> View & Download Agenda PDF
                       </a>
                     ) : (
-                      <span style={{ fontSize: '0.82rem', color: '#ef4444' }}>No PDF document attached</span>
+                      <span style={{ fontSize: "0.82rem", color: "#ef4444" }}>
+                        No PDF document attached
+                      </span>
                     )}
 
                     {/* Supporting Documents */}
-                    {selectedAgenda.supportingFiles && selectedAgenda.supportingFiles.length > 0 && (
-                      <div style={{ marginTop: '16px' }}>
-                        <span style={{ display: 'block', fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 600, marginBottom: '8px' }}>
-                          Supporting Attachments:
-                        </span>
-                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                          {selectedAgenda.supportingFiles.map((file, idx) => (
-                            <a
-                              key={idx}
-                              href={file}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="vp-btn vp-btn-secondary"
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                                width: 'auto',
-                                textDecoration: 'none',
-                                padding: '6px 12px',
-                                fontSize: '0.78rem'
-                              }}
-                            >
-                              <FileText size={12} /> Attachment #{idx + 1}
-                            </a>
-                          ))}
+                    {selectedAgenda.supportingFiles &&
+                      selectedAgenda.supportingFiles.length > 0 && (
+                        <div style={{ marginTop: "16px" }}>
+                          <span
+                            style={{
+                              display: "block",
+                              fontSize: "0.74rem",
+                              color: "var(--text-muted)",
+                              fontWeight: 600,
+                              marginBottom: "8px",
+                            }}
+                          >
+                            Supporting Attachments:
+                          </span>
+                          <div
+                            style={{
+                              display: "flex",
+                              gap: "8px",
+                              flexWrap: "wrap",
+                            }}
+                          >
+                            {selectedAgenda.supportingFiles.map((file, idx) => (
+                              <a
+                                key={idx}
+                                href={file}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="vp-btn vp-btn-secondary"
+                                style={{
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: "6px",
+                                  width: "auto",
+                                  textDecoration: "none",
+                                  padding: "6px 12px",
+                                  fontSize: "0.78rem",
+                                }}
+                              >
+                                <FileText size={12} /> Attachment #{idx + 1}
+                              </a>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
                   </div>
 
                   {/* Decision inputs section */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "16px",
+                    }}
+                  >
                     <div className="vp-form-group">
                       <label>VP Review Remarks / Feedback</label>
                       <textarea
@@ -1198,7 +1558,7 @@ const VP_Dashboard = () => {
                         value={reviewVpRemarks}
                         onChange={(e) => setReviewVpRemarks(e.target.value)}
                         placeholder="Add remarks (e.g. accepted into standard items list...)"
-                        style={{ resize: 'vertical' }}
+                        style={{ resize: "vertical" }}
                       />
                     </div>
 
@@ -1213,7 +1573,7 @@ const VP_Dashboard = () => {
                           placeholder="e.g. 1"
                         />
                       </div>
-                      
+
                       <div className="vp-form-group">
                         <label>Merge Into Target Agenda (For Merge)</label>
                         <select
@@ -1223,10 +1583,11 @@ const VP_Dashboard = () => {
                         >
                           <option value="">-- Select Target Agenda --</option>
                           {agendas
-                            .filter(a => a._id !== selectedAgenda._id)
-                            .map(a => (
+                            .filter((a) => a._id !== selectedAgenda._id)
+                            .map((a) => (
                               <option key={a._id} value={a._id}>
-                                {a.agendaId || 'No ID'} - {a.title} ({a.submittedBy?.name || 'Senator'})
+                                {a.agendaId || "No ID"} - {a.title} (
+                                {a.submittedBy?.name || "Senator"})
                               </option>
                             ))}
                         </select>
@@ -1235,7 +1596,14 @@ const VP_Dashboard = () => {
                   </div>
                 </div>
 
-                <div className="vp-modal-footer" style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
+                <div
+                  className="vp-modal-footer"
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: "12px",
+                  }}
+                >
                   <button
                     className="vp-btn vp-btn-secondary"
                     onClick={() => {
@@ -1243,27 +1611,27 @@ const VP_Dashboard = () => {
                       setSelectedAgenda(null);
                     }}
                     disabled={reviewFormLoading}
-                    style={{ width: 'auto' }}
+                    style={{ width: "auto" }}
                   >
                     Cancel
                   </button>
 
-                  <div style={{ display: 'flex', gap: '8px' }}>
+                  <div style={{ display: "flex", gap: "8px" }}>
                     {/* MERGE BUTTON */}
                     <button
                       className="vp-btn"
-                      onClick={() => handleReviewAgenda('merge')}
+                      onClick={() => handleReviewAgenda("merge")}
                       disabled={reviewFormLoading}
                       style={{
-                        width: 'auto',
-                        backgroundColor: '#d97706',
-                        color: 'var(--white)',
-                        padding: '10px 18px',
-                        border: 'none',
-                        borderRadius: 'var(--radius-md)',
+                        width: "auto",
+                        backgroundColor: "#d97706",
+                        color: "var(--white)",
+                        padding: "10px 18px",
+                        border: "none",
+                        borderRadius: "var(--radius-md)",
                         fontWeight: 600,
-                        fontSize: '0.84rem',
-                        cursor: 'pointer'
+                        fontSize: "0.84rem",
+                        cursor: "pointer",
                       }}
                     >
                       Merge Agenda
@@ -1272,18 +1640,18 @@ const VP_Dashboard = () => {
                     {/* REJECT BUTTON */}
                     <button
                       className="vp-btn"
-                      onClick={() => handleReviewAgenda('reject')}
+                      onClick={() => handleReviewAgenda("reject")}
                       disabled={reviewFormLoading}
                       style={{
-                        width: 'auto',
-                        backgroundColor: '#dc2626',
-                        color: 'var(--white)',
-                        padding: '10px 18px',
-                        border: 'none',
-                        borderRadius: 'var(--radius-md)',
+                        width: "auto",
+                        backgroundColor: "#dc2626",
+                        color: "var(--white)",
+                        padding: "10px 18px",
+                        border: "none",
+                        borderRadius: "var(--radius-md)",
                         fontWeight: 600,
-                        fontSize: '0.84rem',
-                        cursor: 'pointer'
+                        fontSize: "0.84rem",
+                        cursor: "pointer",
                       }}
                     >
                       Reject Agenda
@@ -1292,11 +1660,11 @@ const VP_Dashboard = () => {
                     {/* ACCEPT BUTTON */}
                     <button
                       className="vp-btn vp-btn-primary"
-                      onClick={() => handleReviewAgenda('accept')}
+                      onClick={() => handleReviewAgenda("accept")}
                       disabled={reviewFormLoading}
-                      style={{ width: 'auto', padding: '10px 22px' }}
+                      style={{ width: "auto", padding: "10px 22px" }}
                     >
-                      {reviewFormLoading ? 'Processing...' : 'Accept Agenda'}
+                      {reviewFormLoading ? "Processing..." : "Accept Agenda"}
                     </button>
                   </div>
                 </div>
@@ -1309,12 +1677,18 @@ const VP_Dashboard = () => {
               ========================================== */}
           {isEditMeetingModalOpen && editingMeeting && (
             <div className="vp-modal-overlay">
-              <div className="vp-modal-content" style={{ maxWidth: '520px' }}>
+              <div className="vp-modal-content" style={{ maxWidth: "520px" }}>
                 <div className="vp-modal-header">
                   <div>
                     <h3 style={{ margin: 0 }}>Extend Submission Deadline</h3>
-                    <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                      #{editingMeeting.meetingNumber} - {editingMeeting.title} ({editingMeeting.status} meeting)
+                    <span
+                      style={{
+                        fontSize: "0.74rem",
+                        color: "var(--text-muted)",
+                      }}
+                    >
+                      #{editingMeeting.meetingNumber} - {editingMeeting.title} (
+                      {editingMeeting.status} meeting)
                     </span>
                   </div>
                   <button
@@ -1331,8 +1705,23 @@ const VP_Dashboard = () => {
                 <form onSubmit={handleUpdateMeeting}>
                   <div className="vp-modal-body">
                     {editFormError && (
-                      <div className="vp-loading-state" style={{ color: '#ef4444', padding: '0 0 16px 0', alignItems: 'flex-start' }}>
-                        <p style={{ margin: 0, fontSize: '0.8rem', fontWeight: 600 }}>Error: {editFormError}</p>
+                      <div
+                        className="vp-loading-state"
+                        style={{
+                          color: "#ef4444",
+                          padding: "0 0 16px 0",
+                          alignItems: "flex-start",
+                        }}
+                      >
+                        <p
+                          style={{
+                            margin: 0,
+                            fontSize: "0.8rem",
+                            fontWeight: 600,
+                          }}
+                        >
+                          Error: {editFormError}
+                        </p>
                       </div>
                     )}
 
@@ -1345,12 +1734,20 @@ const VP_Dashboard = () => {
                         onChange={(e) => setEditSubDeadline(e.target.value)}
                         required
                       />
-                      <span style={{ display: 'block', fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                        Ensure this date is in the future. Submission closes automatically at this exact time.
+                      <span
+                        style={{
+                          display: "block",
+                          fontSize: "0.7rem",
+                          color: "var(--text-muted)",
+                          marginTop: "4px",
+                        }}
+                      >
+                        Ensure this date is in the future. Submission closes
+                        automatically at this exact time.
                       </span>
                     </div>
 
-                    <div className="vp-form-row" style={{ marginTop: '12px' }}>
+                    <div className="vp-form-row" style={{ marginTop: "12px" }}>
                       <div className="vp-form-group">
                         <label>Meeting Date</label>
                         <input
@@ -1372,7 +1769,10 @@ const VP_Dashboard = () => {
                       </div>
                     </div>
 
-                    <div className="vp-form-group" style={{ marginTop: '12px' }}>
+                    <div
+                      className="vp-form-group"
+                      style={{ marginTop: "12px" }}
+                    >
                       <label>Meeting Venue / Location</label>
                       <input
                         type="text"
@@ -1393,7 +1793,7 @@ const VP_Dashboard = () => {
                         setEditingMeeting(null);
                       }}
                       disabled={editFormLoading}
-                      style={{ width: 'auto' }}
+                      style={{ width: "auto" }}
                     >
                       Cancel
                     </button>
@@ -1401,9 +1801,9 @@ const VP_Dashboard = () => {
                       type="submit"
                       className="vp-btn vp-btn-primary"
                       disabled={editFormLoading}
-                      style={{ width: 'auto', padding: '10px 24px' }}
+                      style={{ width: "auto", padding: "10px 24px" }}
                     >
-                      {editFormLoading ? 'Saving...' : 'Save Changes'}
+                      {editFormLoading ? "Saving..." : "Save Changes"}
                     </button>
                   </div>
                 </form>
@@ -1416,12 +1816,20 @@ const VP_Dashboard = () => {
               ========================================== */}
           {isBroadcastModalOpen && (
             <div className="vp-modal-overlay">
-              <div className="vp-modal-content" style={{ maxWidth: '560px' }}>
+              <div className="vp-modal-content" style={{ maxWidth: "560px" }}>
                 <div className="vp-modal-header">
                   <div>
-                    <h3 style={{ margin: 0 }}>System Notifications Broadcaster</h3>
-                    <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                      VP Role Privilege - Disseminate meeting event logs directly to portal users
+                    <h3 style={{ margin: 0 }}>
+                      System Notifications Broadcaster
+                    </h3>
+                    <span
+                      style={{
+                        fontSize: "0.74rem",
+                        color: "var(--text-muted)",
+                      }}
+                    >
+                      VP Role Privilege - Disseminate meeting event logs
+                      directly to portal users
                     </span>
                   </div>
                   <button
@@ -1437,16 +1845,50 @@ const VP_Dashboard = () => {
                 </div>
 
                 <form onSubmit={handleBroadcastAnnouncement}>
-                  <div className="vp-modal-body" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
+                  <div
+                    className="vp-modal-body"
+                    style={{ maxHeight: "70vh", overflowY: "auto" }}
+                  >
                     {broadcastError && (
-                      <div className="vp-loading-state" style={{ color: '#ef4444', padding: '0 0 16px 0', alignItems: 'flex-start' }}>
-                        <p style={{ margin: 0, fontSize: '0.8rem', fontWeight: 600 }}>Error: {broadcastError}</p>
+                      <div
+                        className="vp-loading-state"
+                        style={{
+                          color: "#ef4444",
+                          padding: "0 0 16px 0",
+                          alignItems: "flex-start",
+                        }}
+                      >
+                        <p
+                          style={{
+                            margin: 0,
+                            fontSize: "0.8rem",
+                            fontWeight: 600,
+                          }}
+                        >
+                          Error: {broadcastError}
+                        </p>
                       </div>
                     )}
 
                     {broadcastSuccess && (
-                      <div className="vp-loading-state" style={{ color: '#10b981', padding: '0 0 16px 0', alignItems: 'flex-start' }}>
-                        <p style={{ margin: 0, fontSize: '0.82rem', fontWeight: 600 }}>✓ Notifications dispatched to backend queue successfully!</p>
+                      <div
+                        className="vp-loading-state"
+                        style={{
+                          color: "#10b981",
+                          padding: "0 0 16px 0",
+                          alignItems: "flex-start",
+                        }}
+                      >
+                        <p
+                          style={{
+                            margin: 0,
+                            fontSize: "0.82rem",
+                            fontWeight: 600,
+                          }}
+                        >
+                          ✓ Notifications dispatched to backend queue
+                          successfully!
+                        </p>
                       </div>
                     )}
 
@@ -1469,60 +1911,124 @@ const VP_Dashboard = () => {
                     </div>
 
                     {/* Target Audience selection */}
-                    <div className="vp-form-group" style={{ marginTop: '12px' }}>
+                    <div
+                      className="vp-form-group"
+                      style={{ marginTop: "12px" }}
+                    >
                       <label>Target Audience *</label>
                       <select
                         className="vp-select"
                         value={broadcastTarget}
                         onChange={(e) => setBroadcastTarget(e.target.value)}
                       >
-                        <option value="all">Send to All Users (All Roles)</option>
+                        <option value="all">
+                          Send to All Users (All Roles)
+                        </option>
                         <option value="roles">Filter by Custom Roles</option>
                       </select>
                     </div>
 
                     {/* Custom roles checkboxes (if roles is active) */}
-                    {broadcastTarget === 'roles' && (
-                      <div className="vp-form-group" style={{ marginTop: '12px', backgroundColor: '#f8fafc', padding: '12px', borderRadius: '6px', border: '1px solid #e2e8f0' }}>
-                        <label style={{ display: 'block', fontSize: '0.74rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '8px' }}>Select Target Roles *</label>
-                        <div style={{ display: 'flex', gap: '16px' }}>
-                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', cursor: 'pointer' }}>
+                    {broadcastTarget === "roles" && (
+                      <div
+                        className="vp-form-group"
+                        style={{
+                          marginTop: "12px",
+                          backgroundColor: "#f8fafc",
+                          padding: "12px",
+                          borderRadius: "6px",
+                          border: "1px solid #e2e8f0",
+                        }}
+                      >
+                        <label
+                          style={{
+                            display: "block",
+                            fontSize: "0.74rem",
+                            textTransform: "uppercase",
+                            color: "var(--text-muted)",
+                            marginBottom: "8px",
+                          }}
+                        >
+                          Select Target Roles *
+                        </label>
+                        <div style={{ display: "flex", gap: "16px" }}>
+                          <label
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "6px",
+                              fontSize: "0.8rem",
+                              cursor: "pointer",
+                            }}
+                          >
                             <input
                               type="checkbox"
-                              checked={broadcastRoles.includes('senator')}
+                              checked={broadcastRoles.includes("senator")}
                               onChange={(e) => {
                                 if (e.target.checked) {
-                                  setBroadcastRoles([...broadcastRoles, 'senator']);
+                                  setBroadcastRoles([
+                                    ...broadcastRoles,
+                                    "senator",
+                                  ]);
                                 } else {
-                                  setBroadcastRoles(broadcastRoles.filter(r => r !== 'senator'));
+                                  setBroadcastRoles(
+                                    broadcastRoles.filter(
+                                      (r) => r !== "senator",
+                                    ),
+                                  );
                                 }
                               }}
                             />
                             Senators
                           </label>
-                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', cursor: 'pointer' }}>
+                          <label
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "6px",
+                              fontSize: "0.8rem",
+                              cursor: "pointer",
+                            }}
+                          >
                             <input
                               type="checkbox"
-                              checked={broadcastRoles.includes('gs')}
+                              checked={broadcastRoles.includes("gs")}
                               onChange={(e) => {
                                 if (e.target.checked) {
-                                  setBroadcastRoles([...broadcastRoles, 'gs']);
+                                  setBroadcastRoles([...broadcastRoles, "gs"]);
                                 } else {
-                                  setBroadcastRoles(broadcastRoles.filter(r => r !== 'gs'));
+                                  setBroadcastRoles(
+                                    broadcastRoles.filter((r) => r !== "gs"),
+                                  );
                                 }
                               }}
                             />
                             General Secretaries
                           </label>
-                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', cursor: 'pointer' }}>
+                          <label
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "6px",
+                              fontSize: "0.8rem",
+                              cursor: "pointer",
+                            }}
+                          >
                             <input
                               type="checkbox"
-                              checked={broadcastRoles.includes('campus_janta')}
+                              checked={broadcastRoles.includes("campus_janta")}
                               onChange={(e) => {
                                 if (e.target.checked) {
-                                  setBroadcastRoles([...broadcastRoles, 'campus_janta']);
+                                  setBroadcastRoles([
+                                    ...broadcastRoles,
+                                    "campus_janta",
+                                  ]);
                                 } else {
-                                  setBroadcastRoles(broadcastRoles.filter(r => r !== 'campus_janta'));
+                                  setBroadcastRoles(
+                                    broadcastRoles.filter(
+                                      (r) => r !== "campus_janta",
+                                    ),
+                                  );
                                 }
                               }}
                             />
@@ -1533,7 +2039,10 @@ const VP_Dashboard = () => {
                     )}
 
                     {/* Optional VP Custom Note */}
-                    <div className="vp-form-group" style={{ marginTop: '12px' }}>
+                    <div
+                      className="vp-form-group"
+                      style={{ marginTop: "12px" }}
+                    >
                       <label>Additional VP Custom Note (Optional)</label>
                       <textarea
                         className="vp-input"
@@ -1541,79 +2050,187 @@ const VP_Dashboard = () => {
                         value={broadcastCustomText}
                         onChange={(e) => setBroadcastCustomText(e.target.value)}
                         placeholder="Append a custom message (e.g. Please note that the deadline extension is final...)"
-                        style={{ resize: 'vertical' }}
+                        style={{ resize: "vertical" }}
                       />
                     </div>
 
+                    
+
                     {/* Event types selection */}
-                    <div className="vp-form-group" style={{ marginTop: '16px', backgroundColor: '#f0fdf4', padding: '12px', borderRadius: '6px', border: '1px solid #dcfce7' }}>
-                      <label style={{ display: 'block', fontSize: '0.74rem', textTransform: 'uppercase', color: '#15803d', marginBottom: '8px', fontWeight: 700 }}>Select Event Types to Broadcast *</label>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', cursor: 'pointer' }}>
+                    <div
+                      className="vp-form-group"
+                      style={{
+                        marginTop: "16px",
+                        backgroundColor: "#f0fdf4",
+                        padding: "12px",
+                        borderRadius: "6px",
+                        border: "1px solid #dcfce7",
+                      }}
+                    >
+                      <label
+                        style={{
+                          display: "block",
+                          fontSize: "0.74rem",
+                          textTransform: "uppercase",
+                          color: "#15803d",
+                          marginBottom: "8px",
+                          fontWeight: 700,
+                        }}
+                      >
+                        Select Event Types to Broadcast *
+                      </label>
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "1fr 1fr",
+                          gap: "10px",
+                        }}
+                      >
+                        <label
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "6px",
+                            fontSize: "0.8rem",
+                            cursor: "pointer",
+                          }}
+                        >
                           <input
                             type="checkbox"
-                            checked={broadcastEventTypes.includes('submission_open')}
+                            checked={broadcastEventTypes.includes(
+                              "submission_open",
+                            )}
                             onChange={(e) => {
                               if (e.target.checked) {
-                                setBroadcastEventTypes([...broadcastEventTypes, 'submission_open']);
+                                setBroadcastEventTypes([
+                                  ...broadcastEventTypes,
+                                  "submission_open",
+                                ]);
                               } else {
-                                setBroadcastEventTypes(broadcastEventTypes.filter(t => t !== 'submission_open'));
+                                setBroadcastEventTypes(
+                                  broadcastEventTypes.filter(
+                                    (t) => t !== "submission_open",
+                                  ),
+                                );
                               }
                             }}
                           />
                           Agenda Submissions Open
                         </label>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', cursor: 'pointer' }}>
+                        <label
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "6px",
+                            fontSize: "0.8rem",
+                            cursor: "pointer",
+                          }}
+                        >
                           <input
                             type="checkbox"
-                            checked={broadcastEventTypes.includes('submission_closed')}
+                            checked={broadcastEventTypes.includes(
+                              "submission_closed",
+                            )}
                             onChange={(e) => {
                               if (e.target.checked) {
-                                setBroadcastEventTypes([...broadcastEventTypes, 'submission_closed']);
+                                setBroadcastEventTypes([
+                                  ...broadcastEventTypes,
+                                  "submission_closed",
+                                ]);
                               } else {
-                                setBroadcastEventTypes(broadcastEventTypes.filter(t => t !== 'submission_closed'));
+                                setBroadcastEventTypes(
+                                  broadcastEventTypes.filter(
+                                    (t) => t !== "submission_closed",
+                                  ),
+                                );
                               }
                             }}
                           />
                           Agenda Submissions Closed
                         </label>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', cursor: 'pointer' }}>
+                        <label
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "6px",
+                            fontSize: "0.8rem",
+                            cursor: "pointer",
+                          }}
+                        >
                           <input
                             type="checkbox"
-                            checked={broadcastEventTypes.includes('deadline')}
+                            checked={broadcastEventTypes.includes("deadline")}
                             onChange={(e) => {
                               if (e.target.checked) {
-                                setBroadcastEventTypes([...broadcastEventTypes, 'deadline']);
+                                setBroadcastEventTypes([
+                                  ...broadcastEventTypes,
+                                  "deadline",
+                                ]);
                               } else {
-                                setBroadcastEventTypes(broadcastEventTypes.filter(t => t !== 'deadline'));
+                                setBroadcastEventTypes(
+                                  broadcastEventTypes.filter(
+                                    (t) => t !== "deadline",
+                                  ),
+                                );
                               }
                             }}
                           />
                           Submission Deadline Reminder
                         </label>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', cursor: 'pointer' }}>
+                        <label
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "6px",
+                            fontSize: "0.8rem",
+                            cursor: "pointer",
+                          }}
+                        >
                           <input
                             type="checkbox"
-                            checked={broadcastEventTypes.includes('meeting')}
+                            checked={broadcastEventTypes.includes("meeting")}
                             onChange={(e) => {
                               if (e.target.checked) {
-                                setBroadcastEventTypes([...broadcastEventTypes, 'meeting']);
+                                setBroadcastEventTypes([
+                                  ...broadcastEventTypes,
+                                  "meeting",
+                                ]);
                               } else {
-                                setBroadcastEventTypes(broadcastEventTypes.filter(t => t !== 'meeting'));
+                                setBroadcastEventTypes(
+                                  broadcastEventTypes.filter(
+                                    (t) => t !== "meeting",
+                                  ),
+                                );
                               }
                             }}
                           />
                           Senate Meeting Scheduled
                         </label>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', cursor: 'pointer', gridColumn: 'span 2' }}>
+                        <label
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "6px",
+                            fontSize: "0.8rem",
+                            cursor: "pointer",
+                            gridColumn: "span 2",
+                          }}
+                        >
                           <input
                             type="checkbox"
-                            checked={broadcastEventTypes.includes('minutes')}
+                            checked={broadcastEventTypes.includes("minutes")}
                             onChange={(e) => {
                               if (e.target.checked) {
-                                setBroadcastEventTypes([...broadcastEventTypes, 'minutes']);
+                                setBroadcastEventTypes([
+                                  ...broadcastEventTypes,
+                                  "minutes",
+                                ]);
                               } else {
-                                setBroadcastEventTypes(broadcastEventTypes.filter(t => t !== 'minutes'));
+                                setBroadcastEventTypes(
+                                  broadcastEventTypes.filter(
+                                    (t) => t !== "minutes",
+                                  ),
+                                );
                               }
                             }}
                           />
@@ -1633,7 +2250,7 @@ const VP_Dashboard = () => {
                         setBroadcastSuccess(false);
                       }}
                       disabled={broadcastLoading}
-                      style={{ width: 'auto' }}
+                      style={{ width: "auto" }}
                     >
                       Cancel
                     </button>
@@ -1641,9 +2258,13 @@ const VP_Dashboard = () => {
                       type="submit"
                       className="vp-btn vp-btn-primary"
                       disabled={broadcastLoading || broadcastSuccess}
-                      style={{ width: 'auto', padding: '10px 24px' }}
+                      style={{ width: "auto", padding: "10px 24px" }}
                     >
-                      {broadcastLoading ? 'Queuing alerts...' : broadcastSuccess ? 'Sent!' : 'Broadcast Notifications'}
+                      {broadcastLoading
+                        ? "Queuing alerts..."
+                        : broadcastSuccess
+                          ? "Sent!"
+                          : "Broadcast Notifications"}
                     </button>
                   </div>
                 </form>
@@ -1655,12 +2276,18 @@ const VP_Dashboard = () => {
               ========================================== */}
           {isEditNotifModalOpen && editingNotif && (
             <div className="vp-modal-overlay">
-              <div className="vp-modal-content" style={{ maxWidth: '480px' }}>
+              <div className="vp-modal-content" style={{ maxWidth: "480px" }}>
                 <div className="vp-modal-header">
                   <div>
                     <h3 style={{ margin: 0 }}>Edit Notification Details</h3>
-                    <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                      Notification ID: {editingNotif._id} | Target: {editingNotif.recipient?.name || 'User'}
+                    <span
+                      style={{
+                        fontSize: "0.74rem",
+                        color: "var(--text-muted)",
+                      }}
+                    >
+                      Notification ID: {editingNotif._id} | Target:{" "}
+                      {editingNotif.recipient?.name || "User"}
                     </span>
                   </div>
                   <button
@@ -1678,8 +2305,23 @@ const VP_Dashboard = () => {
                 <form onSubmit={handleSaveEditNotif}>
                   <div className="vp-modal-body">
                     {editNotifError && (
-                      <div className="vp-loading-state" style={{ color: '#ef4444', padding: '0 0 16px 0', alignItems: 'flex-start' }}>
-                        <p style={{ margin: 0, fontSize: '0.8rem', fontWeight: 600 }}>Error: {editNotifError}</p>
+                      <div
+                        className="vp-loading-state"
+                        style={{
+                          color: "#ef4444",
+                          padding: "0 0 16px 0",
+                          alignItems: "flex-start",
+                        }}
+                      >
+                        <p
+                          style={{
+                            margin: 0,
+                            fontSize: "0.8rem",
+                            fontWeight: 600,
+                          }}
+                        >
+                          Error: {editNotifError}
+                        </p>
                       </div>
                     )}
 
@@ -1694,7 +2336,10 @@ const VP_Dashboard = () => {
                       />
                     </div>
 
-                    <div className="vp-form-group" style={{ marginTop: '12px' }}>
+                    <div
+                      className="vp-form-group"
+                      style={{ marginTop: "12px" }}
+                    >
                       <label>Notification Message *</label>
                       <textarea
                         className="vp-input"
@@ -1702,21 +2347,30 @@ const VP_Dashboard = () => {
                         value={editNotifMessage}
                         onChange={(e) => setEditNotifMessage(e.target.value)}
                         required
-                        style={{ resize: 'vertical' }}
+                        style={{ resize: "vertical" }}
                       />
                     </div>
 
-                    <div className="vp-form-group" style={{ marginTop: '12px' }}>
+                    <div
+                      className="vp-form-group"
+                      style={{ marginTop: "12px" }}
+                    >
                       <label>Alert Category Type *</label>
                       <select
                         className="vp-select"
                         value={editNotifType}
                         onChange={(e) => setEditNotifType(e.target.value)}
                       >
-                        <option value="MEETING_ANNOUNCEMENT">MEETING ANNOUNCEMENT</option>
-                        <option value="DEADLINE_REMINDER">DEADLINE REMINDER</option>
+                        <option value="MEETING_ANNOUNCEMENT">
+                          MEETING ANNOUNCEMENT
+                        </option>
+                        <option value="DEADLINE_REMINDER">
+                          DEADLINE REMINDER
+                        </option>
                         <option value="AGENDA_STATUS">AGENDA STATUS</option>
-                        <option value="CAMPUS_ISSUE_RESPONSE">CAMPUS ISSUE RESPONSE</option>
+                        <option value="CAMPUS_ISSUE_RESPONSE">
+                          CAMPUS ISSUE RESPONSE
+                        </option>
                         <option value="GENERAL">GENERAL</option>
                       </select>
                     </div>
@@ -1732,7 +2386,7 @@ const VP_Dashboard = () => {
                         setEditNotifError(null);
                       }}
                       disabled={editNotifLoading}
-                      style={{ width: 'auto' }}
+                      style={{ width: "auto" }}
                     >
                       Cancel
                     </button>
@@ -1740,9 +2394,9 @@ const VP_Dashboard = () => {
                       type="submit"
                       className="vp-btn vp-btn-primary"
                       disabled={editNotifLoading}
-                      style={{ width: 'auto', padding: '10px 24px' }}
+                      style={{ width: "auto", padding: "10px 24px" }}
                     >
-                      {editNotifLoading ? 'Saving...' : 'Save Changes'}
+                      {editNotifLoading ? "Saving..." : "Save Changes"}
                     </button>
                   </div>
                 </form>

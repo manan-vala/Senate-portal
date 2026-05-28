@@ -35,8 +35,24 @@ export default function VPNotificationHub() {
     broadcastLoading,
     broadcastSuccess,
     broadcastError,
+    // Meeting override helpers
+    broadcastSubStart,
+    setBroadcastSubStart,
+    broadcastSubEnd,
+    setBroadcastSubEnd,
+    broadcastMeetingDate,
+    setBroadcastMeetingDate,
+    broadcastMeetingTime,
+    setBroadcastMeetingTime,
+    broadcastVenue,
+    setBroadcastVenue,
+    broadcastApplyChanges,
+    setBroadcastApplyChanges,
+    broadcastMeetingNumber,
+    setBroadcastMeetingNumber,
     handleBroadcastAnnouncement
   } = useOutletContext();
+  
 
   return (
     <div className="vp-dashboard-grid vp-notif-grid" style={{ gap: '24px' }}>
@@ -200,22 +216,20 @@ export default function VPNotificationHub() {
             </div>
           )}
 
-          {/* Meeting Selection Dropdown */}
+          {/* Meeting Number input (entered by VP) */}
           <div className="vp-form-group">
-            <label>Select Senate Meeting *</label>
-            <select
-              className="vp-select"
-              value={broadcastMeetingId}
-              onChange={(e) => setBroadcastMeetingId(e.target.value)}
+            <label>Meeting Number (entered by VP) *</label>
+            <input
+              type="number"
+              className="vp-input"
+              value={broadcastMeetingNumber}
+              onChange={(e) => setBroadcastMeetingNumber(e.target.value)}
+              placeholder="e.g. 2"
               required
-            >
-              <option value="">-- Choose target meeting --</option>
-              {meetings.map((m) => (
-                <option key={m._id} value={m._id}>
-                  Meeting #{m.meetingNumber} ({m.title})
-                </option>
-              ))}
-            </select>
+            />
+            <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '6px' }}>
+              Enter the meeting number assigned when creating the meeting (not the internal ID).
+            </span>
           </div>
 
           {/* Target Audience Dropdown */}
@@ -294,6 +308,42 @@ export default function VPNotificationHub() {
               placeholder="Add a custom note (e.g. Please bring hard copies of draft agenda items...)"
               style={{ resize: 'vertical' }}
             />
+          </div>
+
+          {/* Optional: Meeting detail overrides (apply to meeting when checked) */}
+          <div className="vp-form-group" style={{ marginTop: '12px', backgroundColor: '#fff7ed', padding: '12px', borderRadius: '6px', border: '1px solid #fde68a' }}>
+            <label style={{ display: 'block', marginBottom: '8px', fontWeight: 700 }}>Meeting Details (Optional - apply to meeting when checked)</label>
+            <div className="vp-form-row">
+              <div className="vp-form-group">
+                <label>Submission Opens</label>
+                <input type="datetime-local" className="vp-input" value={broadcastSubStart} onChange={(e) => setBroadcastSubStart(e.target.value)} />
+              </div>
+              <div className="vp-form-group">
+                <label>Submission Deadline</label>
+                <input type="datetime-local" className="vp-input" value={broadcastSubEnd} onChange={(e) => setBroadcastSubEnd(e.target.value)} />
+              </div>
+            </div>
+
+            <div className="vp-form-row" style={{ marginTop: '8px' }}>
+              <div className="vp-form-group">
+                <label>Meeting Date</label>
+                <input type="date" className="vp-input" value={broadcastMeetingDate} onChange={(e) => setBroadcastMeetingDate(e.target.value)} />
+              </div>
+              <div className="vp-form-group">
+                <label>Meeting Time</label>
+                <input type="text" className="vp-input" value={broadcastMeetingTime} onChange={(e) => setBroadcastMeetingTime(e.target.value)} placeholder="e.g. 05:00 PM" />
+              </div>
+            </div>
+
+            <div className="vp-form-group" style={{ marginTop: '8px' }}>
+              <label>Venue</label>
+              <input type="text" className="vp-input" value={broadcastVenue} onChange={(e) => setBroadcastVenue(e.target.value)} placeholder="Students' Activity Centre (SAC)" />
+            </div>
+
+            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '10px', cursor: 'pointer' }}>
+              <input type="checkbox" checked={broadcastApplyChanges} onChange={(e) => setBroadcastApplyChanges(e.target.checked)} />
+              Apply these changes to the meeting record before broadcasting
+            </label>
           </div>
 
           {/* Event types selection */}
