@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import './Submitagenda.css';
 import { useEffect } from 'react';
 
 const BOARD_OPTIONS = [
@@ -124,78 +123,141 @@ const Submitagenda = () => {
   
 
   return (
-    <div className="submit-agenda-page">
-      <form className="submit-agenda-form" onSubmit={submit}>
-        <h2>Submit Agenda </h2>
+    <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-blue-50 px-4 py-10 sm:px-6 lg:px-8">
+      <form
+        className="mx-auto w-full max-w-3xl rounded-2xl bg-white p-6 shadow-[0_6px_30px_rgba(16,24,40,0.06)] ring-1 ring-slate-200 sm:p-8"
+        onSubmit={submit}
+      >
+        <h2 className="mb-6 text-2xl font-bold tracking-tight text-blue-700 sm:text-3xl">
+          Submit Agenda
+        </h2>
 
         {message && (
-          <div className={`form-alert ${message.type === 'error' ? 'error' : 'success'}`}>{message.text}</div>
+          <div
+            className={`mb-4 rounded-lg px-4 py-3 text-sm font-medium ${
+              message.type === 'error'
+                ? 'bg-red-100 text-red-800 ring-1 ring-red-200'
+                : 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
+            }`}
+          >
+            {message.text}
+          </div>
         )}
 
-        <label>
-          Title (optional)
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Short descriptive title (optional)" />
+        <label className="mb-4 block text-sm font-semibold text-slate-900">
+          <span>Title (optional)</span>
+          <input
+            className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Short descriptive title (optional)"
+          />
         </label>
 
-        <label>
-          Description
-          <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Full description" rows={6} />
+        <label className="mb-4 block text-sm font-semibold text-slate-900">
+          <span>Description</span>
+          <textarea
+            className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Full description"
+            rows={6}
+          />
         </label>
 
-        <label>
-          Board / Constituency
-          <select value={board} onChange={(e) => setBoard(e.target.value)}>
+        <label className="mb-4 block text-sm font-semibold text-slate-900">
+          <span>Board / Constituency</span>
+          <select
+            className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            value={board}
+            onChange={(e) => setBoard(e.target.value)}
+          >
             {BOARD_OPTIONS.map((b) => (
               <option key={b} value={b}>{b}</option>
             ))}
           </select>
         </label>
 
-        <div className="upload-label">Agenda Documents (PDF / DOC / DOCX)</div>
-        <label className={`file-upload-frame ${documentDrag ? 'drag-over' : ''}`} onDragEnter={onDocumentDrag} onDragOver={onDocumentDrag} onDragLeave={onDocumentDrag} onDrop={onDocumentDrop}>
-          <div className="drop-zone">
-            <svg className="dz-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" width="28" height="28" aria-hidden>
+        <div className="mb-2 mt-4 block text-sm font-semibold text-slate-900">
+          Agenda Documents (PDF / DOC / DOCX)
+        </div>
+        <label
+          className={`relative mt-2 block overflow-hidden rounded-xl border-2 border-dashed p-3 transition ${
+            documentDrag ? 'border-blue-400 bg-slate-50' : 'border-slate-300 bg-white'
+          }`}
+          onDragEnter={onDocumentDrag}
+          onDragOver={onDocumentDrag}
+          onDragLeave={onDocumentDrag}
+          onDrop={onDocumentDrop}
+        >
+          <div className="flex items-center gap-3 text-slate-700">
+            <svg className="h-7 w-7 shrink-0 text-slate-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" aria-hidden>
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 15a4 4 0 004 4h10a4 4 0 100-8 5 5 0 10-9.9 1" />
               <path strokeLinecap="round" strokeLinejoin="round" d="M16 13l-4-4-4 4" />
             </svg>
-            <div className="dz-text">Drop files to attach, or <span className="dz-browse">browse</span></div>
+            <div className="text-sm text-slate-700">
+              Drop files to attach, or <span className="cursor-pointer text-blue-700 underline decoration-blue-300 underline-offset-4">browse</span>
+            </div>
           </div>
           <input
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
             type="file"
             accept=".pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             onChange={(e) => setDocumentFile(e.target.files && e.target.files[0] ? e.target.files[0] : null)}
-            className="dz-input"
           />
-          {documentFile && <div className="selected-file">Selected: {documentFile.name}</div>}
+          {documentFile && <div className="mt-2 text-sm text-slate-600">Selected: {documentFile.name}</div>}
         </label>
 
-        <div className="upload-label">Supporting Files (optional)</div>
-        <label className={`file-upload-frame ${supportingDrag ? 'drag-over' : ''}`} onDragEnter={onSupportingDrag} onDragOver={onSupportingDrag} onDragLeave={onSupportingDrag} onDrop={onSupportingDrop}>
-          <div className="drop-zone">
-            <svg className="dz-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" width="28" height="28" aria-hidden>
+        <div className="mb-2 mt-4 block text-sm font-semibold text-slate-900">
+          Supporting Files (optional)
+        </div>
+        <label
+          className={`relative mt-2 block overflow-hidden rounded-xl border-2 border-dashed p-3 transition ${
+            supportingDrag ? 'border-blue-400 bg-slate-50' : 'border-slate-300 bg-white'
+          }`}
+          onDragEnter={onSupportingDrag}
+          onDragOver={onSupportingDrag}
+          onDragLeave={onSupportingDrag}
+          onDrop={onSupportingDrop}
+        >
+          <div className="flex items-center gap-3 text-slate-700">
+            <svg className="h-7 w-7 shrink-0 text-slate-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" aria-hidden>
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 15a4 4 0 004 4h10a4 4 0 100-8 5 5 0 10-9.9 1" />
               <path strokeLinecap="round" strokeLinejoin="round" d="M16 13l-4-4-4 4" />
             </svg>
-            <div className="dz-text">Drop files to attach, or <span className="dz-browse">browse</span></div>
+            <div className="text-sm text-slate-700">
+              Drop files to attach, or <span className="cursor-pointer text-blue-700 underline decoration-blue-300 underline-offset-4">browse</span>
+            </div>
           </div>
           <input
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
             type="file"
             accept=".pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             multiple
             onChange={(e) => setSupportingFiles(e.target.files ? Array.from(e.target.files) : [])}
-            className="dz-input"
           />
           {supportingFiles && supportingFiles.length > 0 && (
-            <div className="selected-files">{supportingFiles.map((f) => f.name).join(', ')}</div>
+            <div className="mt-2 text-sm text-slate-600">{supportingFiles.map((f) => f.name).join(', ')}</div>
           )}
         </label>
 
-        <label>
-          Senate Meeting ID
-          <input value={senate} onChange={(e) => setSenate(e.target.value)} placeholder="Meeting ID (e.g. 64a7f3e2b9c4d5f6a7b8c9d0)" />
+        <label className="mb-4 block text-sm font-semibold text-slate-900">
+          <span>Senate Meeting ID</span>
+          <input
+            className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            value={senate}
+            onChange={(e) => setSenate(e.target.value)}
+            placeholder="Meeting ID (e.g. 64a7f3e2b9c4d5f6a7b8c9d0)"
+          />
         </label>
 
-        <button type="submit" className="submit-btn" disabled={loading}>{loading ? 'Submitting…' : 'Submit'}</button>
+        <button
+          type="submit"
+          className="mt-2 inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-65"
+          disabled={loading}
+        >
+          {loading ? 'Submitting…' : 'Submit'}
+        </button>
       </form>
     </div>
   );
