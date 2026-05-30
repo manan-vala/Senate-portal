@@ -143,14 +143,28 @@ export const announceMeetingNotifications = async (req, res) => {
       venue: overrideVenue || meeting.venue,
     };
 
+    // Build target roles string for metadata
+    const targetRolesString = target === "all" 
+      ? (m.meetingType === 'vp_gs' ? 'GS, VP' : 'GS, VP, OE, Senate') 
+      : (target === 'roles' ? roles.map(r => r.toUpperCase()).join(', ') : 'Specific Users');
+
     // Build messages per requested eventTypes
     const msgs = [];
     const meetingDay = m.meetingDate ? new Date(m.meetingDate).toLocaleDateString('en-US', { weekday: 'long' }) : "TBD";
+    
     if (eventTypes.includes("submission_open")) {
       msgs.push({
         title: `Agenda submissions open: ${m.title}`,
         message: `Agenda submissions are open from ${m.submissionStartDate ? new Date(m.submissionStartDate).toLocaleString() : 'TBD'} to ${m.submissionDeadline ? new Date(m.submissionDeadline).toLocaleString() : 'TBD'} for ${m.title} (Meeting ${m.meetingNumber})${m.meetingType === 'vp_gs' ? ' [VP and GS only]' : ''}.`,
         type: "MEETING_ANNOUNCEMENT",
+        metadata: {
+          category: 'submission_open',
+          forRole: targetRolesString,
+          submissionStartDate: m.submissionStartDate,
+          submissionDeadline: m.submissionDeadline,
+          hasAction: true,
+          actionText: 'Submit Now'
+        }
       });
     }
     if (eventTypes.includes("submission_closed")) {
@@ -158,6 +172,10 @@ export const announceMeetingNotifications = async (req, res) => {
         title: `Agenda submissions closed: ${m.title}`,
         message: `Agenda submissions for ${m.title} (Meeting ${m.meetingNumber}) are now closed. Thank you for your submissions.${m.meetingType === 'vp_gs' ? ' This was a VP and GS only meeting.' : ''}`,
         type: "MEETING_ANNOUNCEMENT",
+        metadata: {
+          category: 'submission_closed',
+          forRole: targetRolesString
+        }
       });
     }
     if (eventTypes.includes("deadline")) {
@@ -165,6 +183,10 @@ export const announceMeetingNotifications = async (req, res) => {
         title: `Submission deadline reminder: ${m.title}`,
         message: `Reminder: submission deadline for ${m.title} (Meeting ${m.meetingNumber}) is ${m.submissionDeadline ? new Date(m.submissionDeadline).toLocaleString() : 'TBD'}.${m.meetingType === 'vp_gs' ? ' Senators may view the notification but cannot submit agendas for this meeting.' : ''}`,
         type: "DEADLINE_REMINDER",
+        metadata: {
+          category: 'deadline',
+          deadlineDate: m.submissionDeadline
+        }
       });
     }
     if (eventTypes.includes("meeting")) {
@@ -172,6 +194,13 @@ export const announceMeetingNotifications = async (req, res) => {
         title: `Senate meeting scheduled: ${m.title}`,
         message: `Senate meeting ${m.title} (Meeting ${m.meetingNumber}) is scheduled on ${m.meetingDate ? new Date(m.meetingDate).toLocaleDateString() : "TBD"} (${meetingDay}) at ${m.meetingTime || "TBD"} in ${m.venue || 'TBD'}.${m.meetingType === 'vp_gs' ? ' This is a VP and GS only meeting.' : ' Senate may participate in this meeting.'}`,
         type: "MEETING_ANNOUNCEMENT",
+        metadata: {
+          category: 'meeting',
+          forRole: targetRolesString,
+          meetingDate: m.meetingDate,
+          meetingTime: m.meetingTime,
+          venue: m.venue
+        }
       });
     }
     if (eventTypes.includes("minutes")) {
@@ -184,18 +213,24 @@ export const announceMeetingNotifications = async (req, res) => {
           type: "MEETING_ANNOUNCEMENT",
           minutesId: minutes._id,
           pdfUrl: minutes.pdfUrl,
+          metadata: {
+            category: 'minutes',
+            pdfUrl: minutes.pdfUrl
+          }
         });
       } else if (minutes) {
         msgs.push({
           title: `Minutes prepared: ${m.title}`,
           message: `Minutes for ${m.title} (Meeting ${m.meetingNumber}) have been prepared and will be published soon.`,
           type: "MEETING_ANNOUNCEMENT",
+          metadata: { category: 'minutes_pending' }
         });
       } else {
         msgs.push({
           title: `Minutes pending: ${m.title}`,
           message: `Minutes for ${m.title} (Meeting ${m.meetingNumber}) will be published soon.`,
           type: "MEETING_ANNOUNCEMENT",
+          metadata: { category: 'minutes_pending' }
         });
       }
     }
@@ -246,12 +281,19 @@ export const announceMeetingNotifications = async (req, res) => {
           finalMessage = `${finalMessage}\n\nNote from VP:\n${customText.trim()}`;
         }
 
+        // Attach action link to metadata if there is an action
+        const finalMetadata = { ...m.metadata };
+        if (finalMetadata.hasAction) {
+          finalMetadata.actionLink = authLink;
+        }
+
         docs.push({
           recipient: u._id,
           title: m.title,
           message: `${finalMessage}\n\nOpen in portal: ${authLink}`,
           type: m.type,
           relatedEntity: rel,
+          metadata: finalMetadata
         });
       }
     }
