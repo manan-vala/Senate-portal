@@ -1,6 +1,8 @@
 import { Routes, Route } from 'react-router-dom';
 import Home from './pages/Home/Home';
 import Submitagenda from './pages/Submitagenda/Submitagenda';
+import EditAgenda from './pages/Submitagenda/EditAgenda';
+import MemberDashboard from './pages/MemberDashboard/MemberDashboard';
 import VP_Dashboard from './pages/vp-dashboard/VP_Dashboard';
 import VPDashboardHome from './pages/vp-dashboard/VPDashboardHome';
 import VPManageMeetings from './pages/vp-dashboard/VPManageMeetings';
@@ -17,6 +19,8 @@ function App() {
         <Route path="/auth/handle" element={<AuthHandler />} />
         <Route path="/" element={<Home />} />
         <Route path="/submit-agenda" element={<Submitagenda />} />
+        <Route path="/dashboard" element={<MemberDashboard />} />
+        <Route path="/edit-agenda/:id" element={<EditAgenda />} />
       </Route>
 
       <Route element={<VpLayout />}>
