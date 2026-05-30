@@ -58,7 +58,7 @@ const canEdit = (status) => ['submitted', 'under_review'].includes(status);
 // ---- Component ----
 const MemberDashboard = () => {
   const navigate = useNavigate();
-  const { agendas, loading, error, refetch } = useAgendas();
+  const { agendas, loading, error, refetch, deleteAgenda } = useAgendas();
 
   // Aggregate stats
   const stats = useMemo(() => ({
@@ -74,21 +74,7 @@ const MemberDashboard = () => {
     if (!window.confirm('Are you sure you want to delete this agenda? This action cannot be undone.')) return;
 
     try {
-      const token =
-        localStorage.getItem('authToken') ||
-        localStorage.getItem('token') ||
-        localStorage.getItem('userToken');
-
-      const headers = token
-        ? { Authorization: `Bearer ${token}` }
-        : { 'x-mock-role': 'senator', 'x-mock-user-id': 'mock_user_id' };
-
-      const res = await fetch(`/api/agendas/${id}`, { method: 'DELETE', headers });
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.message || 'Failed to delete agenda.');
-      }
-      refetch();
+      await deleteAgenda(id);
     } catch (err) {
       alert(err.message || 'Failed to delete agenda.');
     }
@@ -187,6 +173,12 @@ const MemberDashboard = () => {
                           <p className="mt-0.5 max-w-[220px] truncate text-xs text-slate-400">
                             {agenda.description || '—'}
                           </p>
+                          {agenda.vpRemarks && (
+                            <div className="mt-2 rounded bg-amber-50 p-2 text-xs text-amber-800 ring-1 ring-amber-200">
+                              <span className="font-semibold text-amber-900">VP Remarks: </span>
+                              {agenda.vpRemarks}
+                            </div>
+                          )}
                         </td>
 
                         {/* Board */}

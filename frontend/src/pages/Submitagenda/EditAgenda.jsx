@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { ArrowLeft, FileText, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { getAuthHeaders } from '../../utils/auth';
 
 const BOARD_OPTIONS = [
   'Academic',
@@ -15,24 +16,6 @@ const BOARD_OPTIONS = [
   'Administrative',
   'Other',
 ];
-
-// ---- Helper to build auth headers ----
-const getAuthHeaders = () => {
-  const token =
-    localStorage.getItem('authToken') ||
-    localStorage.getItem('token') ||
-    localStorage.getItem('userToken');
-
-  if (token) return { Authorization: `Bearer ${token}` };
-
-  // Dev mock fallback
-  return {
-    'x-mock-role': 'senator',
-    'x-mock-user-id': 'mock_user_id',
-    'x-user-name': 'Mock Senator',
-    'x-user-email': 'mock@iitg.ac.in',
-  };
-};
 
 const EditAgenda = () => {
   const { id } = useParams();
@@ -147,14 +130,7 @@ const EditAgenda = () => {
         supportingFiles.forEach((f) => form.append('supporting', f));
       }
 
-      const token =
-        localStorage.getItem('authToken') ||
-        localStorage.getItem('token') ||
-        localStorage.getItem('userToken');
-
-      const headers = token
-        ? { Authorization: `Bearer ${token}` }
-        : { 'x-mock-role': 'senator', 'x-mock-user-id': 'mock_user_id' };
+      const headers = getAuthHeaders();
 
       await axios.patch(`/api/agendas/${id}`, form, { headers });
 

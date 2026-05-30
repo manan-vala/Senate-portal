@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useEffect } from 'react';
+import { getAuthHeaders } from '../../utils/auth';
 
 const BOARD_OPTIONS = [
   'Academic',
@@ -68,8 +68,6 @@ const Submitagenda = () => {
 
     setLoading(true);
     try {
-      const token = localStorage.getItem('authToken') || localStorage.getItem('token') || localStorage.getItem('userToken');
-
       const form = new FormData();
       form.append('title', title);
       form.append('description', description);
@@ -81,7 +79,7 @@ const Submitagenda = () => {
       }
 
       const apiConfig = {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        headers: getAuthHeaders(),
       };
 
       // Use axios for multipart upload (browser will set Content-Type boundary)
