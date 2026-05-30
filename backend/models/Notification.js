@@ -29,6 +29,10 @@ const notificationSchema = new mongoose.Schema({
         enum: ['SenateMeeting', 'Agenda', 'CampusIssue', 'Minutes']
       }
   },
+  metadata: {
+    type: mongoose.Schema.Types.Mixed,
+    default: {}
+  },
   isRead: {
     type: Boolean,
     default: false
@@ -57,8 +61,8 @@ notificationSchema.methods.markAsRead = async function markAsRead() {
 };
 
 // Static helper: create/send a notification
-notificationSchema.statics.send = function sendNotification({ recipient, title, message, type, relatedEntity = {} }) {
-  return this.create({ recipient, title, message, type, relatedEntity });
+notificationSchema.statics.send = function sendNotification({ recipient, title, message, type, relatedEntity = {}, metadata = {} }) {
+  return this.create({ recipient, title, message, type, relatedEntity, metadata });
 };
 
 export default mongoose.models.Notification || mongoose.model('Notification', notificationSchema);
