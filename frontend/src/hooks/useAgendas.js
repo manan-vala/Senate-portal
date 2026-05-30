@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
+import { getAuthHeaders, getCurrentRole } from '../utils/auth';
 
 const useAgendas = () => {
   const [agendas, setAgendas] = useState([]);
@@ -14,24 +15,9 @@ const useAgendas = () => {
     setLoading(true);
     setError(null);
     try {
-      const token =
-        localStorage.getItem('authToken') ||
-        localStorage.getItem('token') ||
-        localStorage.getItem('userToken');
-
       const config = {
-        headers: {},
+        headers: getAuthHeaders(),
       };
-
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      } else {
-        // Local development mock mode! Automatically authenticate as VP
-        config.headers['x-mock-role'] = 'vp';
-        config.headers['x-mock-user-id'] = '6a166657773e193e97b48592';
-        config.headers['x-user-name'] = 'Sourabh Saini';
-        config.headers['x-user-email'] = 'sourabh@iitg.ac.in';
-      }
 
       const response = await axios.get('/api/agendas', config);
       setAgendas(response.data);
@@ -52,23 +38,15 @@ const useAgendas = () => {
     setStatsLoading(true);
     setStatsError(null);
     try {
-      const token =
-        localStorage.getItem('authToken') ||
-        localStorage.getItem('token') ||
-        localStorage.getItem('userToken');
+      const role = getCurrentRole();
+      if (role !== 'vp') {
+        setStatsLoading(false);
+        return;
+      }
 
       const config = {
-        headers: {},
+        headers: getAuthHeaders(),
       };
-
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      } else {
-        config.headers['x-mock-role'] = 'vp';
-        config.headers['x-mock-user-id'] = 'mock_vp_user_id';
-        config.headers['x-user-name'] = 'Sourabh Saini';
-        config.headers['x-user-email'] = 'sourabh@iitg.ac.in';
-      }
 
       const response = await axios.get('/api/agendas/stats', config);
       setStats(response.data);
@@ -86,23 +64,9 @@ const useAgendas = () => {
 
   const reviewAgenda = async (id, reviewData) => {
     try {
-      const token =
-        localStorage.getItem('authToken') ||
-        localStorage.getItem('token') ||
-        localStorage.getItem('userToken');
-
       const config = {
-        headers: {},
+        headers: getAuthHeaders(),
       };
-
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      } else {
-        config.headers['x-mock-role'] = 'vp';
-        config.headers['x-mock-user-id'] = 'mock_vp_user_id';
-        config.headers['x-user-name'] = 'Sourabh Saini';
-        config.headers['x-user-email'] = 'sourabh@iitg.ac.in';
-      }
 
       const response = await axios.patch(`/api/agendas/${id}/review`, reviewData, config);
       await fetchAgendas();
@@ -114,9 +78,33 @@ const useAgendas = () => {
     }
   };
 
+  const deleteAgenda = async (id) => {
+    try {
+      const config = {
+        headers: getAuthHeaders(),
+      };
+      
+      const response = await axios.delete(`/api/agendas/${id}`, config);
+      await fetchAgendas();
+      const role = getCurrentRole();
+      if (role === 'vp') {
+        await fetchStats();
+      }
+      return response.data;
+    } catch (err) {
+      console.error('Error deleting agenda:', err);
+      throw new Error(err.response?.data?.message || 'Failed to delete agenda.');
+    }
+  };
+
   useEffect(() => {
     fetchAgendas();
-    fetchStats();
+    const role = getCurrentRole();
+    if (role === 'vp') {
+      fetchStats();
+    } else {
+      setStatsLoading(false);
+    }
   }, [fetchAgendas, fetchStats]);
 
   return {
@@ -128,7 +116,8 @@ const useAgendas = () => {
     statsLoading,
     statsError,
     refetchStats: fetchStats,
-    reviewAgenda
+    reviewAgenda,
+    deleteAgenda
   };
 };
 
