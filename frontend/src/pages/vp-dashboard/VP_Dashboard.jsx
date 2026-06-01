@@ -908,6 +908,7 @@ const VP_Dashboard = () => {
               setEditMeetingTime,
               setEditVenue,
               setIsEditMeetingModalOpen,
+              setIsCreateModalOpen,
 
               // Notification details modal/form state handlers
               expandedNotifIds,
