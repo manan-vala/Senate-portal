@@ -72,14 +72,22 @@ userSchema.statics.upsertMicrosoftUser = async function (profile, accessToken = 
     lastLoginAt: new Date(),
   };
 
-  // Determine VP emails list from environment or fallback to the provided addresses.
+  // Determine role-based email lists from environment variables
   const vpEmailsEnv = process.env.VP_EMAILS || 'v.sonarkar@iitg.ac.in,more.ananda@iitg.ac.in,raunak.khetan@iitg.ac.in,akshatj7004@iitg.ac.in';
+  const gsEmailsEnv = process.env.GS_EMAILS || 'general.secretary@iitg.ac.in';
+  const senatorEmailsEnv = process.env.SENATOR_EMAILS || 'senator1@iitg.ac.in,senator2@iitg.ac.in';
+  
   const vpEmails = vpEmailsEnv.split(',').map(e => String(e || '').trim().toLowerCase()).filter(Boolean);
-  const isVp = vpEmails.includes(email);
-
-  // If the signing-in user is in the VP email list, ensure their role is set to 'vp'.
-  if (isVp) {
+  const gsEmails = gsEmailsEnv.split(',').map(e => String(e || '').trim().toLowerCase()).filter(Boolean);
+  const senatorEmails = senatorEmailsEnv.split(',').map(e => String(e || '').trim().toLowerCase()).filter(Boolean);
+  
+  // Assign role based on email priority: VP > GS > Senator
+  if (vpEmails.includes(email)) {
     update.role = 'vp';
+  } else if (gsEmails.includes(email)) {
+    update.role = 'gs';
+  } else if (senatorEmails.includes(email)) {
+    update.role = 'senator';
   }
 
   if (accessToken) {
