@@ -3,6 +3,28 @@
  */
 
 /**
+ * Safely decodes the backend's custom 2-part token (payload.signature).
+ * The backend signs tokens as: base64url(payload).base64url(signature)
+ * — NOT the 3-part standard JWT. So the payload is at index [0], not [1].
+ */
+const parseJwt = (token) => {
+  try {
+    // The custom token format is: encodedPayload.signature
+    const encodedPayload = token.split('.')[0];
+    if (!encodedPayload) return null;
+    // Convert Base64Url → Base64 by replacing URL-safe chars
+    const base64 = encodedPayload.replace(/-/g, '+').replace(/_/g, '/');
+    // Use TextDecoder for safe UTF-8 decoding instead of the fragile percent-encode trick
+    const bytes = Uint8Array.from(window.atob(base64), (c) => c.charCodeAt(0));
+    const jsonString = new TextDecoder('utf-8').decode(bytes);
+    return JSON.parse(jsonString);
+  } catch (e) {
+    console.warn('Failed to parse token payload:', e);
+    return null;
+  }
+};
+
+/**
  * Returns the authentication headers required for API calls.
  * If a token is found in localStorage, it uses Bearer auth.
  * Otherwise, it uses mock headers for development, defaulting to 'senator'
@@ -45,19 +67,39 @@ export const getCurrentRole = () => {
     localStorage.getItem('userToken');
 
   if (token) {
-    try {
-      // Basic JWT decoding (the payload is the middle part)
-      const payloadBase64 = token.split('.')[1];
-      if (payloadBase64) {
-        const decodedPayload = JSON.parse(atob(payloadBase64));
-        if (decodedPayload.role) {
-          return decodedPayload.role;
-        }
-      }
-    } catch (e) {
-      console.warn('Failed to parse token payload:', e);
+    const decodedPayload = parseJwt(token);
+    if (decodedPayload && decodedPayload.role) {
+      return decodedPayload.role;
     }
   }
 
   return import.meta.env.VITE_MOCK_ROLE || 'senator';
+};
+
+/**
+ * Helper to safely extract the full user profile from the token.
+ * 
+ * @returns {Object|null} The user object (name, email, role) or null if not logged in.
+ */
+export const getCurrentUser = () => {
+  const token =
+    localStorage.getItem('authToken') ||
+    localStorage.getItem('token') ||
+    localStorage.getItem('userToken');
+
+  if (token) {
+    return parseJwt(token);
+  }
+
+  return null;
+};
+
+/**
+ * Logs the user out by clearing local storage and reloading the page.
+ */
+export const logout = () => {
+  localStorage.removeItem('authToken');
+  localStorage.removeItem('token');
+  localStorage.removeItem('userToken');
+  window.location.href = '/';
 };

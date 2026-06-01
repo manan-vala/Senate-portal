@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Home, FileText, Calendar, BookOpen, Bell, Lock, Menu, X, Settings, ThumbsUp } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Home, FileText, Calendar, BookOpen, Bell, Lock, Menu, X, Settings, ThumbsUp, LogOut } from 'lucide-react';
 import useNotifications from '../../hooks/useNotifications';
+import { getCurrentUser, logout } from '../../utils/auth';
 
 const formatTime = (dateString) => {
   if (!dateString) return '';
@@ -15,18 +17,25 @@ const formatTime = (dateString) => {
 };
 
 const Navbar = () => {
+  const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState('Home');
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
   
   const { notifications, unreadCount, markAsRead, markAllRead, deleteNotification } = useNotifications();
+  const currentUser = getCurrentUser();
 
   const notificationRef = useRef(null);
+  const profileRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (notificationRef.current && !notificationRef.current.contains(event.target)) {
         setIsNotificationOpen(false);
+      }
+      if (profileRef.current && !profileRef.current.contains(event.target)) {
+        setIsProfileOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -246,13 +255,49 @@ const Navbar = () => {
         </div>
 
         <div className="flex items-center max-[1200px]:w-full max-[1200px]:px-[30px] max-[1200px]:py-[15px]">
-          <button
-            className={`flex items-center gap-[8px] bg-transparent text-white border border-white/40 px-[16px] py-[8px] rounded-[6px] text-[0.85rem] font-medium cursor-pointer transition-all duration-200 ease-in whitespace-nowrap hover:bg-white/10 hover:border-white max-[1200px]:w-full max-[1200px]:justify-center max-[1200px]:p-[12px] ${menuOpen === 'Login' ? 'active' : ''}`}
-            onClick={() => setMenuOpen('Login')}
-          >
-            <Lock size={16} />
-            Login (Senate Members)
-          </button>
+          {currentUser ? (
+            <div className="relative" ref={profileRef}>
+              <button
+                className="flex items-center gap-[10px] bg-white/5 border border-white/10 cursor-pointer hover:bg-white/10 px-[12px] py-[6px] rounded-full transition-colors text-white"
+                onClick={() => setIsProfileOpen(!isProfileOpen)}
+              >
+                <img 
+                  src={`https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.name || 'User')}&background=0ea5e9&color=fff&bold=true`} 
+                  alt="Profile" 
+                  className="w-7 h-7 rounded-full"
+                />
+                <div className="flex flex-col items-start max-[480px]:hidden">
+                  <span className="text-[0.85rem] font-semibold leading-none mb-1">{currentUser.name?.split(' ')[0] || 'User'}</span>
+                  <span className="text-[0.7rem] text-[#94a3b8] capitalize leading-none tracking-wide">{currentUser.role?.replace(/_/g, ' ')}</span>
+                </div>
+              </button>
+              
+              {isProfileOpen && (
+                <div className="absolute top-[calc(100%+12px)] right-0 w-[220px] bg-white rounded-xl shadow-2xl z-[200] text-gray-800 border border-gray-100 flex flex-col py-2 max-[1200px]:left-0 max-[1200px]:right-auto max-[480px]:w-full">
+                  <div className="px-5 py-3 border-b border-gray-100 flex flex-col">
+                    <span className="text-[0.95rem] font-bold text-[#0f172a] truncate">{currentUser.name}</span>
+                    <span className="text-[0.8rem] text-[#64748b] truncate mt-1">{currentUser.email}</span>
+                  </div>
+                  <div className="p-2">
+                    <button
+                      className="flex items-center gap-3 px-3 py-2.5 text-[0.9rem] text-[#ef4444] hover:bg-red-50 hover:text-red-700 font-medium transition-colors cursor-pointer border-none bg-transparent w-full text-left rounded-lg"
+                      onClick={() => logout()}
+                    >
+                      <LogOut size={16} /> Sign Out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <button
+              className={`flex items-center gap-[8px] bg-transparent text-white border border-white/40 px-[16px] py-[8px] rounded-[6px] text-[0.85rem] font-medium cursor-pointer transition-all duration-200 ease-in whitespace-nowrap hover:bg-white/10 hover:border-white max-[1200px]:w-full max-[1200px]:justify-center max-[1200px]:p-[12px] ${menuOpen === 'Login' ? 'active' : ''}`}
+              onClick={() => navigate('/login')}
+            >
+              <Lock size={16} />
+              Login
+            </button>
+          )}
         </div>
       </div>
     </nav>

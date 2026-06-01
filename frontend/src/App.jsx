@@ -8,6 +8,7 @@ import VPDashboardHome from './pages/vp-dashboard/VPDashboardHome';
 import VPManageMeetings from './pages/vp-dashboard/VPManageMeetings';
 import VPNotificationHub from './pages/vp-dashboard/VPNotificationHub';
 import AuthHandler from './pages/AuthHandler';
+import Login from './pages/Login/Login';
 import PublicLayout from './layouts/PublicLayout';
 import VpLayout from './layouts/VpLayout';
 import './App.css';
@@ -17,6 +18,7 @@ function App() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route path="/auth/handle" element={<AuthHandler />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/" element={<Home />} />
         <Route path="/submit-agenda" element={<Submitagenda />} />
         <Route path="/dashboard" element={<MemberDashboard />} />
