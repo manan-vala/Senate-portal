@@ -11,6 +11,7 @@ import agendaRoutes from './routes/agendaRoutes.js';
 import minutesRoutes from './routes/minutesRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import { notFound, errorHandler } from './middleware/error.js';
+import validateRoleEmails from './utils/validateRoleEmails.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -31,6 +32,9 @@ dotenv.config({ path: path.join(__dirname, '.env') });
     console.warn('[WARN] Without these the /auth/microsoft flow will return an error.\n');
   }
 })();
+
+// Validate role-based email environment variables for conflicts
+validateRoleEmails();
 
 // Connect to MongoDB
 connectDB();
