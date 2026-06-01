@@ -46,21 +46,22 @@
 /* Master Hero Row layout configuration */
 .portal-hero-row {
   display: flex;
-  flex-direction: row;
-  gap: 32px; 
-  align-items: stretch;
+  flex-direction: column;
+  gap: 40px; 
+  align-items: center;
   width: 100%;
   max-width: 1600px;
   margin: 0 auto;
   box-sizing: border-box;
 }
 
-/* Left side container (Typography header block + Action Buttons) */
+/* Left side container (Typography header block) */
 .welcome-hero-block {
-  flex: 1.1; 
+  width: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  align-items: center;
+  text-align: center;
   gap: 20px;
 }
 
@@ -111,7 +112,7 @@
    extended width allocation compared to the vertical tracking alerts.
 */
 .schedule-cards-group {
-  flex: 1.9; 
+  width: 100%; 
   display: grid;
   grid-template-columns: 1fr 1fr 1.35fr; 
   gap: 20px;

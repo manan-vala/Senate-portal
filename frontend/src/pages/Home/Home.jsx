@@ -1,10 +1,6 @@
 import './Home.css';
-import LoginCard from '../../components/MainBody/Cards/LoginCard';
-import CampusJantaCard from '../../components/MainBody/Cards/CampusJantaCard';
 import SenateMeetingCard from '../../components/MainBody/Cards/SenateMeetingCard';
 import SubmissionCard from '../../components/MainBody/Cards/SubmissionCard';
-
-// Importing the four components
 import CalendarWidget from '../../components/MainBody/Calendar/CalendarWidget';
 import HowItWorks from '../../components/MainBody/HowItWorks/HowItWorks';
 
@@ -27,12 +23,6 @@ const Home = () => {
               A digital platform for agenda submission, senate meetings and automated minutes generation.
             </p>
           </div>
-          
-          {/* Action Cards side-by-side right under text */}
-          <div className="action-cards-subgrid">
-            <LoginCard />
-            <CampusJantaCard />
-          </div>
         </div>
 
         {/* Right Side: Deadline, Meeting Info, and Calendar side-by-side (3-column layout) */}
@@ -42,8 +32,6 @@ const Home = () => {
           <CalendarWidget />
         </div>
       </div>
-
-      {/* Middle Row removed: Overview component deleted */}
 
       {/* Bottom Row: Split layout between Process Flow and Announcements */}
       <div className="portal-bottom-grid">
