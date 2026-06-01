@@ -145,13 +145,13 @@ export const handleMicrosoftCallback = async (req, res) => {
     const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
 
     // Determine role-based email lists from environment (same logic as in User model)
-    const vpEmailsEnv = process.env.VP_EMAILS || 'v.sonarkar@iitg.ac.in,more.ananda@iitg.ac.in,raunak.khetan@iitg.ac.in,akshatj7004@iitg.ac.in';
-    const gsEmailsEnv = process.env.GS_EMAILS || 'general.secretary@iitg.ac.in';
-    const senatorEmailsEnv = process.env.SENATOR_EMAILS || 'senator1@iitg.ac.in,senator2@iitg.ac.in';
+    const vpEmailsEnv = process.env.VP_EMAILS;
+    const gsEmailsEnv = process.env.GS_EMAILS;
+    const senatorEmailsEnv = process.env.SENATOR_EMAILS;
     
-    const vpEmails = vpEmailsEnv.split(',').map(e => String(e || '').trim().toLowerCase()).filter(Boolean);
-    const gsEmails = gsEmailsEnv.split(',').map(e => String(e || '').trim().toLowerCase()).filter(Boolean);
-    const senatorEmails = senatorEmailsEnv.split(',').map(e => String(e || '').trim().toLowerCase()).filter(Boolean);
+    const vpEmails = vpEmailsEnv.split('\n').map(e => String(e || '').trim().replace(/,/g, '').toLowerCase()).filter(Boolean);
+    const gsEmails = gsEmailsEnv.split('\n').map(e => String(e || '').trim().replace(/,/g, '').toLowerCase()).filter(Boolean);
+    const senatorEmails = senatorEmailsEnv.split('\n').map(e => String(e || '').trim().replace(/,/g, '').toLowerCase()).filter(Boolean);
     const userEmail = String(user.email || '').trim().toLowerCase();
 
     // If state is present, prefer it as the client redirect target (decode it)
