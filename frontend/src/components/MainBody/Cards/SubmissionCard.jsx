@@ -2,8 +2,8 @@ import './CSS/SubmissionCard.css';
 import { formatDate, getDayOfWeek } from '../../../utils/meetingDates';
 
 const SubmissionCard = ({ meeting, isLoading = false }) => {
-  const submissionStartDate = meeting?.submissionStartDate ? new Date(meeting.submissionStartDate) : null;
-  const submissionDeadline = meeting?.submissionDeadline ? new Date(meeting.submissionDeadline) : null;
+  const submissionStartDate = formatDate(meeting?.submissionStartDate);
+  const submissionDeadline = formatDate(meeting?.submissionDeadline);
   const submissionsOpen = Boolean(meeting?.isSubmissionOpen);
 
   return (
@@ -24,10 +24,10 @@ const SubmissionCard = ({ meeting, isLoading = false }) => {
         <div className="date-section">
           <span className="date-label">Submission Start Date</span>
           <span className="date-value purple-text">
-            {isLoading ? 'Loading...' : formatDate(submissionStartDate)}
+            {isLoading ? 'Loading...' : submissionStartDate || 'Pending VP notice'}
           </span>
           <span className="day-value">
-            {isLoading ? ' ' : submissionStartDate ? `(${getDayOfWeek(submissionStartDate)})` : 'Pending VP notice'}
+            {isLoading ? ' ' : submissionStartDate ? `(${getDayOfWeek(meeting?.submissionStartDate)})` : 'Pending VP notice'}
           </span>
         </div>
 
@@ -36,10 +36,10 @@ const SubmissionCard = ({ meeting, isLoading = false }) => {
         <div className="date-section">
           <span className="date-label">Submission Deadline</span>
           <span className="date-value purple-text">
-            {isLoading ? 'Loading...' : formatDate(submissionDeadline)}
+            {isLoading ? 'Loading...' : submissionDeadline || 'Pending VP notice'}
           </span>
           <span className="day-value">
-            {isLoading ? ' ' : submissionDeadline ? `(${getDayOfWeek(submissionDeadline)})` : 'Pending VP notice'}
+            {isLoading ? ' ' : submissionDeadline ? `(${getDayOfWeek(meeting?.submissionDeadline)})` : 'Pending VP notice'}
           </span>
         </div>
       </div>
@@ -49,7 +49,7 @@ const SubmissionCard = ({ meeting, isLoading = false }) => {
           <circle cx="12" cy="12" r="10"></circle>
           <polyline points="12 6 12 12 16 14"></polyline>
         </svg>
-        {isLoading ? 'Loading submission window...' : submissionsOpen ? 'Submissions Open' : 'Submissions Closed'}
+        {isLoading ? 'Loading submission window...' : !meeting ? 'Awaiting VP Schedule' : submissionsOpen ? 'Submissions Open' : 'Submissions Closed'}
       </div>
     </div>
   );
