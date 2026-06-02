@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
+import { getAuthHeaders } from '../utils/auth';
 
 const useNotifications = () => {
   const [notifications, setNotifications] = useState([]);
@@ -7,29 +8,7 @@ const useNotifications = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Helper to construct request config with auth headers
-  const getRequestConfig = useCallback(() => {
-    const token =
-      localStorage.getItem('authToken') ||
-      localStorage.getItem('token') ||
-      localStorage.getItem('userToken');
-
-    const config = {
-      headers: {},
-    };
-
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    } else {
-      // Local development mock mode! Automatically authenticate as VP
-      config.headers['x-mock-role'] = 'vp';
-      config.headers['x-mock-user-id'] = '6a166657773e193e97b48592';
-      config.headers['x-user-name'] = 'Sourabh Saini';
-      config.headers['x-user-email'] = 'sourabh@iitg.ac.in';
-    }
-
-    return config;
-  }, []);
+  const getRequestConfig = useCallback(() => ({ headers: getAuthHeaders() }), []);
 
   // Fetch all notifications for current recipient
   const fetchNotifications = useCallback(async () => {

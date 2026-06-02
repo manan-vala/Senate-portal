@@ -11,6 +11,7 @@ import {
   Bell
 } from 'lucide-react';
 import Overview from '../../components/Overview/Overview';
+import { getFirstName } from '../../utils/auth';
 
 export default function VPDashboardHome() {
   const {
@@ -25,6 +26,9 @@ export default function VPDashboardHome() {
     setActiveTab,
     upcomingMeeting,
     meetingLoading,
+    meetings,
+    meetingsLoading,
+    currentUser,
     formatDate,
     getDayOfWeek,
     getOrdinalSuffix,
@@ -38,11 +42,13 @@ export default function VPDashboardHome() {
     setIsAnnounceModalOpen
   } = useOutletContext();
 
+  const firstName = getFirstName(currentUser?.name);
+
   return (
     <>
       {/* Welcome Back Header Section (Full Width at the Top) */}
       <div className="vp-hero-card" style={{ marginBottom: '24px', width: '100%' }}>
-        <h1 className="vp-hero-title" style={{ fontSize: '1.75rem', fontWeight: 800 }}>Welcome back, Sourabh! 👋</h1>
+        <h1 className="vp-hero-title" style={{ fontSize: '1.75rem', fontWeight: 800 }}>Welcome back, {firstName}! 👋</h1>
         <p className="vp-hero-subtitle" style={{ fontSize: '0.92rem', color: 'var(--text-muted)' }}>Here's what's happening with the Students' Senate.</p>
       </div>
 
@@ -50,7 +56,7 @@ export default function VPDashboardHome() {
       <div className="vp-home-flex-row">
         {/* Left Side: Overview Component */}
         <div className="vp-home-flex-left">
-          <Overview />
+          <Overview agendas={agendas} meetings={meetings} loading={loading || meetingsLoading} />
         </div>
 
         {/* Right Side: Upcoming Meeting Widget */}
@@ -262,7 +268,7 @@ export default function VPDashboardHome() {
                     <td>
                       <div className="vp-agenda-submitter">
                         <span className="vp-submitter-name">
-                          {agenda.submittedBy?.name || 'Mock Submitter'}
+                          {agenda.submittedBy?.name || 'Unknown submitter'}
                         </span>
                         <span className="vp-submitter-role">
                           {agenda.submittedBy?.role || 'Senator'}

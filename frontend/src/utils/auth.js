@@ -80,6 +80,29 @@ export const isAuthenticated = () => {
  */
 export const normalizeRole = (role) => String(role || '').trim().toLowerCase();
 
+export const getFirstName = (name) => {
+  if (!name) return 'there';
+  return name.trim().split(/\s+/)[0];
+};
+
+export const getRoleLabel = (role) => {
+  const labels = {
+    vp: 'Vice President',
+    gs: 'General Secretary',
+    senator: 'Senator',
+    campus_janta: 'Campus Janta',
+    admin: 'Administrator',
+  };
+  return labels[normalizeRole(role)] || 'Member';
+};
+
+export const getUserInitials = (name) => {
+  if (!name) return '?';
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+};
+
 /**
  * Checks whether the current user matches one of the allowed roles.
  */
