@@ -21,9 +21,11 @@ function App() {
         <Route path="/auth/handle" element={<AuthHandler />} />
         <Route path="/login" element={<Login />} />
         <Route path="/" element={<Home />} />
-        <Route path="/submit-agenda" element={<Submitagenda />} />
-        <Route path="/dashboard" element={<MemberDashboard />} />
-        <Route path="/edit-agenda/:id" element={<EditAgenda />} />
+        <Route element={<ProtectedRoute allowedRoles={['gs', 'senator']} />}>
+          <Route path="/dashboard" element={<MemberDashboard />} />
+          <Route path="/submit-agenda" element={<Submitagenda />} />
+          <Route path="/edit-agenda/:id" element={<EditAgenda />} />
+        </Route>
       </Route>
 
       <Route element={<ProtectedRoute allowedRoles={['vp', 'admin']} />}>
