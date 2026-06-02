@@ -2,7 +2,7 @@ import './CSS/SenateMeetingCard.css';
 import { formatDate, getDayOfWeek } from '../../../utils/meetingDates';
 
 const SenateMeetingCard = ({ meeting, isLoading = false }) => {
-  const meetingDate = meeting?.meetingDate ? new Date(meeting.meetingDate) : null;
+  const meetingDate = formatDate(meeting?.meetingDate);
   const meetingTime = meeting?.meetingTime || 'TBD';
   const venue = meeting?.venue || 'TBD';
 
@@ -24,10 +24,10 @@ const SenateMeetingCard = ({ meeting, isLoading = false }) => {
         <div className="date-section">
           <span className="date-label">Senate Meeting Date</span>
           <span className="date-value orange-text">
-            {isLoading ? 'Loading...' : formatDate(meetingDate)}
+            {isLoading ? 'Loading...' : meetingDate || 'Pending VP notice'}
           </span>
           <span className="day-value">
-            {isLoading ? ' ' : meetingDate ? `(${getDayOfWeek(meetingDate)})` : 'Pending VP notice'}
+            {isLoading ? ' ' : meetingDate ? `(${getDayOfWeek(meeting?.meetingDate)})` : 'Pending VP notice'}
           </span>
         </div>
 
