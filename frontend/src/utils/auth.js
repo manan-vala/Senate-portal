@@ -55,6 +55,45 @@ export const getAuthHeaders = () => {
 };
 
 /**
+ * Returns the stored auth token if present.
+ */
+export const getAuthToken = () => {
+  return (
+    localStorage.getItem('authToken') ||
+    localStorage.getItem('token') ||
+    localStorage.getItem('userToken')
+  );
+};
+
+/**
+ * Checks whether the current session has a stored token and a decodable user payload.
+ */
+export const isAuthenticated = () => {
+  const token = getAuthToken();
+  if (!token) return false;
+
+  return Boolean(parseJwt(token));
+};
+
+/**
+ * Normalizes role strings so route checks can be case-insensitive.
+ */
+export const normalizeRole = (role) => String(role || '').trim().toLowerCase();
+
+/**
+ * Checks whether the current user matches one of the allowed roles.
+ */
+export const hasAllowedRole = (allowedRoles = []) => {
+  if (!allowedRoles.length) return true;
+
+  const currentUser = getCurrentUser();
+  if (!currentUser) return false;
+
+  const currentRole = normalizeRole(currentUser.role);
+  return allowedRoles.map(normalizeRole).includes(currentRole);
+};
+
+/**
  * Helper to safely extract the current user's role from the token
  * or the mock environment variable if no token exists.
  * 

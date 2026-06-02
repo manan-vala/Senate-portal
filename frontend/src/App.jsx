@@ -11,6 +11,7 @@ import AuthHandler from './pages/AuthHandler';
 import Login from './pages/Login/Login';
 import PublicLayout from './layouts/PublicLayout';
 import VpLayout from './layouts/VpLayout';
+import ProtectedRoute from './components/ProtectedRoute';
 import './App.css';
 
 function App() {
@@ -25,11 +26,13 @@ function App() {
         <Route path="/edit-agenda/:id" element={<EditAgenda />} />
       </Route>
 
-      <Route element={<VpLayout />}>
-        <Route path="/vp-dashboard" element={<VP_Dashboard />}>
-          <Route index element={<VPDashboardHome />} />
-          <Route path="manage-meetings" element={<VPManageMeetings />} />
-          <Route path="notification" element={<VPNotificationHub />} />
+      <Route element={<ProtectedRoute allowedRoles={['vp', 'admin']} />}>
+        <Route element={<VpLayout />}>
+          <Route path="/vp-dashboard" element={<VP_Dashboard />}>
+            <Route index element={<VPDashboardHome />} />
+            <Route path="manage-meetings" element={<VPManageMeetings />} />
+            <Route path="notification" element={<VPNotificationHub />} />
+          </Route>
         </Route>
       </Route>
     </Routes>
