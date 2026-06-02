@@ -26,8 +26,9 @@ import useAgendas from "../../hooks/useAgendas";
 import useUpcomingMeeting from "../../hooks/useUpcomingMeeting";
 import useMeetings from "../../hooks/useMeetings";
 import useNotifications from "../../hooks/useNotifications";
-import Overview from "../../components/Overview/Overview";
 import { resolveUploadUrl } from "../../utils/uploads";
+import { getCurrentUser, getRoleLabel } from "../../utils/auth";
+import UserAvatar from "../../components/UserAvatar";
 import "./vp-dashboard.css";
 
 // =========================================================================
@@ -36,6 +37,7 @@ import "./vp-dashboard.css";
 const VP_Dashboard = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const currentUser = getCurrentUser();
 
   // --- Live Backend Hook Calls ---
   // useAgendas: Retrieves all agendas in the system from the backend /api/agendas endpoint
@@ -180,15 +182,7 @@ const VP_Dashboard = () => {
   // --- Submitter Roles Filtration Logic ---
   // Memoized: Extracts only the agendas submitted by the VP (Own agendas)
   const ownAgendas = useMemo(() => {
-    return agendas.filter(
-      (a) =>
-        a.submittedBy &&
-        (a.submittedBy.role === "vp" ||
-          a.submittedBy._id === "mock_vp_user_id" ||
-          a.submittedBy._id === "6a166657773e193e97b48592" ||
-          a.submittedBy.email?.toLowerCase().includes("vp") ||
-          a.submittedBy.email?.toLowerCase() === "sourabh@iitg.ac.in"),
-    );
+    return agendas.filter((a) => a.submittedBy?.role === "vp");
   }, [agendas]);
 
   // Memoized: Extracts agendas submitted by General Secretaries (GS agendas)
@@ -826,14 +820,14 @@ const VP_Dashboard = () => {
             )}
 
             <div className="vp-user-profile">
-              <img
-                src="/images/vp_image.jpg"
-                alt="Sourabh Saini"
+              <UserAvatar
+                name={currentUser?.name}
                 className="vp-avatar"
+                style={{ width: 40, height: 40, fontSize: '0.85rem' }}
               />
               <div className="vp-user-info">
-                <span className="vp-user-name">Sourabh Saini</span>
-                <span className="vp-user-role">Vice President</span>
+                <span className="vp-user-name">{currentUser?.name || "Senate Member"}</span>
+                <span className="vp-user-role">{getRoleLabel(currentUser?.role)}</span>
               </div>
             </div>
           </div>
@@ -886,6 +880,9 @@ const VP_Dashboard = () => {
               announceMeetingNotifications,
               updateNotification,
               deleteNotification,
+
+              // Current session user
+              currentUser,
 
               // General states & navigation
               navigate,
@@ -1400,7 +1397,7 @@ const VP_Dashboard = () => {
                           color: "var(--text-primary)",
                         }}
                       >
-                        {selectedAgenda.submittedBy?.name || "Mock Submitter"} (
+                        {selectedAgenda.submittedBy?.name || "Unknown submitter"} (
                         {selectedAgenda.submittedBy?.role || "Senator"})
                       </span>
                     </div>
