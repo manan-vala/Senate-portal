@@ -12,6 +12,7 @@ import {
 import { protect } from '../middleware/authMiddleware.js';
 import { roleMiddleware } from '../middleware/roleMiddleware.js';
 import uploadDocument from '../middleware/uploadpdf.js';
+import { validateUploadedFiles } from '../utils/validateUploadContent.js';
 
 const router = express.Router();
 
@@ -24,6 +25,7 @@ router.post(
     { name: 'document', maxCount: 1 },
     { name: 'supporting', maxCount: 5 },
   ]),
+  validateUploadedFiles,
   createAgenda,
 );
 
@@ -45,6 +47,7 @@ router.patch(
     { name: 'document', maxCount: 1 },
     { name: 'supporting', maxCount: 5 },
   ]),
+  validateUploadedFiles,
   updateAgenda,
 );
 

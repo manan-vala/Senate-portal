@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { ArrowLeft, FileText, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { getAuthHeaders } from '../../utils/auth';
+import { resolveUploadUrl } from '../../utils/uploads';
+import { validateAgendaDocument } from '../../utils/validateFile';
 
 const BOARD_OPTIONS = [
   'Academic',
@@ -116,6 +118,14 @@ const EditAgenda = () => {
     if (!description.trim() || !board) {
       setMessage({ type: 'error', text: 'Description and Board are required.' });
       return;
+    }
+
+    if (documentFile) {
+      const fileError = await validateAgendaDocument(documentFile);
+      if (fileError) {
+        setMessage({ type: 'error', text: fileError });
+        return;
+      }
     }
 
     setLoading(true);
@@ -302,7 +312,7 @@ const EditAgenda = () => {
             <span>
               Current file:{' '}
               <a
-                href={existingDocument}
+                href={resolveUploadUrl(existingDocument)}
                 target="_blank"
                 rel="noreferrer"
                 className="font-medium text-blue-600 underline underline-offset-2"

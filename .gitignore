@@ -23,3 +23,7 @@ node_modules/
 # Build directories
 dist/
 build/
+
+# Uploaded agenda documents (keep folder via .gitkeep)
+backend/uploads/pdfs/*
+!backend/uploads/pdfs/.gitkeep
