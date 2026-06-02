@@ -1,10 +1,13 @@
 import './Home.css';
+import useUpcomingMeeting from '../../hooks/useUpcomingMeeting';
 import SenateMeetingCard from '../../components/MainBody/Cards/SenateMeetingCard';
 import SubmissionCard from '../../components/MainBody/Cards/SubmissionCard';
 import CalendarWidget from '../../components/MainBody/Calendar/CalendarWidget';
 import HowItWorks from '../../components/MainBody/HowItWorks/HowItWorks';
 
 const Home = () => {
+  const { upcomingMeeting, loading } = useUpcomingMeeting();
+
   return (
     <div
       className="home-page-wrapper"
@@ -27,9 +30,9 @@ const Home = () => {
 
         {/* Right Side: Deadline, Meeting Info, and Calendar side-by-side (3-column layout) */}
         <div className="schedule-cards-group">
-          <SubmissionCard />
-          <SenateMeetingCard />
-          <CalendarWidget />
+          <SubmissionCard meeting={upcomingMeeting} isLoading={loading} />
+          <SenateMeetingCard meeting={upcomingMeeting} isLoading={loading} />
+          <CalendarWidget meeting={upcomingMeeting} isLoading={loading} />
         </div>
       </div>
 
