@@ -4,7 +4,8 @@ const LoginCard = () => {
   const backend = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
 
   const handleLogin = () => {
-    window.location.href = `${backend}/auth/microsoft`;
+    const origin = encodeURIComponent(window.location.origin);
+    window.location.href = `${backend}/auth/microsoft?origin=${origin}`;
   };
 
   return (
