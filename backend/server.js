@@ -11,6 +11,7 @@ import agendaRoutes from './routes/agendaRoutes.js';
 import minutesRoutes from './routes/minutesRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import { notFound, errorHandler } from './middleware/error.js';
+import serveUploads from './middleware/serveUploads.js';
 import validateRoleEmails from './utils/validateRoleEmails.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -54,8 +55,8 @@ app.use('/api/agendas', agendaRoutes);
 app.use('/api/minutes', minutesRoutes);
 app.use('/api/notifications', notificationRoutes);
 
-// Serve uploaded files
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+// Serve uploaded agenda files (validates PDF/DOC/DOCX magic bytes)
+app.use('/uploads', serveUploads);
 
 app.get('/', (req, res) => {
   res.send('Senate Portal API is running...');

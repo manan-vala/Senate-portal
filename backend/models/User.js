@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { parseRoleEmails } from '../utils/parseRoleEmails.js';
 
 const userSchema = new mongoose.Schema(
   {
@@ -72,14 +73,9 @@ userSchema.statics.upsertMicrosoftUser = async function (profile, accessToken = 
     lastLoginAt: new Date(),
   };
 
-  // Determine role-based email lists from environment variables
-  const vpEmailsEnv = process.env.VP_EMAILS;
-  const gsEmailsEnv = process.env.GS_EMAILS;
-  const senatorEmailsEnv = process.env.SENATOR_EMAILS;
-  
-  const vpEmails = vpEmailsEnv.split('\n').map(e => String(e || '').trim().replace(/,/g, '').toLowerCase()).filter(Boolean);
-  const gsEmails = gsEmailsEnv.split('\n').map(e => String(e || '').trim().replace(/,/g, '').toLowerCase()).filter(Boolean);
-  const senatorEmails = senatorEmailsEnv.split('\n').map(e => String(e || '').trim().replace(/,/g, '').toLowerCase()).filter(Boolean);
+  const vpEmails = parseRoleEmails(process.env.VP_EMAILS);
+  const gsEmails = parseRoleEmails(process.env.GS_EMAILS);
+  const senatorEmails = parseRoleEmails(process.env.SENATOR_EMAILS);
   
   // Assign role based on email priority: VP > GS > Senator
   if (vpEmails.includes(email)) {

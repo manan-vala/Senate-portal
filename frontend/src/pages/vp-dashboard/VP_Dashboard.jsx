@@ -27,6 +27,7 @@ import useUpcomingMeeting from "../../hooks/useUpcomingMeeting";
 import useMeetings from "../../hooks/useMeetings";
 import useNotifications from "../../hooks/useNotifications";
 import Overview from "../../components/Overview/Overview";
+import { resolveUploadUrl } from "../../utils/uploads";
 import "./vp-dashboard.css";
 
 // =========================================================================
@@ -1470,26 +1471,37 @@ const VP_Dashboard = () => {
                       Main Document (PDF)
                     </h5>
                     {selectedAgenda.mainDocument ? (
-                      <a
-                        href={selectedAgenda.mainDocument}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="vp-btn vp-btn-secondary"
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "8px",
-                          width: "auto",
-                          textDecoration: "none",
-                          padding: "10px 16px",
-                          fontSize: "0.84rem",
-                          backgroundColor: "#eff6ff",
-                          color: "#1d4ed8",
-                          border: "1px solid #bfdbfe",
-                        }}
-                      >
-                        <FileText size={16} /> View & Download Agenda PDF
-                      </a>
+                      selectedAgenda.mainDocumentAvailable !== false ? (
+                        <a
+                          href={resolveUploadUrl(selectedAgenda.mainDocument)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="vp-btn vp-btn-secondary"
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            width: "auto",
+                            textDecoration: "none",
+                            padding: "10px 16px",
+                            fontSize: "0.84rem",
+                            backgroundColor: "#eff6ff",
+                            color: "#1d4ed8",
+                            border: "1px solid #bfdbfe",
+                          }}
+                        >
+                          <FileText size={16} />{" "}
+                          {selectedAgenda.mainDocument.toLowerCase().endsWith(".pdf")
+                            ? "View & Download Agenda PDF"
+                            : "Download Agenda Document"}
+                        </a>
+                      ) : (
+                        <span style={{ fontSize: "0.82rem", color: "#ef4444" }}>
+                          {selectedAgenda.mainDocumentInvalid
+                            ? "Uploaded file is corrupted or not a real PDF (often caused by saving a web page). Ask the submitter to re-upload a proper PDF from Word or a PDF exporter."
+                            : "Document file is missing on the server. Ask the submitter to re-upload the agenda PDF."}
+                        </span>
+                      )
                     ) : (
                       <span style={{ fontSize: "0.82rem", color: "#ef4444" }}>
                         No PDF document attached
@@ -1518,26 +1530,43 @@ const VP_Dashboard = () => {
                               flexWrap: "wrap",
                             }}
                           >
-                            {selectedAgenda.supportingFiles.map((file, idx) => (
-                              <a
-                                key={idx}
-                                href={file}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="vp-btn vp-btn-secondary"
-                                style={{
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  gap: "6px",
-                                  width: "auto",
-                                  textDecoration: "none",
-                                  padding: "6px 12px",
-                                  fontSize: "0.78rem",
-                                }}
-                              >
-                                <FileText size={12} /> Attachment #{idx + 1}
-                              </a>
-                            ))}
+                            {selectedAgenda.supportingFiles.map((file, idx) => {
+                              const filePath = typeof file === "string" ? file : file?.path;
+                              const available =
+                                typeof file === "object" && file !== null && "available" in file
+                                  ? file.available
+                                  : selectedAgenda.supportingFilesAvailable?.[idx]?.available !== false;
+
+                              if (!filePath) return null;
+
+                              return available ? (
+                                <a
+                                  key={idx}
+                                  href={resolveUploadUrl(filePath)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="vp-btn vp-btn-secondary"
+                                  style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: "6px",
+                                    width: "auto",
+                                    textDecoration: "none",
+                                    padding: "6px 12px",
+                                    fontSize: "0.78rem",
+                                  }}
+                                >
+                                  <FileText size={12} /> Attachment #{idx + 1}
+                                </a>
+                              ) : (
+                                <span
+                                  key={idx}
+                                  style={{ fontSize: "0.78rem", color: "#ef4444" }}
+                                >
+                                  Attachment #{idx + 1} (missing)
+                                </span>
+                              );
+                            })}
                           </div>
                         </div>
                       )}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { getAuthHeaders } from '../../utils/auth';
+import { validateAgendaDocument } from '../../utils/validateFile';
 
 const BOARD_OPTIONS = [
   'Academic',
@@ -63,6 +64,12 @@ const Submitagenda = () => {
 
     if (!description.trim() || !board || !senate.trim() || !documentFile) {
       setMessage({ type: 'error', text: 'Please fill all required fields and attach the agenda document.' });
+      return;
+    }
+
+    const fileError = await validateAgendaDocument(documentFile);
+    if (fileError) {
+      setMessage({ type: 'error', text: fileError });
       return;
     }
 

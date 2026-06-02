@@ -1,17 +1,11 @@
+import { parseRoleEmails } from './parseRoleEmails.js';
+
 // Utility to validate role email lists provided via environment variables.
 // Ensures no email appears in more than one role list. Exits process on error.
-const parseList = (raw) => {
-  if (!raw) return [];
-  return String(raw)
-    .split('\n')
-    .map(s => String(s || '').trim().replace(/,/g, '').toLowerCase())
-    .filter(Boolean);
-};
-
 export default function validateRoleEmails() {
-  const vp = new Set(parseList(process.env.VP_EMAILS));
-  const gs = new Set(parseList(process.env.GS_EMAILS));
-  const senator = new Set(parseList(process.env.SENATOR_EMAILS));
+  const vp = new Set(parseRoleEmails(process.env.VP_EMAILS));
+  const gs = new Set(parseRoleEmails(process.env.GS_EMAILS));
+  const senator = new Set(parseRoleEmails(process.env.SENATOR_EMAILS));
 
   const overlaps = new Map();
 

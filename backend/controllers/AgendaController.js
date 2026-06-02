@@ -1,6 +1,7 @@
 import Agenda from '../models/Agenda.js';
 import SenateMeeting from '../models/SenateMeeting.js';
 import mongoose from 'mongoose';
+import { enrichAgendaWithFileAvailability } from '../utils/uploadFiles.js';
 
 export const createAgenda = async (req, res) => {
 	try {
@@ -63,17 +64,17 @@ export const getAgendas = async (req, res) => {
 				filter.submittedBy = req.user._id;
 			}
 			const agendas = await Agenda.find(filter).sort({ createdAt: -1 }).populate('submittedBy', 'name email role');
-			return res.json(agendas);
+			return res.json(agendas.map(enrichAgendaWithFileAvailability));
 		}
 
 		if (req.user && req.user.role === 'vp') {
 			const all = await Agenda.find({}).sort({ createdAt: -1 }).populate('submittedBy', 'name email role');
-			return res.json(all);
+			return res.json(all.map(enrichAgendaWithFileAvailability));
 		}
 
 		// Default: return agendas submitted by the user
 		const mine = await Agenda.find({ submittedBy: req.user._id }).sort({ createdAt: -1 }).populate('submittedBy', 'name email role');
-		res.json(mine);
+		res.json(mine.map(enrichAgendaWithFileAvailability));
 	} catch (error) {
 		res.status(500).json({ message: error.message });
 	}
@@ -84,8 +85,10 @@ export const getAgendaById = async (req, res) => {
 		const agenda = await Agenda.findById(req.params.id).populate('submittedBy', 'name email role').populate('senate');
 		if (!agenda) return res.status(404).json({ message: 'Agenda not found' });
 		// Ownership filter: VP sees all; submitter sees own; others blocked
-		if (req.user && req.user.role === 'vp') return res.json(agenda);
-		if (req.user && agenda.submittedBy && agenda.submittedBy._id.toString() === req.user._id.toString()) return res.json(agenda);
+		if (req.user && req.user.role === 'vp') return res.json(enrichAgendaWithFileAvailability(agenda));
+		if (req.user && agenda.submittedBy && agenda.submittedBy._id.toString() === req.user._id.toString()) {
+			return res.json(enrichAgendaWithFileAvailability(agenda));
+		}
 		return res.status(403).json({ message: 'Not authorized to view this agenda' });
 	} catch (error) {
 		res.status(500).json({ message: error.message });

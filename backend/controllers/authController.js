@@ -143,15 +143,6 @@ export const handleMicrosoftCallback = async (req, res) => {
     // Redirect back to the client app with the auth token.
     // Client should have a small handler route to persist the token and forward the user.
     const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
-
-    // Determine role-based email lists from environment (same logic as in User model)
-    const vpEmailsEnv = process.env.VP_EMAILS;
-    const gsEmailsEnv = process.env.GS_EMAILS;
-    const senatorEmailsEnv = process.env.SENATOR_EMAILS;
-    
-    const vpEmails = vpEmailsEnv.split('\n').map(e => String(e || '').trim().replace(/,/g, '').toLowerCase()).filter(Boolean);
-    const gsEmails = gsEmailsEnv.split('\n').map(e => String(e || '').trim().replace(/,/g, '').toLowerCase()).filter(Boolean);
-    const senatorEmails = senatorEmailsEnv.split('\n').map(e => String(e || '').trim().replace(/,/g, '').toLowerCase()).filter(Boolean);
     const userEmail = String(user.email || '').trim().toLowerCase();
 
     // If state is present, prefer it as the client redirect target (decode it)
@@ -165,8 +156,8 @@ export const handleMicrosoftCallback = async (req, res) => {
     }
 
     if (!targetPath) {
-      // Determine redirect based on role: VP → /vp-dashboard, GS/Senator/Campus Janta → /
-      if (vpEmails.includes(userEmail)) {
+      // Role is assigned during upsertMicrosoftUser from VP_EMAILS / GS_EMAILS / SENATOR_EMAILS
+      if (user.role === 'vp') {
         targetPath = '/vp-dashboard';
       } else {
         targetPath = '/';
