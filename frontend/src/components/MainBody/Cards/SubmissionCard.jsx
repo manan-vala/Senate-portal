@@ -1,6 +1,11 @@
 import './CSS/SubmissionCard.css';
+import { formatDate, getDayOfWeek } from '../../../utils/meetingDates';
 
-const SubmissionCard = () => {
+const SubmissionCard = ({ meeting, isLoading = false }) => {
+  const submissionStartDate = meeting?.submissionStartDate ? new Date(meeting.submissionStartDate) : null;
+  const submissionDeadline = meeting?.submissionDeadline ? new Date(meeting.submissionDeadline) : null;
+  const submissionsOpen = Boolean(meeting?.isSubmissionOpen);
+
   return (
     <div className="timeline-card submission-window-card">
       <div className="timeline-header">
@@ -18,16 +23,24 @@ const SubmissionCard = () => {
       <div className="timeline-body">
         <div className="date-section">
           <span className="date-label">Submission Start Date</span>
-          <span className="date-value purple-text">18 May 2025</span>
-          <span className="day-value">(Sunday)</span>
+          <span className="date-value purple-text">
+            {isLoading ? 'Loading...' : formatDate(submissionStartDate)}
+          </span>
+          <span className="day-value">
+            {isLoading ? ' ' : submissionStartDate ? `(${getDayOfWeek(submissionStartDate)})` : 'Pending VP notice'}
+          </span>
         </div>
 
         <div className="divider-line"></div>
 
         <div className="date-section">
           <span className="date-label">Submission Deadline</span>
-          <span className="date-value purple-text">25 May 2025</span>
-          <span className="day-value">(Sunday)</span>
+          <span className="date-value purple-text">
+            {isLoading ? 'Loading...' : formatDate(submissionDeadline)}
+          </span>
+          <span className="day-value">
+            {isLoading ? ' ' : submissionDeadline ? `(${getDayOfWeek(submissionDeadline)})` : 'Pending VP notice'}
+          </span>
         </div>
       </div>
 
@@ -36,7 +49,7 @@ const SubmissionCard = () => {
           <circle cx="12" cy="12" r="10"></circle>
           <polyline points="12 6 12 12 16 14"></polyline>
         </svg>
-        Submissions Closed
+        {isLoading ? 'Loading submission window...' : submissionsOpen ? 'Submissions Open' : 'Submissions Closed'}
       </div>
     </div>
   );

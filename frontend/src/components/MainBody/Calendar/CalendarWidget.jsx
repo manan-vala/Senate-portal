@@ -1,34 +1,43 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
 import './CalendarWidget.css';
+import { buildDateRangeKeys, getCalendarFocusDate, toDateKey } from '../../../utils/meetingDates';
 
-export default function CalendarWidget() {
-  const [activeStartDate, setActiveStartDate] = useState(new Date(2025, 4, 1));
-  const [value, setValue] = useState(new Date(2025, 4, 25));
+export default function CalendarWidget({ meeting, isLoading = false }) {
+  const [activeStartDate, setActiveStartDate] = useState(getCalendarFocusDate(meeting));
+  const [value, setValue] = useState(getCalendarFocusDate(meeting));
 
   const eventMarkers = useMemo(() => ({
-    submissionDays: new Set([18, 19, 20, 21, 22, 23, 24, 25]),
-    meetingDay: 31,
-  }), []);
+    submissionDays: buildDateRangeKeys(meeting?.submissionStartDate, meeting?.submissionDeadline),
+    meetingDay: toDateKey(meeting?.meetingDate),
+  }), [meeting]);
+
+  useEffect(() => {
+    const focusDate = getCalendarFocusDate(meeting);
+    setActiveStartDate(focusDate);
+    setValue(focusDate);
+  }, [meeting]);
 
   const tileClassName = ({ date, view }) => {
     if (view !== 'month') return null;
 
-    const isCurrentMonth = date.getFullYear() === 2025 && date.getMonth() === 4;
-    const dayNumber = date.getDate();
+    const dayKey = toDateKey(date);
+    const isNeighboringMonth =
+      date.getMonth() !== activeStartDate.getMonth() ||
+      date.getFullYear() !== activeStartDate.getFullYear();
 
     const classes = ['day-cell'];
 
-    if (!isCurrentMonth) {
+    if (isNeighboringMonth) {
       classes.push('standard-padding-day');
     }
 
-    if (isCurrentMonth && eventMarkers.submissionDays.has(dayNumber)) {
+    if (eventMarkers.submissionDays.has(dayKey)) {
       classes.push('highlighted-submission');
     }
 
-    if (isCurrentMonth && dayNumber === eventMarkers.meetingDay) {
+    if (dayKey && dayKey === eventMarkers.meetingDay) {
       classes.push('highlighted-meeting');
     }
 
@@ -69,6 +78,9 @@ export default function CalendarWidget() {
           <span className="legend-text">Senate Meeting</span>
         </div>
       </div>
+      {!isLoading && !meeting && (
+        <p className="calendar-empty-state">VP meeting schedule not announced yet.</p>
+      )}
     </div>
   );
 }
