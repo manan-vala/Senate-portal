@@ -79,7 +79,7 @@ const VP_Dashboard = () => {
     announceMeetingNotifications,
     updateNotification,
     deleteNotification,
-  } = useNotifications();
+  } = useNotifications({ scope: "all", pollMs: 0 });
 
   // --- Sidebar Responsive Toggle Handlers ---
   const [isSidebarOpen, setIsSidebarOpen] = useState(false); // Mobile Drawer (Closed by default)
@@ -358,6 +358,7 @@ const VP_Dashboard = () => {
 
       // Refresh
       refetchUpcoming();
+      refetchNotifications();
     } catch (err) {
       setEditFormError(err.message || "Failed to update meeting.");
     } finally {

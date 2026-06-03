@@ -50,6 +50,7 @@ const CATEGORY_CONFIG = {
   submission_closed: { icon: FileText, tone: 'slate', label: 'Submissions closed' },
   deadline: { icon: AlertCircle, tone: 'amber', label: 'Deadline reminder' },
   meeting: { icon: Calendar, tone: 'emerald', label: 'Meeting scheduled' },
+  meeting_updated: { icon: Calendar, tone: 'blue', label: 'Meeting updated' },
   minutes: { icon: BookOpen, tone: 'indigo', label: 'Minutes published' },
   minutes_pending: { icon: BookOpen, tone: 'indigo', label: 'Minutes update' },
 };
@@ -83,6 +84,11 @@ const MetadataPanel = ({ notif }) => {
   const { metadata } = notif;
   if (!metadata?.category) return null;
 
+  const meetingId =
+    notif.relatedEntity?.entityType === 'SenateMeeting'
+      ? notif.relatedEntity.entityId
+      : metadata.meetingId;
+
   if (metadata.category === 'submission_open') {
     return (
       <div className={META_PANEL}>
@@ -93,7 +99,9 @@ const MetadataPanel = ({ notif }) => {
             className="self-start rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
             onClick={(e) => {
               e.stopPropagation();
-              navigate('/submit-agenda');
+              navigate(
+                meetingId ? `/submit-agenda?meetingId=${meetingId}` : '/submit-agenda',
+              );
             }}
           >
             {metadata.actionText || 'Submit Now'}
@@ -103,7 +111,7 @@ const MetadataPanel = ({ notif }) => {
     );
   }
 
-  if (metadata.category === 'meeting') {
+  if (metadata.category === 'meeting' || metadata.category === 'meeting_updated') {
     return (
       <div className={META_PANEL}>
         {metadata.forRole && <RoleChip label={metadata.forRole} />}
@@ -130,6 +138,15 @@ const MetadataPanel = ({ notif }) => {
           <AlertCircle size={14} className="shrink-0 text-slate-500" />
           <span>Due {formatDate(metadata.deadlineDate)}</span>
         </div>
+        {metadata.forRole && <RoleChip label={metadata.forRole} />}
+      </div>
+    );
+  }
+
+  if (metadata.category === 'submission_closed') {
+    return (
+      <div className={META_PANEL}>
+        {metadata.forRole && <RoleChip label={metadata.forRole} />}
       </div>
     );
   }
@@ -179,7 +196,9 @@ const NotificationItem = ({ notif, onRead, onDelete }) => {
           </time>
         </div>
         <h4 className="mb-1 text-[0.92rem] font-bold leading-snug text-slate-900">{notif.title}</h4>
-        <p className="line-clamp-3 text-[0.82rem] leading-relaxed text-slate-600">{notif.message}</p>
+        <p className="line-clamp-3 text-[0.82rem] leading-relaxed text-slate-600">
+          {notif.message?.split('\n\nOpen in portal:')[0] || notif.message}
+        </p>
         <MetadataPanel notif={notif} />
       </div>
 

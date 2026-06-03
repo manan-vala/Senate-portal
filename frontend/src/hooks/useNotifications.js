@@ -2,21 +2,23 @@ import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { getAuthHeaders } from '../utils/auth';
 
-const useNotifications = () => {
+const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const scopeQuery = scope === 'all' ? '?scope=all' : '';
+
   const getRequestConfig = useCallback(() => ({ headers: getAuthHeaders() }), []);
 
-  // Fetch all notifications for current recipient
+  // Fetch notifications (inbox = current user; all = VP hub view)
   const fetchNotifications = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const config = getRequestConfig();
-      const response = await axios.get('/api/notifications', config);
+      const response = await axios.get(`/api/notifications${scopeQuery}`, config);
       setNotifications(response.data);
     } catch (err) {
       console.error('Error fetching notifications:', err);
@@ -29,18 +31,18 @@ const useNotifications = () => {
     } finally {
       setLoading(false);
     }
-  }, [getRequestConfig]);
+  }, [getRequestConfig, scopeQuery]);
 
   // Fetch unread count
   const fetchUnreadCount = useCallback(async () => {
     try {
       const config = getRequestConfig();
-      const response = await axios.get('/api/notifications/count', config);
+      const response = await axios.get(`/api/notifications/count${scopeQuery}`, config);
       setUnreadCount(response.data.unread);
     } catch (err) {
       console.error('Error fetching unread count:', err);
     }
-  }, [getRequestConfig]);
+  }, [getRequestConfig, scopeQuery]);
 
   // Mark single notification as read
   const markAsRead = async (id) => {
@@ -140,6 +142,15 @@ const useNotifications = () => {
     fetchNotifications();
     fetchUnreadCount();
   }, [fetchNotifications, fetchUnreadCount]);
+
+  useEffect(() => {
+    if (!pollMs || pollMs < 5000) return undefined;
+    const interval = setInterval(() => {
+      fetchNotifications();
+      fetchUnreadCount();
+    }, pollMs);
+    return () => clearInterval(interval);
+  }, [fetchNotifications, fetchUnreadCount, pollMs]);
 
   return {
     notifications,

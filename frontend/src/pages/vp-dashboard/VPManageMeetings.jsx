@@ -30,8 +30,18 @@ export default function VPManageMeetings() {
     setEditVenue,
     setIsEditMeetingModalOpen,
     setSelectedMeeting,
-    setIsAnnounceModalOpen
+    setIsAnnounceModalOpen,
+    refetchNotifications,
   } = useOutletContext();
+
+  const runLifecycle = async (action, meetingId) => {
+    try {
+      await action(meetingId);
+      if (refetchNotifications) refetchNotifications();
+    } catch (err) {
+      alert(err.message);
+    }
+  };
 
   return (
     <div className="vp-table-card" style={{ padding: '24px' }}>
@@ -137,13 +147,7 @@ export default function VPManageMeetings() {
                         <>
                           <button
                             className="vp-meeting-action-btn vp-meeting-action-btn-open"
-                            onClick={async () => {
-                              try {
-                                await openSubmissions(meeting._id);
-                              } catch (err) {
-                                alert(err.message);
-                              }
-                            }}
+                            onClick={() => runLifecycle(openSubmissions, meeting._id)}
                             title="Open submission window"
                           >
                             <Clock size={12} /> Open Submissions
@@ -179,13 +183,7 @@ export default function VPManageMeetings() {
                         <>
                           <button
                             className="vp-meeting-action-btn vp-meeting-action-btn-close"
-                            onClick={async () => {
-                              try {
-                                await closeSubmissions(meeting._id);
-                              } catch (err) {
-                                alert(err.message);
-                              }
-                            }}
+                            onClick={() => runLifecycle(closeSubmissions, meeting._id)}
                             title="Lock agendas submissions window"
                           >
                             <Lock size={12} /> Lock Submissions
@@ -223,13 +221,7 @@ export default function VPManageMeetings() {
                         <>
                           <button
                             className="vp-meeting-action-btn vp-meeting-action-btn-schedule"
-                            onClick={async () => {
-                              try {
-                                await scheduleMeeting(meeting._id);
-                              } catch (err) {
-                                alert(err.message);
-                              }
-                            }}
+                            onClick={() => runLifecycle(scheduleMeeting, meeting._id)}
                             title="Confirm final details and schedule"
                           >
                             <CheckCircle2 size={12} /> Confirm Schedule

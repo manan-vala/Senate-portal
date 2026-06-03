@@ -9,12 +9,13 @@ const hasValidRecipientId = (user) =>
 
 export const listNotifications = async (req, res) => {
   try {
-    const { unreadOnly } = req.query;
+    const { unreadOnly, scope } = req.query;
     let filter = {};
-    if (req.user.role !== 'vp') {
-      if (!hasValidRecipientId(req.user)) {
-        return res.json([]);
-      }
+    if (!hasValidRecipientId(req.user)) {
+      return res.json([]);
+    }
+    // Navbar inbox: each user sees only their notifications. VP hub uses ?scope=all.
+    if (req.user.role !== 'vp' || scope !== 'all') {
       filter.recipient = req.user._id;
     }
     if (unreadOnly === "true") filter.isRead = false;
@@ -31,11 +32,12 @@ export const listNotifications = async (req, res) => {
 
 export const getUnreadCount = async (req, res) => {
   try {
+    const { scope } = req.query;
     let filter = { isRead: false };
-    if (req.user.role !== 'vp') {
-      if (!hasValidRecipientId(req.user)) {
-        return res.json({ unread: 0 });
-      }
+    if (!hasValidRecipientId(req.user)) {
+      return res.json({ unread: 0 });
+    }
+    if (req.user.role !== 'vp' || scope !== 'all') {
       filter.recipient = req.user._id;
     }
     const count = await Notification.countDocuments(filter);

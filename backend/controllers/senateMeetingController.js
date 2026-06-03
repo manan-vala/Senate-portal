@@ -1,4 +1,5 @@
 import SenateMeeting from '../models/SenateMeeting.js';
+import { notifyMeetingLifecycle } from '../utils/meetingNotifications.js';
 
 const roleBasedStatusFilter = (user) => {
   if (!user) return { status: 'completed' };
@@ -108,6 +109,14 @@ export const updateMeeting = async (req, res) => {
 
     const { title, meetingNumber, meetingType, submissionStartDate, submissionDeadline, meetingDate, meetingTime, venue } = req.body;
 
+    const previous = {
+      submissionStartDate: meeting.submissionStartDate?.getTime?.() ?? null,
+      submissionDeadline: meeting.submissionDeadline?.getTime?.() ?? null,
+      meetingDate: meeting.meetingDate?.getTime?.() ?? null,
+      meetingTime: meeting.meetingTime,
+      venue: meeting.venue,
+    };
+
     if (title) meeting.title = title;
     if (meetingNumber) meeting.meetingNumber = meetingNumber;
     if (meetingType) {
@@ -123,6 +132,27 @@ export const updateMeeting = async (req, res) => {
     if (venue) meeting.venue = venue;
 
     const updatedMeeting = await meeting.save();
+
+    const eventTypes = [];
+    if (
+      submissionDeadline &&
+      previous.submissionDeadline !== updatedMeeting.submissionDeadline?.getTime?.()
+    ) {
+      eventTypes.push('deadline');
+    }
+    const scheduleChanged =
+      (submissionStartDate &&
+        previous.submissionStartDate !== updatedMeeting.submissionStartDate?.getTime?.()) ||
+      (meetingDate && previous.meetingDate !== updatedMeeting.meetingDate?.getTime?.()) ||
+      (meetingTime && previous.meetingTime !== updatedMeeting.meetingTime) ||
+      (venue && previous.venue !== updatedMeeting.venue);
+    if (scheduleChanged) {
+      eventTypes.push('meeting_updated');
+    }
+    if (eventTypes.length) {
+      await notifyMeetingLifecycle(req, updatedMeeting, [...new Set(eventTypes)]);
+    }
+
     res.json(updatedMeeting);
   } catch (error) {
     res.status(400).json({ message: error.message });
@@ -144,6 +174,7 @@ export const openSubmissions = async (req, res) => {
 
     meeting.status = 'open';
     const updatedMeeting = await meeting.save();
+    await notifyMeetingLifecycle(req, updatedMeeting, ['submission_open']);
     res.json(updatedMeeting);
   } catch (error) {
     res.status(400).json({ message: error.message });
@@ -161,6 +192,7 @@ export const closeSubmissions = async (req, res) => {
 
     meeting.status = 'review';
     const updatedMeeting = await meeting.save();
+    await notifyMeetingLifecycle(req, updatedMeeting, ['submission_closed']);
     res.json(updatedMeeting);
   } catch (error) {
     res.status(400).json({ message: error.message });
@@ -178,6 +210,7 @@ export const scheduleConfirmed = async (req, res) => {
 
     meeting.status = 'scheduled';
     const updatedMeeting = await meeting.save();
+    await notifyMeetingLifecycle(req, updatedMeeting, ['meeting']);
     res.json(updatedMeeting);
   } catch (error) {
     res.status(400).json({ message: error.message });
@@ -201,6 +234,7 @@ export const addAnnouncement = async (req, res) => {
     if (req.body.text) {
       meeting.announcements.push(req.body.text);
       const updatedMeeting = await meeting.save();
+      await notifyMeetingLifecycle(req, updatedMeeting, ['meeting_updated'], req.body.text);
       res.json(updatedMeeting);
     } else {
       res.status(400).json({ message: 'Announcement text is required' });
