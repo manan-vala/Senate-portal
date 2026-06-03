@@ -13,7 +13,6 @@ export default function Overview({ agendas = [], meetings = [], loading = false 
   const cards = [
     {
       key: 'total',
-      className: 'total-agendas',
       icon: FileText,
       value: total,
       label: 'Total Agendas Submitted',
@@ -21,7 +20,6 @@ export default function Overview({ agendas = [], meetings = [], loading = false 
     },
     {
       key: 'campus',
-      className: 'campus-janta',
       icon: Users,
       value: campusJantaCount,
       label: 'From Campus Janta',
@@ -29,7 +27,6 @@ export default function Overview({ agendas = [], meetings = [], loading = false 
     },
     {
       key: 'gs',
-      className: 'from-boards',
       icon: Briefcase,
       value: gsCount,
       label: 'From General Secretaries',
@@ -37,7 +34,6 @@ export default function Overview({ agendas = [], meetings = [], loading = false 
     },
     {
       key: 'senators',
-      className: 'from-senators',
       icon: User,
       value: senatorCount,
       label: 'From Senators',
@@ -45,7 +41,6 @@ export default function Overview({ agendas = [], meetings = [], loading = false 
     },
     {
       key: 'shortlisted',
-      className: 'shortlisted',
       icon: CheckCircle,
       value: finalisedCount,
       label: 'Agendas Shortlisted',
@@ -53,7 +48,6 @@ export default function Overview({ agendas = [], meetings = [], loading = false 
     },
     {
       key: 'meetings',
-      className: 'meetings',
       icon: BookOpen,
       value: meetingsConducted,
       label: 'Meetings Conducted',
@@ -65,8 +59,8 @@ export default function Overview({ agendas = [], meetings = [], loading = false 
     <div className="overview-container">
       <h2 className="overview-title">Overview</h2>
       <div className="overview-grid">
-        {cards.map(({ key, className, icon: Icon, value, label, subtext }) => (
-          <div key={key} className={`overview-card ${className}`}>
+        {cards.map(({ key, icon: Icon, value, label, subtext }) => (
+          <div key={key} className="overview-card">
             <div className="icon-wrapper">
               <Icon size={20} />
             </div>

@@ -102,7 +102,7 @@ export default function VPDashboardHome() {
 
       {/* Sub-section 2: Stats Summary Card Grid */}
       <section className="vp-stats-grid">
-        <div className="vp-stat-card card-blue">
+        <div className="vp-stat-card">
           <div className="vp-stat-card-header">
             <span className="vp-stat-card-title">Upcoming Senate Meeting</span>
             <div className="vp-stat-icon-box">
@@ -122,7 +122,7 @@ export default function VPDashboardHome() {
           </span>
         </div>
 
-        <div className="vp-stat-card card-green">
+        <div className="vp-stat-card">
           <div className="vp-stat-card-header">
             <span className="vp-stat-card-title">Agenda Submission Deadline</span>
             <div className="vp-stat-icon-box">
@@ -132,12 +132,12 @@ export default function VPDashboardHome() {
           <h2 className="vp-stat-card-value">
             {meetingLoading ? 'Loading...' : upcomingMeeting ? formatDate(upcomingMeeting.submissionDeadline) : 'Closed'}
           </h2>
-          <p className="vp-stat-card-meta" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <p className="vp-stat-card-meta vp-stat-card-meta--row">
             {upcomingMeeting
               ? (
                 <>
                   {upcomingMeeting.status === 'open' && (
-                    <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--green-500)' }}></span>
+                    <span className="vp-stat-status-dot" aria-hidden="true" />
                   )}
                   {upcomingMeeting.status === 'open' ? 'Submissions are open' : `Status: ${upcomingMeeting.status}`}
                 </>
@@ -149,7 +149,7 @@ export default function VPDashboardHome() {
           </span>
         </div>
 
-        <div className="vp-stat-card card-yellow">
+        <div className="vp-stat-card">
           <div className="vp-stat-card-header">
             <span className="vp-stat-card-title">Total Agendas Submitted</span>
             <div className="vp-stat-icon-box">
@@ -166,7 +166,7 @@ export default function VPDashboardHome() {
           </span>
         </div>
 
-        <div className="vp-stat-card card-red">
+        <div className="vp-stat-card">
           <div className="vp-stat-card-header">
             <span className="vp-stat-card-title">My Submitted Agendas</span>
             <div className="vp-stat-icon-box">
