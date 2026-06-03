@@ -167,7 +167,7 @@ const MetadataPanel = ({ notif, onSubmitNow }) => {
   return null;
 };
 
-const NotificationItem = ({ notif, onRead, onDelete, onSubmitNow }) => {
+const NotificationItem = ({ notif, onRead, onDelete, onSubmitNow, showRecipient }) => {
   const category = getCategoryConfig(notif.metadata?.category);
   const Icon = category.icon;
 
@@ -201,6 +201,13 @@ const NotificationItem = ({ notif, onRead, onDelete, onSubmitNow }) => {
           </time>
         </div>
         <h4 className="mb-1 text-[0.92rem] font-bold leading-snug text-slate-900">{notif.title}</h4>
+        {showRecipient && notif.recipient && (
+          <span className="mb-1 inline-flex w-fit items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[0.68rem] font-semibold text-indigo-800">
+            <Users size={11} />
+            {notif.recipient.name}
+            {notif.recipient.role ? ` · ${String(notif.recipient.role).toUpperCase()}` : ''}
+          </span>
+        )}
         <p className="line-clamp-3 text-[0.82rem] leading-relaxed text-slate-600">
           {notif.message?.split('\n\nOpen in portal:')[0] || notif.message}
         </p>
@@ -243,6 +250,12 @@ export default function NotificationDropdown({
   unreadCount,
   loading,
   error,
+  title = 'Notifications',
+  subtitle,
+  headerActions = null,
+  showRecipient = false,
+  footerLeftLabel = 'Back to home',
+  placement = 'navbar',
   onMarkAllRead,
   onMarkRead,
   onDelete,
@@ -254,18 +267,24 @@ export default function NotificationDropdown({
   const [usePortal, setUsePortal] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 1023px)');
+    const breakpoint = placement === 'vp' ? '(max-width: 768px)' : '(max-width: 1023px)';
+    const mq = window.matchMedia(breakpoint);
     const update = () => setUsePortal(mq.matches);
     update();
     mq.addEventListener('change', update);
     return () => mq.removeEventListener('change', update);
-  }, []);
+  }, [placement]);
 
   if (!isOpen) return null;
 
+  const panelBase =
+    'flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-slate-800 shadow-[0_24px_48px_-12px_rgba(3,15,38,0.28),0_8px_20px_-8px_rgba(3,15,38,0.12)] transition-all duration-200 ease-out';
+
   const panelClassName = usePortal
-    ? 'fixed inset-x-4 bottom-4 z-[250] mx-auto flex max-h-[min(70dvh,520px)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-slate-800 shadow-[0_24px_48px_-12px_rgba(3,15,38,0.28),0_8px_20px_-8px_rgba(3,15,38,0.12)] max-sm:inset-x-3'
-    : 'absolute top-[calc(100%+10px)] right-0 z-[201] flex w-[min(420px,calc(100vw-2rem))] origin-top-right flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-slate-800 shadow-[0_24px_48px_-12px_rgba(3,15,38,0.28),0_8px_20px_-8px_rgba(3,15,38,0.12)] transition-all duration-200 ease-out';
+    ? `fixed inset-x-4 bottom-4 z-[250] mx-auto max-h-[min(70dvh,520px)] w-full max-w-lg ${panelBase} max-sm:inset-x-3`
+    : placement === 'vp'
+      ? `absolute top-[calc(100%+12px)] right-0 z-[1100] w-[min(420px,calc(100vw-2.5rem))] origin-top-right ${panelBase}`
+      : `absolute top-[calc(100%+10px)] right-0 z-[201] w-[min(420px,calc(100vw-2rem))] origin-top-right ${panelBase}`;
 
   const panel = (
     <div
@@ -273,7 +292,9 @@ export default function NotificationDropdown({
       role="dialog"
       aria-label="Notifications"
     >
-      <div className="pointer-events-none absolute -top-[6px] right-7 hidden h-3 w-3 rotate-45 border-l border-t border-slate-200/80 bg-[#030F26] lg:block" />
+      {placement === 'navbar' && (
+        <div className="pointer-events-none absolute -top-[6px] right-7 hidden h-3 w-3 rotate-45 border-l border-t border-slate-200/80 bg-[#030F26] lg:block" />
+      )}
 
       <header className="flex items-center justify-between gap-3 bg-gradient-to-br from-[#030F26] to-[#0f2744] px-[18px] py-4 text-white">
         <div className="flex min-w-0 items-center gap-3">
@@ -281,19 +302,23 @@ export default function NotificationDropdown({
             <Bell size={18} />
           </div>
           <div>
-            <h3 className="m-0 text-[1.05rem] font-bold tracking-tight">Notifications</h3>
+            <h3 className="m-0 text-[1.05rem] font-bold tracking-tight">{title}</h3>
             <p className="mt-0.5 text-[0.78rem] text-slate-300">
-              {hasUnread
-                ? `${unreadCount} unread update${unreadCount === 1 ? '' : 's'}`
-                : 'You are all caught up'}
+              {subtitle
+                ?? (hasUnread
+                  ? `${unreadCount} unread update${unreadCount === 1 ? '' : 's'}`
+                  : 'You are all caught up')}
             </p>
           </div>
         </div>
-        {hasUnread && (
-          <span className="flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full bg-red-500 px-2 text-xs font-bold shadow-[0_0_0_3px_rgba(239,68,68,0.25)]">
-            {unreadCount > 99 ? '99+' : unreadCount}
-          </span>
-        )}
+        <div className="flex shrink-0 items-center gap-2">
+          {headerActions}
+          {hasUnread && (
+            <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-red-500 px-2 text-xs font-bold shadow-[0_0_0_3px_rgba(239,68,68,0.25)]">
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </span>
+          )}
+        </div>
       </header>
 
       <div className="max-h-[min(420px,55vh)] overflow-y-auto bg-slate-100">
@@ -323,6 +348,7 @@ export default function NotificationDropdown({
                 onRead={onMarkRead}
                 onDelete={onDelete}
                 onSubmitNow={onSubmitNow}
+                showRecipient={showRecipient}
               />
             ))}
           </div>
@@ -345,7 +371,7 @@ export default function NotificationDropdown({
           className="border-none bg-transparent p-0 text-sm font-semibold text-slate-500 transition-colors hover:text-slate-900"
           onClick={onGoHome}
         >
-          Back to home
+          {footerLeftLabel}
         </button>
         <button
           type="button"
