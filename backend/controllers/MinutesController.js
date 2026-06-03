@@ -5,14 +5,27 @@ import { markCompleted } from './senateMeetingController.js';
 import Notification from '../models/Notification.js';
 import path from 'path';
 
+const minutesListQuery = () =>
+  Minutes.find({
+    isPublished: true,
+    $or: [
+      { pdfUrl: { $exists: true, $ne: '' } },
+      { docUrl: { $exists: true, $ne: '' } },
+    ],
+  })
+    .populate('senate', 'title meetingNumber meetingDate meetingTime venue status')
+    .sort({ publishedAt: -1 });
+
 export const listMinutes = async (req, res) => {
   try {
     if (req.user && req.user.role === 'vp') {
-      const all = await Minutes.find({}).sort({ createdAt: -1 });
+      const all = await Minutes.find({})
+        .populate('senate', 'title meetingNumber meetingDate meetingTime venue status')
+        .sort({ createdAt: -1 });
       return res.json(all);
     }
 
-    const published = await Minutes.find({ isPublished: true }).sort({ publishedAt: -1 });
+    const published = await minutesListQuery();
     res.json(published);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -112,7 +125,7 @@ export const uploadMinutesFile = async (req, res) => {
 
     // Determine whether it's pdf or doc
     const ext = path.extname(req.file.filename).toLowerCase();
-    const fileUrl = `${req.protocol}://${req.get('host')}/uploads/pdfs/${req.file.filename}`;
+    const fileUrl = `/uploads/pdfs/${req.file.filename}`;
     if (ext === '.pdf') {
       minutes.pdfUrl = fileUrl;
     } else {

@@ -1,13 +1,20 @@
+import mongoose from "mongoose";
 import Notification from "../models/Notification.js";
 import SenateMeeting from "../models/SenateMeeting.js";
 import User from "../models/User.js";
 import Minutes from "../models/Minutes.js";
+
+const hasValidRecipientId = (user) =>
+  user?._id && mongoose.Types.ObjectId.isValid(String(user._id));
 
 export const listNotifications = async (req, res) => {
   try {
     const { unreadOnly } = req.query;
     let filter = {};
     if (req.user.role !== 'vp') {
+      if (!hasValidRecipientId(req.user)) {
+        return res.json([]);
+      }
       filter.recipient = req.user._id;
     }
     if (unreadOnly === "true") filter.isRead = false;
@@ -26,6 +33,9 @@ export const getUnreadCount = async (req, res) => {
   try {
     let filter = { isRead: false };
     if (req.user.role !== 'vp') {
+      if (!hasValidRecipientId(req.user)) {
+        return res.json({ unread: 0 });
+      }
       filter.recipient = req.user._id;
     }
     const count = await Notification.countDocuments(filter);

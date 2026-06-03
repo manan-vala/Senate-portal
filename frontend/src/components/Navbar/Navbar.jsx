@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Home, FileText, Calendar, BookOpen, Bell, Lock, Menu, X, Settings, ThumbsUp, LogOut } from 'lucide-react';
 import useNotifications from '../../hooks/useNotifications';
+import useMinutes from '../../hooks/useMinutes';
+import MinutesDropdown from './MinutesDropdown';
 import { getCurrentUser, logout } from '../../utils/auth';
 
 const formatTime = (dateString) => {
@@ -21,18 +23,29 @@ const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState('Home');
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [isMinutesOpen, setIsMinutesOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  
+
   const { notifications, unreadCount, markAsRead, markAllRead, deleteNotification } = useNotifications();
+  const {
+    publishedWithFiles,
+    loading: minutesLoading,
+    error: minutesError,
+    refetch: refetchMinutes,
+  } = useMinutes();
   const currentUser = getCurrentUser();
 
   const notificationRef = useRef(null);
+  const minutesRef = useRef(null);
   const profileRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (notificationRef.current && !notificationRef.current.contains(event.target)) {
         setIsNotificationOpen(false);
+      }
+      if (minutesRef.current && !minutesRef.current.contains(event.target)) {
+        setIsMinutesOpen(false);
       }
       if (profileRef.current && !profileRef.current.contains(event.target)) {
         setIsProfileOpen(false);
@@ -49,11 +62,18 @@ const Navbar = () => {
   const handleNavClick = (e, menu) => {
     e.preventDefault();
     if (menu === 'Notifications') {
+      setIsMinutesOpen(false);
       setIsNotificationOpen(!isNotificationOpen);
+      return;
+    }
+    if (menu === 'Minutes') {
+      setIsNotificationOpen(false);
+      setIsMinutesOpen(!isMinutesOpen);
       return;
     }
     setMenuOpen(menu);
     setIsNotificationOpen(false);
+    setIsMinutesOpen(false);
     if (isMobileMenuOpen) setIsMobileMenuOpen(false);
   };
 
@@ -108,14 +128,32 @@ const Navbar = () => {
             <Calendar size={18} className="opacity-90" />
             <span>Senate Meetings</span>
           </a>
-          <a
-            href="#"
-            className={getNavLinkClass('Minutes')}
-            onClick={(e) => handleNavClick(e, 'Minutes')}
-          >
-            <BookOpen size={18} className="opacity-90" />
-            <span>Minutes</span>
-          </a>
+          <div className="relative" ref={minutesRef}>
+            <a
+              href="#"
+              className={`${getNavLinkClass('Minutes')} ${isMinutesOpen ? 'text-white font-semibold' : ''}`}
+              onClick={(e) => handleNavClick(e, 'Minutes')}
+              aria-expanded={isMinutesOpen}
+              aria-haspopup="dialog"
+            >
+              <div className="relative flex items-center justify-center min-w-[22px]">
+                <BookOpen size={18} className="opacity-90" />
+                {publishedWithFiles.length > 0 && (
+                  <span className="absolute -top-[9px] -right-[10px] min-w-[18px] h-[18px] px-[5px] flex items-center justify-center rounded-full bg-emerald-500 text-white text-[0.65rem] font-bold leading-none shadow-[0_0_0_2px_#030F26]">
+                    {publishedWithFiles.length > 9 ? '9+' : publishedWithFiles.length}
+                  </span>
+                )}
+              </div>
+              <span>Minutes</span>
+            </a>
+            <MinutesDropdown
+              isOpen={isMinutesOpen}
+              minutes={publishedWithFiles}
+              loading={minutesLoading}
+              error={minutesError}
+              onRetry={refetchMinutes}
+            />
+          </div>
           
           <div className="relative" ref={notificationRef}>
             <a

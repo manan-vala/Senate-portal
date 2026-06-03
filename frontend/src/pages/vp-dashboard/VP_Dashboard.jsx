@@ -8,6 +8,7 @@ import {
   Bell,
   LogOut,
   Menu,
+  Upload,
   HelpCircle,
   CheckCircle2,
   ChevronRight,
@@ -669,6 +670,15 @@ const VP_Dashboard = () => {
                 >
                   <Calendar size={18} />
                   Manage Meetings
+                </span>
+              </li>
+              <li>
+                <span
+                  className={`vp-menu-link ${location.pathname.startsWith("/vp-dashboard/upload-minutes") ? "active" : ""}`}
+                  onClick={() => navigate("/vp-dashboard/upload-minutes")}
+                >
+                  <Upload size={18} />
+                  Upload Senate Meet
                 </span>
               </li>
               <li>
