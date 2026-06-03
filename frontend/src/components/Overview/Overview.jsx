@@ -7,9 +7,7 @@ export default function Overview({ agendas = [], meetings = [], loading = false 
   const gsCount = agendas.filter((a) => a.submittedBy?.role === 'gs').length;
   const senatorCount = agendas.filter((a) => a.submittedBy?.role === 'senator').length;
   const vpCount = agendas.filter((a) => a.submittedBy?.role === 'vp').length;
-  const shortlistedCount = agendas.filter((a) =>
-    ['accepted', 'under_review'].includes(a.status)
-  ).length;
+  const finalisedCount = agendas.filter((a) => a.status === 'finalised').length;
   const meetingsConducted = meetings.filter((m) => m.status === 'completed').length;
 
   const cards = [
@@ -49,9 +47,9 @@ export default function Overview({ agendas = [], meetings = [], loading = false 
       key: 'shortlisted',
       className: 'shortlisted',
       icon: CheckCircle,
-      value: shortlistedCount,
+      value: finalisedCount,
       label: 'Agendas Shortlisted',
-      subtext: 'Accepted or under review',
+      subtext: 'Finalised for senate meeting',
     },
     {
       key: 'meetings',
