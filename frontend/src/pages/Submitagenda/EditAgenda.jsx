@@ -19,9 +19,10 @@ const BOARD_OPTIONS = [
   'Other',
 ];
 
-const EditAgenda = () => {
+const EditAgenda = ({ embedded = false, returnPath = '/dashboard' }) => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const backPath = returnPath;
 
   // ---- Form state ----
   const [title, setTitle] = useState('');
@@ -146,7 +147,7 @@ const EditAgenda = () => {
 
       setMessage({ type: 'success', text: 'Agenda updated successfully!' });
       // Navigate back to dashboard after a short delay
-      setTimeout(() => navigate('/dashboard'), 1500);
+      setTimeout(() => navigate(backPath), 1500);
     } catch (err) {
       const msg =
         err.response?.data?.message || err.response?.data || err.message || 'Failed to update agenda.';
@@ -163,9 +164,19 @@ const EditAgenda = () => {
   };
 
   // ---- Loading state ----
+  const outerClass = embedded
+    ? 'vp-submit-agenda-wrap w-full'
+    : 'min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 px-4 py-10 sm:px-6 lg:px-8';
+
   if (fetchLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-white to-blue-50">
+      <div
+        className={
+          embedded
+            ? 'vp-submit-agenda-wrap flex w-full items-center justify-center py-16'
+            : 'flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-white to-blue-50'
+        }
+      >
         <div className="flex flex-col items-center gap-4 text-slate-400">
           <Loader2 size={40} className="animate-spin text-blue-500" />
           <p className="text-sm">Loading agenda details…</p>
@@ -177,16 +188,22 @@ const EditAgenda = () => {
   // ---- Fetch error state ----
   if (fetchError) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-white to-blue-50 px-4">
+      <div
+        className={
+          embedded
+            ? 'vp-submit-agenda-wrap flex w-full items-center justify-center px-4 py-10'
+            : 'flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-white to-blue-50 px-4'
+        }
+      >
         <div className="flex max-w-sm flex-col items-center gap-4 text-center">
           <AlertCircle size={48} className="text-red-400" />
           <h2 className="text-lg font-bold text-slate-800">Failed to Load Agenda</h2>
           <p className="text-sm text-slate-500">{fetchError}</p>
           <button
-            onClick={() => navigate('/dashboard')}
+            onClick={() => navigate(backPath)}
             className="mt-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
           >
-            Back to Dashboard
+            Go back
           </button>
         </div>
       </div>
@@ -195,18 +212,19 @@ const EditAgenda = () => {
 
   // ---- Main Form ----
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 px-4 py-10 sm:px-6 lg:px-8">
-      {/* Back Button */}
-      <div className="mx-auto mb-6 w-full max-w-3xl">
-        <button
-          type="button"
-          onClick={() => navigate('/dashboard')}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-blue-600"
-        >
-          <ArrowLeft size={16} />
-          Back to Dashboard
-        </button>
-      </div>
+    <div className={outerClass}>
+      {!embedded && (
+        <div className="mx-auto mb-6 w-full max-w-3xl">
+          <button
+            type="button"
+            onClick={() => navigate(backPath)}
+            className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-blue-600"
+          >
+            <ArrowLeft size={16} />
+            Back
+          </button>
+        </div>
+      )}
 
       <form
         className="mx-auto w-full max-w-3xl rounded-2xl bg-white p-6 shadow-[0_6px_30px_rgba(16,24,40,0.07)] ring-1 ring-slate-200 sm:p-8"
@@ -458,7 +476,7 @@ const EditAgenda = () => {
           </button>
           <button
             type="button"
-            onClick={() => navigate('/dashboard')}
+            onClick={() => navigate(backPath)}
             className="rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
           >
             Cancel

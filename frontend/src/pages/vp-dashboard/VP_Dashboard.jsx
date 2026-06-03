@@ -31,6 +31,7 @@ import { resolveUploadUrl } from "../../utils/uploads";
 import { getCurrentUser, getRoleLabel } from "../../utils/auth";
 import UserAvatar from "../../components/UserAvatar";
 import NotificationDropdown from "../../components/Navbar/NotificationDropdown";
+import Footer from "../../components/Footer/Footer";
 import "./vp-dashboard.css";
 
 // =========================================================================
@@ -43,7 +44,15 @@ const VP_Dashboard = () => {
 
   // --- Live Backend Hook Calls ---
   // useAgendas: Retrieves all agendas in the system from the backend /api/agendas endpoint
-  const { agendas, loading, error, stats, reviewAgenda } = useAgendas();
+  const {
+    agendas,
+    loading,
+    error,
+    stats,
+    reviewAgenda,
+    deleteAgenda,
+    refetch: refetchAgendas,
+  } = useAgendas();
 
   // useUpcomingMeeting: Fetches upcoming/active meeting metadata from the backend
   const {
@@ -104,16 +113,11 @@ const VP_Dashboard = () => {
 
   useEffect(() => {
     if (!isNotificationDropdownOpen) return undefined;
-    const handleClickOutside = (event) => {
-      if (
-        notificationRef.current &&
-        !notificationRef.current.contains(event.target)
-      ) {
-        setIsNotificationDropdownOpen(false);
-      }
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setIsNotificationDropdownOpen(false);
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [isNotificationDropdownOpen]);
 
   // --- Notifications Hub Truncation/Slicing Toggles ---
@@ -427,6 +431,26 @@ const VP_Dashboard = () => {
     }
   };
 
+  const handleEditOwnAgenda = (agenda) => {
+    navigate(`/vp-dashboard/edit-agenda/${agenda._id}`);
+  };
+
+  const handleDeleteOwnAgenda = async (agenda) => {
+    if (
+      !window.confirm(
+        `Delete "${agenda.title || 'this agenda'}"? This cannot be undone.`,
+      )
+    ) {
+      return;
+    }
+    try {
+      await deleteAgenda(agenda._id);
+      await refetchAgendas();
+    } catch (err) {
+      alert(err.message || "Failed to delete agenda.");
+    }
+  };
+
   const handleFinaliseAgenda = async (agenda) => {
     if (!agenda) return;
 
@@ -723,8 +747,11 @@ const VP_Dashboard = () => {
             <ul className="vp-menu-list">
               <li>
                 <span
-                  className="vp-menu-link"
-                  onClick={() => navigate("/submit-agenda")}
+                  className={`vp-menu-link ${location.pathname.startsWith("/vp-dashboard/submit-agenda") ? "active" : ""}`}
+                  onClick={() => {
+                    setIsSidebarOpen(false);
+                    navigate("/vp-dashboard/submit-agenda");
+                  }}
                 >
                   <Plus size={18} />
                   Submit Agenda
@@ -732,7 +759,7 @@ const VP_Dashboard = () => {
               </li>
               <li>
                 <span
-                  className={`vp-menu-link ${location.pathname.startsWith("/vp-dashboard/my-agendas") ? "active" : ""}`}
+                  className={`vp-menu-link ${location.pathname.startsWith("/vp-dashboard/my-agendas") || location.pathname.startsWith("/vp-dashboard/edit-agenda") ? "active" : ""}`}
                   onClick={() => {
                     setActiveTab("own");
                     navigate("/vp-dashboard/my-agendas");
@@ -830,11 +857,19 @@ const VP_Dashboard = () => {
           {/* Header Right: Stateful Notification Bell & User profile card */}
           <div className="vp-header-right">
             <div className="vp-notification-wrap" ref={notificationRef}>
+              {isNotificationDropdownOpen && (
+                <button
+                  type="button"
+                  className="vp-notification-backdrop"
+                  aria-label="Close notifications"
+                  onClick={() => setIsNotificationDropdownOpen(false)}
+                />
+              )}
               <button
                 type="button"
                 className={`vp-notification-btn${isNotificationDropdownOpen ? " is-open" : ""}`}
                 onClick={() =>
-                  setIsNotificationDropdownOpen(!isNotificationDropdownOpen)
+                  setIsNotificationDropdownOpen((open) => !open)
                 }
                 title="Notifications"
                 aria-expanded={isNotificationDropdownOpen}
@@ -919,6 +954,10 @@ const VP_Dashboard = () => {
               activeTab,
               setActiveTab,
               reviewAgenda,
+              refetchAgendas,
+              deleteAgenda,
+              handleEditOwnAgenda,
+              handleDeleteOwnAgenda,
               handleFinaliseAgenda,
               finaliseLoadingId,
 
@@ -2525,6 +2564,10 @@ const VP_Dashboard = () => {
               </div>
             </div>
           )}
+        </div>
+
+        <div className="vp-site-footer">
+          <Footer />
         </div>
       </main>
     </div>

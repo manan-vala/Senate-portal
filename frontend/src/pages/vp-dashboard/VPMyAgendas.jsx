@@ -17,6 +17,8 @@ export default function VPMyAgendas() {
     setReviewVpRemarks,
     setReviewMergedInto,
     setIsReviewModalOpen,
+    handleEditOwnAgenda,
+    handleDeleteOwnAgenda,
   } = useOutletContext();
 
   useEffect(() => {
@@ -56,7 +58,7 @@ export default function VPMyAgendas() {
             type="button"
             className="vp-btn vp-btn-primary"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', height: '40px' }}
-            onClick={() => navigate('/submit-agenda')}
+            onClick={() => navigate('/vp-dashboard/submit-agenda')}
           >
             <Plus size={16} />
             Submit Agenda
@@ -77,6 +79,9 @@ export default function VPMyAgendas() {
         activeAgendasList={sortedOwnAgendas}
         formatDate={formatDate}
         onReview={handleReview}
+        onEdit={handleEditOwnAgenda}
+        onDelete={handleDeleteOwnAgenda}
+        showOwnActions
       />
     </>
   );
