@@ -11,6 +11,7 @@ import {
   Bell
 } from 'lucide-react';
 import Overview from '../../components/Overview/Overview';
+import VPAgendasRegistry from './VPAgendasRegistry';
 import { getFirstName } from '../../utils/auth';
 
 export default function VPDashboardHome() {
@@ -169,147 +170,30 @@ export default function VPDashboardHome() {
           </div>
           <h2 className="vp-stat-card-value">{ownAgendas.length}</h2>
           <p className="vp-stat-card-meta">Under review</p>
-          <span className="vp-stat-card-action" onClick={() => setActiveTab('own')}>
+          <span className="vp-stat-card-action" onClick={() => navigate('/vp-dashboard/my-agendas')}>
             View My Agendas <ArrowRight size={14} />
           </span>
         </div>
       </section>
 
-      {/* Sub-section 3: Full Width Agendas Registry */}
-      <div className="vp-table-card">
-        {/* Table Card Header: Includes title and tabs selector */}
-        <div className="vp-table-card-header">
-          <div className="vp-table-card-top">
-            <h3 className="vp-table-card-title">Agendas Registry</h3>
-          </div>
-
-          {/* Tabs Navigation: Toggles between My Agendas, GS Submitted, and Senate Submitted */}
-          <div className="vp-tabs-nav">
-            <button
-              className={`vp-tab-btn ${activeTab === 'own' ? 'active' : ''}`}
-              onClick={() => setActiveTab('own')}
-            >
-              My Agendas
-              <span className="vp-tab-count">{ownAgendas.length}</span>
-            </button>
-            <button
-              className={`vp-tab-btn ${activeTab === 'gs' ? 'active' : ''}`}
-              onClick={() => setActiveTab('gs')}
-            >
-              GS Submitted
-              <span className="vp-tab-count">{gsAgendas.length}</span>
-            </button>
-            <button
-              className={`vp-tab-btn ${activeTab === 'senate' ? 'active' : ''}`}
-              onClick={() => setActiveTab('senate')}
-            >
-              Senate Submitted
-              <span className="vp-tab-count">{senateAgendas.length}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Table Body / Interactive Load States */}
-        {loading ? (
-          <div className="vp-loading-state">
-            <div className="vp-spinner"></div>
-            <p>Loading agendas from the registry...</p>
-          </div>
-        ) : error ? (
-          <div className="vp-loading-state" style={{ color: '#ef4444' }}>
-            <p>Error: {error}</p>
-            <button
-              className="vp-meeting-btn"
-              style={{ width: 'auto', padding: '6px 16px', fontSize: '0.78rem' }}
-              onClick={() => window.location.reload()}
-            >
-              Retry Connection
-            </button>
-          </div>
-        ) : activeAgendasList.length === 0 ? (
-          <div className="vp-empty-state">
-            <FileText size={40} className="vp-empty-state-icon" />
-            <h3>No Agendas Found</h3>
-            <p>There are no agendas listed in this category at the moment.</p>
-          </div>
-        ) : (
-          <div className="vp-table-container">
-            <table className="vp-table">
-              <thead>
-                <tr>
-                  <th>Agenda ID</th>
-                  <th>Title</th>
-                  <th>Category / Board</th>
-                  <th>Submitted By</th>
-                  <th>Date</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {activeAgendasList.map((agenda) => (
-                  <tr key={agenda._id}>
-                    <td>
-                      <span className="vp-agenda-id">{agenda.agendaId || 'TBD'}</span>
-                    </td>
-                    <td>
-                      <div className="vp-agenda-title-cell">
-                        <h4 className="vp-agenda-title" title={agenda.title}>
-                          {agenda.title || 'Untitled Agenda'}
-                        </h4>
-                        <p className="vp-agenda-desc" title={agenda.description}>
-                          {agenda.description || 'No description provided.'}
-                        </p>
-                      </div>
-                    </td>
-                    <td>
-                      <span className="vp-agenda-board">{agenda.boardOrConstituency}</span>
-                    </td>
-                    <td>
-                      <div className="vp-agenda-submitter">
-                        <span className="vp-submitter-name">
-                          {agenda.submittedBy?.name || 'Unknown submitter'}
-                        </span>
-                        <span className="vp-submitter-role">
-                          {agenda.submittedBy?.role || 'Senator'}
-                        </span>
-                      </div>
-                    </td>
-                    <td>
-                      <span className="vp-agenda-date">{formatDate(agenda.createdAt)}</span>
-                    </td>
-                    <td>
-                      <span className={`vp-status-badge ${agenda.status}`}>
-                        {agenda.status?.replace('_', ' ')}
-                      </span>
-                    </td>
-                    <td>
-                      <button
-                        className="vp-btn vp-btn-primary"
-                        style={{
-                          padding: '4px 10px',
-                          fontSize: '0.74rem',
-                          width: 'auto',
-                          height: '28px'
-                        }}
-                        onClick={() => {
-                          setSelectedAgenda(agenda);
-                          setReviewItemNumber(agenda.itemNumber || '');
-                          setReviewVpRemarks(agenda.vpRemarks || '');
-                          setReviewMergedInto(agenda.mergedInto || '');
-                          setIsReviewModalOpen(true);
-                        }}
-                      >
-                        Review
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      <VPAgendasRegistry
+        loading={loading}
+        error={error}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        ownAgendas={ownAgendas}
+        gsAgendas={gsAgendas}
+        senateAgendas={senateAgendas}
+        activeAgendasList={activeAgendasList}
+        formatDate={formatDate}
+        onReview={(agenda) => {
+          setSelectedAgenda(agenda);
+          setReviewItemNumber(agenda.itemNumber || '');
+          setReviewVpRemarks(agenda.vpRemarks || '');
+          setReviewMergedInto(agenda.mergedInto || '');
+          setIsReviewModalOpen(true);
+        }}
+      />
 
       {/* Footer: Latest Announcements alert block */}
       <footer className="vp-announcements-card">
