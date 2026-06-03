@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { getAuthHeaders } from '../../utils/auth';
 import { validateAgendaDocument } from '../../utils/validateFile';
+import { normalizeMeetingId } from '../../utils/meetingId';
 
 const BOARD_OPTIONS = [
   'Academic',
@@ -17,6 +19,7 @@ const BOARD_OPTIONS = [
 ];
 
 const Submitagenda = () => {
+  const [searchParams] = useSearchParams();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [board, setBoard] = useState(BOARD_OPTIONS[0]);
@@ -107,25 +110,18 @@ const Submitagenda = () => {
     }
   };
 
-  // If user opened the app via a meeting notification link, capture meetingId and prefill senate
+  // Prefill Senate Meeting ID from navbar "Submit Now" (?meetingId=) or stored pending id
   useEffect(() => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const meetingId = params.get('meetingId');
-      if (meetingId) {
-        // persist so navigation doesn't lose it
-        localStorage.setItem('pendingMeetingId', meetingId);
-        setSenate(meetingId);
-      } else {
-        const pending = localStorage.getItem('pendingMeetingId');
-        if (pending && !senate) setSenate(pending);
-      }
-    } catch (err) {
-      // ignore
+    const fromUrl = normalizeMeetingId(searchParams.get('meetingId'));
+    if (fromUrl) {
+      localStorage.setItem('pendingMeetingId', fromUrl);
+      setSenate(fromUrl);
+      return;
     }
-  }, []);
+    const pending = normalizeMeetingId(localStorage.getItem('pendingMeetingId'));
+    if (pending) setSenate(pending);
+  }, [searchParams]);
 
-  
 
   return (
     <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-blue-50 px-4 py-10 sm:px-6 lg:px-8">

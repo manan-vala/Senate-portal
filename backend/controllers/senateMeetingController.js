@@ -264,6 +264,34 @@ export const removeAnnouncement = async (req, res) => {
 };
 
 
+/** Resend navbar notifications for the meeting's current status (e.g. already-open meetings). */
+export const notifyMeetingMembers = async (req, res) => {
+  try {
+    const meeting = await SenateMeeting.findById(req.params.id);
+    if (!meeting) return res.status(404).json({ message: 'Meeting not found' });
+
+    const eventByStatus = {
+      open: ['submission_open'],
+      review: ['submission_closed'],
+      scheduled: ['meeting'],
+    };
+    const eventTypes = eventByStatus[meeting.status];
+    if (!eventTypes?.length) {
+      return res.status(400).json({
+        message: `Cannot notify members while meeting status is "${meeting.status}". Open submissions first.`,
+      });
+    }
+
+    const result = await notifyMeetingLifecycle(req, meeting, eventTypes, req.body?.text);
+    res.json({
+      message: `Sent ${result.created || 0} notification(s)`,
+      ...result,
+    });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
 export const deleteMeeting = async (req, res) => {
   try {
     const meeting = await SenateMeeting.findById(req.params.id);

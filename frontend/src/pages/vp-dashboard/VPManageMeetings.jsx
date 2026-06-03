@@ -8,7 +8,8 @@ import {
   Trash2,
   Megaphone,
   CheckCircle2,
-  Lock
+  Lock,
+  Bell,
 } from 'lucide-react';
 
 export default function VPManageMeetings() {
@@ -18,7 +19,9 @@ export default function VPManageMeetings() {
     meetingsError,
     refetchMeetings,
     openSubmissions,
+    notifyMeetingMembers,
     closeSubmissions,
+    refetchNotifications,
     scheduleMeeting,
     deleteMeeting,
     formatDate,
@@ -31,7 +34,6 @@ export default function VPManageMeetings() {
     setIsEditMeetingModalOpen,
     setSelectedMeeting,
     setIsAnnounceModalOpen,
-    refetchNotifications,
   } = useOutletContext();
 
   const runLifecycle = async (action, meetingId) => {
@@ -181,6 +183,22 @@ export default function VPManageMeetings() {
                       {/* OPEN meetings actions */}
                       {meeting.status === 'open' && (
                         <>
+                          <button
+                            className="vp-meeting-action-btn"
+                            style={{ backgroundColor: '#1e40af', color: '#fff' }}
+                            onClick={async () => {
+                              try {
+                                await notifyMeetingMembers(meeting._id);
+                                if (refetchNotifications) refetchNotifications();
+                                alert('Submission notifications sent to members.');
+                              } catch (err) {
+                                alert(err.message || 'Failed to send notifications.');
+                              }
+                            }}
+                            title="Send or resend navbar notifications for open submissions"
+                          >
+                            <Bell size={12} /> Notify Members
+                          </button>
                           <button
                             className="vp-meeting-action-btn vp-meeting-action-btn-close"
                             onClick={() => runLifecycle(closeSubmissions, meeting._id)}

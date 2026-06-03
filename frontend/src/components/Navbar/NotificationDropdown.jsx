@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
+import { resolveMeetingIdFromNotification } from '../../utils/meetingId';
 import {
   Bell,
   X,
@@ -79,15 +81,12 @@ const RoleChip = ({ label }) => (
   </span>
 );
 
-const MetadataPanel = ({ notif }) => {
+const MetadataPanel = ({ notif, onSubmitNow }) => {
   const navigate = useNavigate();
   const { metadata } = notif;
   if (!metadata?.category) return null;
 
-  const meetingId =
-    notif.relatedEntity?.entityType === 'SenateMeeting'
-      ? notif.relatedEntity.entityId
-      : metadata.meetingId;
+  const meetingId = resolveMeetingIdFromNotification(notif);
 
   if (metadata.category === 'submission_open') {
     return (
@@ -99,9 +98,15 @@ const MetadataPanel = ({ notif }) => {
             className="self-start rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
             onClick={(e) => {
               e.stopPropagation();
-              navigate(
-                meetingId ? `/submit-agenda?meetingId=${meetingId}` : '/submit-agenda',
-              );
+              if (onSubmitNow) {
+                onSubmitNow(notif, meetingId);
+              } else {
+                navigate(
+                  meetingId
+                    ? `/submit-agenda?meetingId=${encodeURIComponent(meetingId)}`
+                    : '/submit-agenda',
+                );
+              }
             }}
           >
             {metadata.actionText || 'Submit Now'}
@@ -162,7 +167,7 @@ const MetadataPanel = ({ notif }) => {
   return null;
 };
 
-const NotificationItem = ({ notif, onRead, onDelete }) => {
+const NotificationItem = ({ notif, onRead, onDelete, onSubmitNow }) => {
   const category = getCategoryConfig(notif.metadata?.category);
   const Icon = category.icon;
 
@@ -199,7 +204,7 @@ const NotificationItem = ({ notif, onRead, onDelete }) => {
         <p className="line-clamp-3 text-[0.82rem] leading-relaxed text-slate-600">
           {notif.message?.split('\n\nOpen in portal:')[0] || notif.message}
         </p>
-        <MetadataPanel notif={notif} />
+        <MetadataPanel notif={notif} onSubmitNow={onSubmitNow} />
       </div>
 
       <button
@@ -243,14 +248,28 @@ export default function NotificationDropdown({
   onDelete,
   onRetry,
   onGoHome,
+  onSubmitNow,
 }) {
   const hasUnread = unreadCount > 0;
+  const [usePortal, setUsePortal] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const update = () => setUsePortal(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
   if (!isOpen) return null;
 
-  return (
+  const panelClassName = usePortal
+    ? 'fixed inset-x-4 bottom-4 z-[250] mx-auto flex max-h-[min(70dvh,520px)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-slate-800 shadow-[0_24px_48px_-12px_rgba(3,15,38,0.28),0_8px_20px_-8px_rgba(3,15,38,0.12)] max-sm:inset-x-3'
+    : 'absolute top-[calc(100%+10px)] right-0 z-[201] flex w-[min(420px,calc(100vw-2rem))] origin-top-right flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-slate-800 shadow-[0_24px_48px_-12px_rgba(3,15,38,0.28),0_8px_20px_-8px_rgba(3,15,38,0.12)] transition-all duration-200 ease-out';
+
+  const panel = (
     <div
-      className="absolute top-[calc(100%+10px)] right-0 z-[201] flex w-[min(420px,calc(100vw-2rem))] origin-top-right flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-slate-800 shadow-[0_24px_48px_-12px_rgba(3,15,38,0.28),0_8px_20px_-8px_rgba(3,15,38,0.12)] transition-all duration-200 ease-out max-lg:fixed max-lg:inset-x-4 max-lg:bottom-4 max-lg:top-auto max-lg:mx-auto max-lg:max-h-[min(70dvh,520px)] max-lg:max-w-lg max-sm:inset-x-3"
+      className={panelClassName}
       role="dialog"
       aria-label="Notifications"
     >
@@ -303,6 +322,7 @@ export default function NotificationDropdown({
                 notif={notif}
                 onRead={onMarkRead}
                 onDelete={onDelete}
+                onSubmitNow={onSubmitNow}
               />
             ))}
           </div>
@@ -342,4 +362,6 @@ export default function NotificationDropdown({
       </footer>
     </div>
   );
+
+  return usePortal ? createPortal(panel, document.body) : panel;
 }

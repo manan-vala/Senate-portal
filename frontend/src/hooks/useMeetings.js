@@ -82,6 +82,22 @@ const useMeetings = () => {
     }
   };
 
+  const notifyMeetingMembers = async (id, text = '') => {
+    try {
+      const config = getRequestConfig();
+      const response = await axios.post(
+        `/api/senate-meetings/${id}/notify-members`,
+        text ? { text } : {},
+        config,
+      );
+      await fetchMeetings();
+      return response.data;
+    } catch (err) {
+      console.error('Error notifying meeting members:', err);
+      throw new Error(err.response?.data?.message || 'Failed to send notifications.');
+    }
+  };
+
   const closeSubmissions = async (id) => {
     try {
       const config = getRequestConfig();
@@ -144,6 +160,7 @@ const useMeetings = () => {
     updateMeeting,
     deleteMeeting,
     openSubmissions,
+    notifyMeetingMembers,
     closeSubmissions,
     scheduleMeeting,
     addAnnouncement,
