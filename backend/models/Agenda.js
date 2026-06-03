@@ -51,7 +51,7 @@ const agendaSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["submitted", "under_review", "accepted", "rejected", "merged"],
+      enum: ["submitted", "under_review", "accepted", "finalised", "rejected", "merged"],
       default: "submitted",
     },
 

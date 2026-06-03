@@ -231,11 +231,11 @@ export default function NotificationDropdown({
 
   return (
     <div
-      className="absolute top-[calc(100%+14px)] right-0 z-[200] flex w-[min(420px,calc(100vw-32px))] origin-top-right flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-slate-800 shadow-[0_24px_48px_-12px_rgba(3,15,38,0.28),0_8px_20px_-8px_rgba(3,15,38,0.12)] transition-all duration-200 ease-out max-[1200px]:left-[30px] max-[1200px]:right-auto max-[1200px]:w-[calc(100%-60px)] max-[480px]:left-[15px] max-[480px]:w-[calc(100%-30px)]"
+      className="absolute top-[calc(100%+10px)] right-0 z-[201] flex w-[min(420px,calc(100vw-2rem))] origin-top-right flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-slate-800 shadow-[0_24px_48px_-12px_rgba(3,15,38,0.28),0_8px_20px_-8px_rgba(3,15,38,0.12)] transition-all duration-200 ease-out max-lg:fixed max-lg:inset-x-4 max-lg:bottom-4 max-lg:top-auto max-lg:mx-auto max-lg:max-h-[min(70dvh,520px)] max-lg:max-w-lg max-sm:inset-x-3"
       role="dialog"
       aria-label="Notifications"
     >
-      <div className="pointer-events-none absolute -top-[6px] right-7 h-3 w-3 rotate-45 border-l border-t border-slate-200/80 bg-[#030F26] max-[1200px]:left-[30px] max-[1200px]:right-auto max-[480px]:left-6" />
+      <div className="pointer-events-none absolute -top-[6px] right-7 hidden h-3 w-3 rotate-45 border-l border-t border-slate-200/80 bg-[#030F26] lg:block" />
 
       <header className="flex items-center justify-between gap-3 bg-gradient-to-br from-[#030F26] to-[#0f2744] px-[18px] py-4 text-white">
         <div className="flex min-w-0 items-center gap-3">
@@ -258,7 +258,7 @@ export default function NotificationDropdown({
         )}
       </header>
 
-      <div className="max-h-[min(420px,55vh)] overflow-y-auto bg-slate-100 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300">
+      <div className="max-h-[min(420px,55vh)] overflow-y-auto bg-slate-100">
         {loading ? (
           <StatePanel>
             <Loader2 size={28} className="animate-spin text-blue-600" />

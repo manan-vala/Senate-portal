@@ -1,5 +1,11 @@
 import React from 'react';
-import { FileText } from 'lucide-react';
+import { FileText, CheckCircle2 } from 'lucide-react';
+
+const formatAgendaStatus = (status) => {
+  if (status === 'finalised') return 'Finalised';
+  if (!status) return 'Unknown';
+  return status.replace(/_/g, ' ');
+};
 
 export default function VPAgendasRegistry({
   title = 'Agendas Registry',
@@ -11,9 +17,12 @@ export default function VPAgendasRegistry({
   ownAgendas,
   gsAgendas,
   senateAgendas,
+  finalisedAgendas = [],
   activeAgendasList,
   formatDate,
   onReview,
+  onFinalise,
+  finaliseLoadingId = null,
 }) {
   return (
     <div className="vp-table-card">
@@ -47,6 +56,14 @@ export default function VPAgendasRegistry({
             >
               Senate Submitted
               <span className="vp-tab-count">{senateAgendas.length}</span>
+            </button>
+            <button
+              type="button"
+              className={`vp-tab-btn ${activeTab === 'finalised' ? 'active' : ''}`}
+              onClick={() => setActiveTab('finalised')}
+            >
+              Finalised Agendas
+              <span className="vp-tab-count">{finalisedAgendas.length}</span>
             </button>
           </div>
         )}
@@ -86,6 +103,7 @@ export default function VPAgendasRegistry({
                 <th>Submitted By</th>
                 <th>Date</th>
                 <th>Status</th>
+                {activeTab === 'finalised' && <th>Item #</th>}
                 <th>Actions</th>
               </tr>
             </thead>
@@ -123,23 +141,53 @@ export default function VPAgendasRegistry({
                   </td>
                   <td>
                     <span className={`vp-status-badge ${agenda.status}`}>
-                      {agenda.status?.replace('_', ' ')}
+                      {formatAgendaStatus(agenda.status)}
                     </span>
                   </td>
+                  {activeTab === 'finalised' && (
+                    <td>
+                      <span className="vp-agenda-id">{agenda.itemNumber ?? '—'}</span>
+                    </td>
+                  )}
                   <td>
-                    <button
-                      type="button"
-                      className="vp-btn vp-btn-primary"
-                      style={{
-                        padding: '4px 10px',
-                        fontSize: '0.74rem',
-                        width: 'auto',
-                        height: '28px',
-                      }}
-                      onClick={() => onReview(agenda)}
-                    >
-                      Review
-                    </button>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                      <button
+                        type="button"
+                        className="vp-btn vp-btn-primary"
+                        style={{
+                          padding: '4px 10px',
+                          fontSize: '0.74rem',
+                          width: 'auto',
+                          height: '28px',
+                        }}
+                        onClick={() => onReview(agenda)}
+                      >
+                        {agenda.status === 'finalised' ? 'View' : 'Review'}
+                      </button>
+                      {agenda.status === 'accepted' && onFinalise && (
+                        <button
+                          type="button"
+                          className="vp-btn"
+                          style={{
+                            padding: '4px 10px',
+                            fontSize: '0.74rem',
+                            width: 'auto',
+                            height: '28px',
+                            backgroundColor: '#1d4ed8',
+                            color: '#fff',
+                            border: 'none',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                          }}
+                          disabled={finaliseLoadingId === agenda._id}
+                          onClick={() => onFinalise(agenda)}
+                        >
+                          <CheckCircle2 size={14} />
+                          {finaliseLoadingId === agenda._id ? 'Saving…' : 'Finalise'}
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}

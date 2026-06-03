@@ -22,9 +22,12 @@ export default function VPDashboardHome() {
     ownAgendas,
     gsAgendas,
     senateAgendas,
+    finalisedAgendas,
     activeAgendasList,
     activeTab,
     setActiveTab,
+    handleFinaliseAgenda,
+    finaliseLoadingId,
     upcomingMeeting,
     meetingLoading,
     meetings,
@@ -184,8 +187,11 @@ export default function VPDashboardHome() {
         ownAgendas={ownAgendas}
         gsAgendas={gsAgendas}
         senateAgendas={senateAgendas}
+        finalisedAgendas={finalisedAgendas}
         activeAgendasList={activeAgendasList}
         formatDate={formatDate}
+        onFinalise={handleFinaliseAgenda}
+        finaliseLoadingId={finaliseLoadingId}
         onReview={(agenda) => {
           setSelectedAgenda(agenda);
           setReviewItemNumber(agenda.itemNumber || '');
