@@ -832,6 +832,11 @@
   color: #047857;
 }
 
+.vp-status-badge.finalised {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
 .vp-status-badge.rejected {
   background-color: #fee2e2;
   color: #b91c1c;

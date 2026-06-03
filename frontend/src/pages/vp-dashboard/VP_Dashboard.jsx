@@ -114,7 +114,8 @@ const VP_Dashboard = () => {
 
   // --- Tabs Navigation State ---
   // Controls which categorized list is currently active in the registry card
-  const [activeTab, setActiveTab] = useState("own"); // 'own' | 'gs' | 'senate'
+  const [activeTab, setActiveTab] = useState("own"); // 'own' | 'gs' | 'senate' | 'finalised'
+  const [finaliseLoadingId, setFinaliseLoadingId] = useState(null);
 
   // --- Create Meeting Modal States ---
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -183,19 +184,30 @@ const VP_Dashboard = () => {
   // --- Submitter Roles Filtration Logic ---
   // Memoized: Extracts only the agendas submitted by the VP (Own agendas)
   const ownAgendas = useMemo(() => {
-    return agendas.filter((a) => a.submittedBy?.role === "vp");
+    return agendas.filter(
+      (a) => a.submittedBy?.role === "vp" && a.status !== "finalised",
+    );
   }, [agendas]);
 
   // Memoized: Extracts agendas submitted by General Secretaries (GS agendas)
   const gsAgendas = useMemo(() => {
-    return agendas.filter((a) => a.submittedBy && a.submittedBy.role === "gs");
+    return agendas.filter(
+      (a) => a.submittedBy && a.submittedBy.role === "gs" && a.status !== "finalised",
+    );
   }, [agendas]);
 
   // Memoized: Extracts agendas submitted by Senators (Senate agendas)
   const senateAgendas = useMemo(() => {
     return agendas.filter(
-      (a) => a.submittedBy && a.submittedBy.role === "senator",
+      (a) =>
+        a.submittedBy &&
+        a.submittedBy.role === "senator" &&
+        a.status !== "finalised",
     );
+  }, [agendas]);
+
+  const finalisedAgendas = useMemo(() => {
+    return agendas.filter((a) => a.status === "finalised");
   }, [agendas]);
 
   // --- Active Tab Data Separation & Default Sorting ---
@@ -205,12 +217,17 @@ const VP_Dashboard = () => {
     if (activeTab === "own") list = ownAgendas;
     else if (activeTab === "gs") list = gsAgendas;
     else if (activeTab === "senate") list = senateAgendas;
+    else if (activeTab === "finalised") list = finalisedAgendas;
+
+    if (activeTab === "finalised") {
+      return [...list].sort((a, b) => (a.itemNumber ?? 999) - (b.itemNumber ?? 999));
+    }
 
     // Default sorting: Newest created records appear first
     return [...list].sort(
       (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
     );
-  }, [activeTab, ownAgendas, gsAgendas, senateAgendas]);
+  }, [activeTab, ownAgendas, gsAgendas, senateAgendas, finalisedAgendas]);
 
   // --- Date Formatter Utility ---
   // Formats ISO date strings into clean "DD MMM YYYY" format (e.g., 25 May 2026)
@@ -392,6 +409,46 @@ const VP_Dashboard = () => {
     }
   };
 
+  const handleFinaliseAgenda = async (agenda) => {
+    if (!agenda) return;
+
+    const itemNum = agenda.itemNumber ?? (reviewItemNumber ? Number(reviewItemNumber) : null);
+    if (itemNum == null || Number.isNaN(Number(itemNum))) {
+      setSelectedAgenda(agenda);
+      setReviewItemNumber(agenda.itemNumber || "");
+      setReviewVpRemarks(agenda.vpRemarks || "");
+      setReviewMergedInto(agenda.mergedInto || "");
+      setIsReviewModalOpen(true);
+      setReviewFormError("Assign an item number before finalising this agenda.");
+      return;
+    }
+
+    if (
+      !window.confirm(
+        `Mark "${agenda.title || agenda.agendaId}" as finalised for the senate meeting?`,
+      )
+    ) {
+      return;
+    }
+
+    setFinaliseLoadingId(agenda._id);
+    try {
+      await reviewAgenda(agenda._id, {
+        action: "finalise",
+        itemNumber: Number(itemNum),
+        ...(agenda.vpRemarks ? { vpRemarks: agenda.vpRemarks } : {}),
+      });
+      if (selectedAgenda?._id === agenda._id) {
+        setIsReviewModalOpen(false);
+        setSelectedAgenda(null);
+      }
+    } catch (err) {
+      alert(err.message || "Failed to finalise agenda.");
+    } finally {
+      setFinaliseLoadingId(null);
+    }
+  };
+
   // --- Agenda Review Handler ---
   const handleReviewAgenda = async (action) => {
     if (!selectedAgenda) return;
@@ -410,6 +467,14 @@ const VP_Dashboard = () => {
           throw new Error("Please select a target agenda to merge into.");
         }
         payload.mergedInto = reviewMergedInto;
+      } else if (action === "finalise") {
+        const itemNum = reviewItemNumber
+          ? Number(reviewItemNumber)
+          : selectedAgenda.itemNumber;
+        if (itemNum == null || Number.isNaN(Number(itemNum))) {
+          throw new Error("Item number is required before finalising.");
+        }
+        payload.itemNumber = Number(itemNum);
       }
 
       if (reviewVpRemarks.trim()) {
@@ -424,6 +489,9 @@ const VP_Dashboard = () => {
       setReviewItemNumber("");
       setReviewMergedInto("");
       setReviewVpRemarks("");
+      if (action === "finalise") {
+        setActiveTab("finalised");
+      }
     } catch (err) {
       setReviewFormError(err.message || "Failed to submit review.");
     } finally {
@@ -858,10 +926,13 @@ const VP_Dashboard = () => {
               ownAgendas,
               gsAgendas,
               senateAgendas,
+              finalisedAgendas,
               activeAgendasList,
               activeTab,
               setActiveTab,
               reviewAgenda,
+              handleFinaliseAgenda,
+              finaliseLoadingId,
 
               // Upcoming meetings hook/data
               upcomingMeeting,
@@ -1706,6 +1777,28 @@ const VP_Dashboard = () => {
                     >
                       {reviewFormLoading ? "Processing..." : "Accept Agenda"}
                     </button>
+
+                    {/* FINALISE BUTTON — accepted agendas only */}
+                    {selectedAgenda.status === "accepted" && (
+                      <button
+                        className="vp-btn"
+                        onClick={() => handleReviewAgenda("finalise")}
+                        disabled={reviewFormLoading}
+                        style={{
+                          width: "auto",
+                          backgroundColor: "#1d4ed8",
+                          color: "var(--white)",
+                          padding: "10px 18px",
+                          border: "none",
+                          borderRadius: "var(--radius-md)",
+                          fontWeight: 600,
+                          fontSize: "0.84rem",
+                          cursor: "pointer",
+                        }}
+                      >
+                        {reviewFormLoading ? "Processing..." : "Finalise Agenda"}
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

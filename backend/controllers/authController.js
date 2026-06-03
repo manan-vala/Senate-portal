@@ -50,14 +50,33 @@ const isAllowedClientOrigin = (origin) => {
   }
 };
 
-const getMicrosoftAuthorizeUrl = (state) => {
-  const tenantId = process.env.MICROSOFT_GRAPH_TENANT_ID;
-  const clientId = process.env.MICROSOFT_GRAPH_CLIENT_ID;
-  const redirectUri = process.env.MICROSOFT_GRAPH_REDIRECT_URI;
+const getMicrosoftGraphEnv = () => ({
+  tenantId: (process.env.MICROSOFT_GRAPH_TENANT_ID || '').trim(),
+  clientId: (process.env.MICROSOFT_GRAPH_CLIENT_ID || '').trim(),
+  clientSecret: (process.env.MICROSOFT_GRAPH_CLIENT_SECRET || '').trim(),
+  redirectUri: (process.env.MICROSOFT_GRAPH_REDIRECT_URI || '').trim(),
+});
 
-  if (!tenantId || !clientId || !redirectUri) {
-    throw new Error('Microsoft Graph configuration is incomplete');
+const assertMicrosoftGraphConfig = ({ requireSecret = false } = {}) => {
+  const env = getMicrosoftGraphEnv();
+  const missing = [
+    !env.tenantId && 'MICROSOFT_GRAPH_TENANT_ID',
+    !env.clientId && 'MICROSOFT_GRAPH_CLIENT_ID',
+    !env.redirectUri && 'MICROSOFT_GRAPH_REDIRECT_URI',
+    requireSecret && !env.clientSecret && 'MICROSOFT_GRAPH_CLIENT_SECRET',
+  ].filter(Boolean);
+
+  if (missing.length) {
+    throw new Error(
+      `Microsoft Graph configuration is incomplete. Missing or empty in backend/.env: ${missing.join(', ')}. Save the file and restart the server.`
+    );
   }
+
+  return env;
+};
+
+const getMicrosoftAuthorizeUrl = (state) => {
+  const { tenantId, clientId, redirectUri } = assertMicrosoftGraphConfig();
 
   const query = new URLSearchParams({
     client_id: clientId,
@@ -83,10 +102,9 @@ const getMicrosoftAuthorizeUrl = (state) => {
 };
 
 const exchangeCodeForToken = async (code) => {
-  const tenantId = process.env.MICROSOFT_GRAPH_TENANT_ID;
-  const clientId = process.env.MICROSOFT_GRAPH_CLIENT_ID;
-  const clientSecret = process.env.MICROSOFT_GRAPH_CLIENT_SECRET;
-  const redirectUri = process.env.MICROSOFT_GRAPH_REDIRECT_URI;
+  const { tenantId, clientId, clientSecret, redirectUri } = assertMicrosoftGraphConfig({
+    requireSecret: true,
+  });
 
   const body = new URLSearchParams({
     client_id: clientId,

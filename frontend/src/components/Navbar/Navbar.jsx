@@ -7,6 +7,18 @@ import MinutesDropdown from './MinutesDropdown';
 import { getCurrentUser, logout } from '../../utils/auth';
 import NotificationDropdown from './NotificationDropdown';
 
+const MOBILE_NAV_LINK =
+  'flex w-full items-center gap-2 text-[#e2e8f0] no-underline text-[0.95rem] font-medium py-3.5 px-6 border-b border-white/5 transition-colors hover:bg-white/5 hover:text-white';
+
+const MOBILE_NAV_ACTIVE =
+  'bg-white/5 border-l-4 border-l-white pl-[22px] text-white font-semibold';
+
+const DESKTOP_NAV_LINK =
+  'flex items-center gap-2 text-[#e2e8f0] no-underline text-[0.9rem] font-medium py-2 relative transition-colors whitespace-nowrap hover:text-white';
+
+const DESKTOP_NAV_ACTIVE =
+  "text-white font-semibold after:content-[''] after:absolute after:-bottom-1 after:left-0 after:w-full after:h-0.5 after:bg-white after:rounded-sm";
+
 const Navbar = () => {
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -36,6 +48,9 @@ const Navbar = () => {
   const notificationRef = useRef(null);
   const minutesRef = useRef(null);
   const profileRef = useRef(null);
+  const navRef = useRef(null);
+
+  const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -49,95 +64,205 @@ const Navbar = () => {
         setIsProfileOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isMobileMenuOpen]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsMobileMenuOpen(false);
+        setIsNotificationOpen(false);
+        setIsMinutesOpen(false);
+        setIsProfileOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth >= 1024) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
   }, []);
 
   const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
+    setIsMobileMenuOpen((open) => {
+      if (!open) {
+        setIsNotificationOpen(false);
+        setIsMinutesOpen(false);
+        setIsProfileOpen(false);
+      }
+      return !open;
+    });
   };
 
   const handleNavClick = (e, menu) => {
     e.preventDefault();
     if (menu === 'Notifications') {
       setIsMinutesOpen(false);
-      setIsNotificationOpen(!isNotificationOpen);
+      setIsNotificationOpen((open) => !open);
       return;
     }
     if (menu === 'Minutes') {
       setIsNotificationOpen(false);
-      setIsMinutesOpen(!isMinutesOpen);
+      setIsMinutesOpen((open) => !open);
       return;
     }
     setMenuOpen(menu);
     setIsNotificationOpen(false);
     setIsMinutesOpen(false);
-    if (isMobileMenuOpen) setIsMobileMenuOpen(false);
+    if (isMobileMenuOpen) closeMobileMenu();
   };
 
-  const getNavLinkClass = (menuName) => {
-    const baseClass = "flex items-center gap-[8px] text-[#e2e8f0] no-underline text-[0.9rem] font-medium py-[8px] relative transition-colors duration-200 ease-in whitespace-nowrap hover:text-white max-[1200px]:w-full max-[1200px]:px-[30px] max-[1200px]:py-[15px] max-[1200px]:border-b max-[1200px]:border-white/5";
-    const activeClass = "text-white font-semibold after:content-[''] after:absolute after:-bottom-[4px] after:left-0 after:w-full after:h-[2px] after:bg-white after:rounded-[2px] max-[1200px]:bg-white/5 max-[1200px]:border-l-[4px] max-[1200px]:border-l-white max-[1200px]:pl-[26px] max-[1200px]:after:hidden";
-    
-    return `${baseClass} ${menuOpen === menuName ? activeClass : ''}`;
-  };
+  const getDesktopNavClass = (menuName) =>
+    `${DESKTOP_NAV_LINK} ${menuOpen === menuName ? DESKTOP_NAV_ACTIVE : ''}`;
+
+  const getMobileNavClass = (menuName, extraOpen = false) =>
+    `${MOBILE_NAV_LINK} ${menuOpen === menuName || extraOpen ? MOBILE_NAV_ACTIVE : ''}`;
 
   return (
-    <nav className="flex items-center justify-between bg-[#030F26] px-[30px] py-[12px] text-white font-[Inter,-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif] shadow-[0_2px_10px_rgba(0,0,0,0.3)] relative max-[480px]:px-[15px] max-[480px]:py-[10px]">
-      <div className="flex items-center gap-[15px] z-[100]">
-        <img 
-          src="/logo.png" 
-          alt="IITG Logo" 
-          className="w-[50px] h-[50px] rounded-full object-contain bg-white p-[3px] max-[480px]:w-[40px] max-[480px]:h-[40px]" 
+    <nav
+      ref={navRef}
+      className="sticky top-0 z-[100] flex items-center justify-between bg-[#030F26] px-4 py-2.5 text-white shadow-[0_2px_10px_rgba(0,0,0,0.3)] sm:px-6 sm:py-3 lg:px-8"
+    >
+      {/* Brand */}
+      <div className="flex min-w-0 flex-1 items-center gap-3 lg:flex-none">
+        <img
+          src="/logo.png"
+          alt="IITG Logo"
+          className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-0.5 sm:h-11 sm:w-11 lg:h-[50px] lg:w-[50px]"
         />
-        <div>
-          <h1 className="m-0 text-[1.2rem] font-semibold tracking-[0.5px] whitespace-nowrap max-[480px]:text-[1rem] max-[480px]:whitespace-normal">Students' Senate Portal</h1>
-          <p className="m-[2px_0_0_0] text-[0.75rem] text-[#a0aec0] font-normal whitespace-nowrap max-[480px]:hidden">Students' Gymkhana Council, IIT Guwahati</p>
+        <div className="min-w-0">
+          <h1 className="m-0 truncate text-base font-semibold tracking-wide sm:text-lg lg:text-[1.2rem] lg:whitespace-nowrap">
+            <span className="sm:hidden">Senate Portal</span>
+            <span className="hidden sm:inline">Students&apos; Senate Portal</span>
+          </h1>
+          <p className="m-0 mt-0.5 hidden truncate text-[0.7rem] font-normal text-[#a0aec0] md:block lg:text-[0.75rem]">
+            Students&apos; Gymkhana Council, IIT Guwahati
+          </p>
         </div>
       </div>
-      
-      <button className="hidden bg-transparent border-none text-white cursor-pointer z-[100] max-[1200px]:block" onClick={toggleMobileMenu}>
-        {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+
+      {/* Hamburger — tablet & mobile */}
+      <button
+        type="button"
+        className="ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white lg:hidden"
+        onClick={toggleMobileMenu}
+        aria-expanded={isMobileMenuOpen}
+        aria-controls="navbar-menu"
+        aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+      >
+        {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
       </button>
 
-      <div className={`flex items-center flex-1 justify-end gap-[30px] max-[1200px]:absolute max-[1200px]:top-full max-[1200px]:left-0 max-[1200px]:w-full max-[1200px]:bg-[#030F26] max-[1200px]:flex-col max-[1200px]:items-start max-[1200px]:p-0 max-[1200px]:gap-0 max-[1200px]:overflow-visible max-[1200px]:transition-[max-height] max-[1200px]:duration-300 max-[1200px]:ease-in-out max-[1200px]:shadow-[0_4px_10px_rgba(0,0,0,0.2)] max-[1200px]:z-[99] ${isMobileMenuOpen ? 'max-[1200px]:max-h-[800px] max-[1200px]:pt-[10px] max-[1200px]:pb-[20px]' : 'max-[1200px]:max-h-0 max-[1200px]:overflow-hidden'}`}>
-        <div className="flex items-center gap-[30px] mr-[20px] max-[1200px]:flex-col max-[1200px]:items-start max-[1200px]:w-full max-[1200px]:m-0 max-[1200px]:gap-0">
-          <a
-            href="#"
-            className={getNavLinkClass('Home')}
-            onClick={(e) => handleNavClick(e, 'Home')}
-          >
+      {/* Backdrop — tablet & mobile */}
+      {isMobileMenuOpen && (
+        <button
+          type="button"
+          className="fixed inset-0 top-[60px] z-[98] bg-black/50 backdrop-blur-[1px] lg:hidden"
+          aria-label="Close menu"
+          onClick={closeMobileMenu}
+        />
+      )}
+
+      {/* Nav panel */}
+      <div
+        id="navbar-menu"
+        className={[
+          'lg:flex lg:flex-1 lg:items-center lg:justify-end lg:gap-6',
+          'max-lg:fixed max-lg:left-0 max-lg:right-0 max-lg:top-[60px] max-lg:z-[99] max-lg:flex max-lg:max-h-[calc(100dvh-60px)] max-lg:flex-col max-lg:overflow-y-auto max-lg:bg-[#030F26] max-lg:shadow-[0_8px_24px_rgba(0,0,0,0.35)]',
+          'max-lg:transition-transform max-lg:duration-300 max-lg:ease-out',
+          isMobileMenuOpen ? 'max-lg:translate-x-0' : 'max-lg:pointer-events-none max-lg:translate-x-full',
+        ].join(' ')}
+      >
+        <div className="flex flex-col lg:flex-row lg:items-center lg:gap-8">
+          <a href="#" className={getDesktopNavClass('Home') + ' max-lg:hidden'} onClick={(e) => handleNavClick(e, 'Home')}>
             <Home size={18} className="opacity-90" />
             <span>Home</span>
           </a>
           <a
             href="#"
-            className={getNavLinkClass('Agendas')}
-            onClick={(e) => handleNavClick(e, 'Agendas')}
+            className={getMobileNavClass('Home') + ' lg:hidden'}
+            onClick={(e) => handleNavClick(e, 'Home')}
           >
+            <Home size={18} className="opacity-90 shrink-0" />
+            <span>Home</span>
+          </a>
+
+          <a href="#" className={getDesktopNavClass('Agendas') + ' max-lg:hidden'} onClick={(e) => handleNavClick(e, 'Agendas')}>
             <FileText size={18} className="opacity-90" />
             <span>Agendas</span>
           </a>
           <a
             href="#"
-            className={getNavLinkClass('Senate Meetings')}
+            className={getMobileNavClass('Agendas') + ' lg:hidden'}
+            onClick={(e) => handleNavClick(e, 'Agendas')}
+          >
+            <FileText size={18} className="opacity-90 shrink-0" />
+            <span>Agendas</span>
+          </a>
+
+          <a
+            href="#"
+            className={getDesktopNavClass('Senate Meetings') + ' max-lg:hidden'}
             onClick={(e) => handleNavClick(e, 'Senate Meetings')}
           >
             <Calendar size={18} className="opacity-90" />
             <span>Senate Meetings</span>
           </a>
-          <div className="relative" ref={minutesRef}>
+          <a
+            href="#"
+            className={getMobileNavClass('Senate Meetings') + ' lg:hidden'}
+            onClick={(e) => handleNavClick(e, 'Senate Meetings')}
+          >
+            <Calendar size={18} className="opacity-90 shrink-0" />
+            <span>Senate Meetings</span>
+          </a>
+
+          <div className="relative max-lg:w-full" ref={minutesRef}>
             <a
               href="#"
-              className={`${getNavLinkClass('Minutes')} ${isMinutesOpen ? 'text-white font-semibold' : ''}`}
+              className={`${getDesktopNavClass('Minutes')} max-lg:hidden ${isMinutesOpen ? DESKTOP_NAV_ACTIVE : ''}`}
               onClick={(e) => handleNavClick(e, 'Minutes')}
               aria-expanded={isMinutesOpen}
               aria-haspopup="dialog"
             >
-              <div className="relative flex items-center justify-center min-w-[22px]">
+              <div className="relative flex min-w-[22px] items-center justify-center">
                 <BookOpen size={18} className="opacity-90" />
                 {publishedWithFiles.length > 0 && (
-                  <span className="absolute -top-[9px] -right-[10px] min-w-[18px] h-[18px] px-[5px] flex items-center justify-center rounded-full bg-emerald-500 text-white text-[0.65rem] font-bold leading-none shadow-[0_0_0_2px_#030F26]">
+                  <span className="absolute -right-2.5 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-emerald-500 px-1 text-[0.65rem] font-bold leading-none text-white shadow-[0_0_0_2px_#030F26]">
+                    {publishedWithFiles.length > 9 ? '9+' : publishedWithFiles.length}
+                  </span>
+                )}
+              </div>
+              <span>Minutes</span>
+            </a>
+            <a
+              href="#"
+              className={`${getMobileNavClass('Minutes', isMinutesOpen)} lg:hidden`}
+              onClick={(e) => handleNavClick(e, 'Minutes')}
+              aria-expanded={isMinutesOpen}
+              aria-haspopup="dialog"
+            >
+              <div className="relative flex min-w-[22px] items-center justify-center shrink-0">
+                <BookOpen size={18} className="opacity-90" />
+                {publishedWithFiles.length > 0 && (
+                  <span className="absolute -right-2.5 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-emerald-500 px-1 text-[0.65rem] font-bold leading-none text-white shadow-[0_0_0_2px_#030F26]">
                     {publishedWithFiles.length > 9 ? '9+' : publishedWithFiles.length}
                   </span>
                 )}
@@ -152,26 +277,42 @@ const Navbar = () => {
               onRetry={refetchMinutes}
             />
           </div>
-          
-          <div className="relative" ref={notificationRef}>
+
+          <div className="relative max-lg:w-full" ref={notificationRef}>
             <a
               href="#"
-              className={`${getNavLinkClass('Notifications')} ${isNotificationOpen ? 'text-white font-semibold' : ''}`}
+              className={`${getDesktopNavClass('Notifications')} max-lg:hidden ${isNotificationOpen ? DESKTOP_NAV_ACTIVE : ''}`}
               onClick={(e) => handleNavClick(e, 'Notifications')}
               aria-expanded={isNotificationOpen}
               aria-haspopup="dialog"
             >
-              <div className="relative flex items-center justify-center min-w-[22px]">
+              <div className="relative flex min-w-[22px] items-center justify-center">
                 <Bell size={18} className="opacity-90" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-[9px] -right-[10px] min-w-[18px] h-[18px] px-[5px] flex items-center justify-center rounded-full bg-red-500 text-white text-[0.65rem] font-bold leading-none shadow-[0_0_0_2px_#030F26]">
+                  <span className="absolute -right-2.5 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[0.65rem] font-bold leading-none text-white shadow-[0_0_0_2px_#030F26]">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
               </div>
               <span>Notifications</span>
             </a>
-            
+            <a
+              href="#"
+              className={`${getMobileNavClass('Notifications', isNotificationOpen)} lg:hidden`}
+              onClick={(e) => handleNavClick(e, 'Notifications')}
+              aria-expanded={isNotificationOpen}
+              aria-haspopup="dialog"
+            >
+              <div className="relative flex min-w-[22px] items-center justify-center shrink-0">
+                <Bell size={18} className="opacity-90" />
+                {unreadCount > 0 && (
+                  <span className="absolute -right-2.5 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[0.65rem] font-bold leading-none text-white shadow-[0_0_0_2px_#030F26]">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </div>
+              <span>Notifications</span>
+            </a>
             <NotificationDropdown
               isOpen={isNotificationOpen}
               notifications={notifications}
@@ -190,33 +331,41 @@ const Navbar = () => {
           </div>
         </div>
 
-        <div className="flex items-center max-[1200px]:w-full max-[1200px]:px-[30px] max-[1200px]:py-[15px]">
+        {/* Profile / Login */}
+        <div className="mt-auto border-t border-white/10 p-4 lg:mt-0 lg:border-0 lg:p-0">
           {currentUser ? (
-            <div className="relative" ref={profileRef}>
+            <div className="relative w-full lg:w-auto" ref={profileRef}>
               <button
-                className="flex items-center gap-[10px] bg-white/5 border border-white/10 cursor-pointer hover:bg-white/10 px-[12px] py-[6px] rounded-full transition-colors text-white"
+                type="button"
+                className="flex w-full items-center gap-3 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-white transition-colors hover:bg-white/10 lg:w-auto lg:gap-2.5 lg:px-3 lg:py-1.5"
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
+                aria-expanded={isProfileOpen}
               >
-                <img 
-                  src={`https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.name || 'User')}&background=0ea5e9&color=fff&bold=true`} 
-                  alt="Profile" 
-                  className="w-7 h-7 rounded-full"
+                <img
+                  src={`https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.name || 'User')}&background=0ea5e9&color=fff&bold=true`}
+                  alt=""
+                  className="h-9 w-9 shrink-0 rounded-full lg:h-7 lg:w-7"
                 />
-                <div className="flex flex-col items-start max-[480px]:hidden">
-                  <span className="text-[0.85rem] font-semibold leading-none mb-1">{currentUser.name?.split(' ')[0] || 'User'}</span>
-                  <span className="text-[0.7rem] text-[#94a3b8] capitalize leading-none tracking-wide">{currentUser.role?.replace(/_/g, ' ')}</span>
+                <div className="flex min-w-0 flex-1 flex-col items-start text-left lg:flex-none">
+                  <span className="truncate text-sm font-semibold leading-tight">
+                    {currentUser.name?.split(' ')[0] || 'User'}
+                  </span>
+                  <span className="truncate text-xs capitalize tracking-wide text-[#94a3b8]">
+                    {currentUser.role?.replace(/_/g, ' ')}
+                  </span>
                 </div>
               </button>
-              
+
               {isProfileOpen && (
-                <div className="absolute top-[calc(100%+12px)] right-0 w-[220px] bg-white rounded-xl shadow-2xl z-[200] text-gray-800 border border-gray-100 flex flex-col py-2 max-[1200px]:left-0 max-[1200px]:right-auto max-[480px]:w-full">
-                  <div className="px-5 py-3 border-b border-gray-100 flex flex-col">
-                    <span className="text-[0.95rem] font-bold text-[#0f172a] truncate">{currentUser.name}</span>
-                    <span className="text-[0.8rem] text-[#64748b] truncate mt-1">{currentUser.email}</span>
+                <div className="absolute bottom-full left-0 right-0 z-[200] mb-2 flex flex-col rounded-xl border border-gray-100 bg-white py-2 text-gray-800 shadow-2xl lg:bottom-auto lg:left-auto lg:right-0 lg:top-[calc(100%+12px)] lg:mb-0 lg:w-[220px]">
+                  <div className="flex flex-col border-b border-gray-100 px-5 py-3">
+                    <span className="truncate text-[0.95rem] font-bold text-[#0f172a]">{currentUser.name}</span>
+                    <span className="mt-1 truncate text-[0.8rem] text-[#64748b]">{currentUser.email}</span>
                   </div>
                   <div className="p-2">
                     <button
-                      className="flex items-center gap-3 px-3 py-2.5 text-[0.9rem] text-[#ef4444] hover:bg-red-50 hover:text-red-700 font-medium transition-colors cursor-pointer border-none bg-transparent w-full text-left rounded-lg"
+                      type="button"
+                      className="flex w-full cursor-pointer items-center gap-3 rounded-lg border-none bg-transparent px-3 py-2.5 text-left text-[0.9rem] font-medium text-[#ef4444] transition-colors hover:bg-red-50 hover:text-red-700"
                       onClick={() => logout()}
                     >
                       <LogOut size={16} /> Sign Out
@@ -227,8 +376,12 @@ const Navbar = () => {
             </div>
           ) : (
             <button
-              className={`flex items-center gap-[8px] bg-transparent text-white border border-white/40 px-[16px] py-[8px] rounded-[6px] text-[0.85rem] font-medium cursor-pointer transition-all duration-200 ease-in whitespace-nowrap hover:bg-white/10 hover:border-white max-[1200px]:w-full max-[1200px]:justify-center max-[1200px]:p-[12px] ${menuOpen === 'Login' ? 'active' : ''}`}
-              onClick={() => navigate('/login')}
+              type="button"
+              className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-md border border-white/40 bg-transparent px-4 py-3 text-[0.9rem] font-medium text-white transition-all hover:border-white hover:bg-white/10 lg:w-auto lg:py-2"
+              onClick={() => {
+                closeMobileMenu();
+                navigate('/login');
+              }}
             >
               <Lock size={16} />
               Login
@@ -241,4 +394,3 @@ const Navbar = () => {
 };
 
 export default Navbar;
-

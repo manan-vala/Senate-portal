@@ -149,7 +149,7 @@ export const updateAgenda = async (req, res) => {
 			if (typeof itemNumber === 'number') agenda.itemNumber = itemNumber;
 			if (vpRemarks !== undefined) agenda.vpRemarks = vpRemarks;
 			if (status) {
-				if (!['submitted', 'under_review', 'accepted', 'rejected', 'merged'].includes(status)) {
+				if (!['submitted', 'under_review', 'accepted', 'finalised', 'rejected', 'merged'].includes(status)) {
 					return res.status(400).json({ message: 'Invalid status' });
 				}
 				agenda.status = status;
@@ -201,8 +201,8 @@ export const reviewAgenda = async (req, res) => {
 		// Only VP reaches here via route-level roleMiddleware
 		const { action, itemNumber, mergedInto, vpRemarks } = req.body;
 
-		if (!action || !['accept', 'reject', 'merge'].includes(action)) {
-			return res.status(400).json({ message: 'Invalid action. Use accept, reject or merge.' });
+		if (!action || !['accept', 'reject', 'merge', 'finalise'].includes(action)) {
+			return res.status(400).json({ message: 'Invalid action. Use accept, reject, merge or finalise.' });
 		}
 
 		if (action === 'accept') {
@@ -214,6 +214,17 @@ export const reviewAgenda = async (req, res) => {
 			if (!mergedInto) return res.status(400).json({ message: 'mergedInto id is required for merge action' });
 			agenda.status = 'merged';
 			agenda.mergedInto = mergedInto;
+		} else if (action === 'finalise') {
+			if (agenda.status !== 'accepted') {
+				return res.status(400).json({ message: 'Only accepted agendas can be finalised' });
+			}
+			const resolvedItemNumber =
+				typeof itemNumber === 'number' ? itemNumber : agenda.itemNumber;
+			if (resolvedItemNumber == null || Number.isNaN(Number(resolvedItemNumber))) {
+				return res.status(400).json({ message: 'Item number is required before finalising an agenda' });
+			}
+			agenda.status = 'finalised';
+			agenda.itemNumber = Number(resolvedItemNumber);
 		}
 
 		if (vpRemarks !== undefined) agenda.vpRemarks = vpRemarks;
