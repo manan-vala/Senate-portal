@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import { useNavigate, Outlet, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -30,6 +30,7 @@ import useNotifications from "../../hooks/useNotifications";
 import { resolveUploadUrl } from "../../utils/uploads";
 import { getCurrentUser, getRoleLabel } from "../../utils/auth";
 import UserAvatar from "../../components/UserAvatar";
+import NotificationDropdown from "../../components/Navbar/NotificationDropdown";
 import "./vp-dashboard.css";
 
 // =========================================================================
@@ -99,6 +100,21 @@ const VP_Dashboard = () => {
   const [isNotificationDropdownOpen, setIsNotificationDropdownOpen] =
     useState(false);
   const [isBroadcastModalOpen, setIsBroadcastModalOpen] = useState(false);
+  const notificationRef = useRef(null);
+
+  useEffect(() => {
+    if (!isNotificationDropdownOpen) return undefined;
+    const handleClickOutside = (event) => {
+      if (
+        notificationRef.current &&
+        !notificationRef.current.contains(event.target)
+      ) {
+        setIsNotificationDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isNotificationDropdownOpen]);
 
   // --- Notifications Hub Truncation/Slicing Toggles ---
   const [visibleNotifCount, setVisibleNotifCount] = useState(5);
@@ -812,95 +828,65 @@ const VP_Dashboard = () => {
           </div>
 
           {/* Header Right: Stateful Notification Bell & User profile card */}
-          <div className="vp-header-right" style={{ position: "relative" }}>
-            <button
-              className="vp-notification-btn"
-              onClick={() =>
-                setIsNotificationDropdownOpen(!isNotificationDropdownOpen)
-              }
-              title="Notifications"
-            >
-              <Bell size={20} />
-              {unreadCount > 0 && (
-                <span className="vp-notification-badge">{unreadCount}</span>
-              )}
-            </button>
+          <div className="vp-header-right">
+            <div className="vp-notification-wrap" ref={notificationRef}>
+              <button
+                type="button"
+                className={`vp-notification-btn${isNotificationDropdownOpen ? " is-open" : ""}`}
+                onClick={() =>
+                  setIsNotificationDropdownOpen(!isNotificationDropdownOpen)
+                }
+                title="Notifications"
+                aria-expanded={isNotificationDropdownOpen}
+                aria-haspopup="dialog"
+              >
+                <Bell size={20} strokeWidth={2} />
+                {unreadCount > 0 && (
+                  <span className="vp-notification-badge">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                )}
+              </button>
 
-            {isNotificationDropdownOpen && (
-              <div className="vp-notifications-dropdown">
-                <div className="vp-notifications-header">
-                  <h3>System Notifications</h3>
-                  <div style={{ display: "flex", gap: "8px" }}>
-                    {unreadCount > 0 && (
-                      <button
-                        className="vp-notif-action-btn"
-                        onClick={markAllRead}
-                      >
-                        Mark all read
-                      </button>
-                    )}
-                    <button
-                      className="vp-notif-action-btn primary"
-                      style={{
-                        backgroundColor: "var(--primary-blue)",
-                        color: "var(--white)",
-                        padding: "2px 8px",
-                        borderRadius: "4px",
-                      }}
-                      onClick={() => {
-                        setIsNotificationDropdownOpen(false);
-                        setIsBroadcastModalOpen(true);
-                      }}
-                    >
-                      Broadcast
-                    </button>
-                  </div>
-                </div>
-
-                <div className="vp-notifications-list-container">
-                  {notificationsLoading ? (
-                    <div className="vp-notif-loading">
-                      <div className="vp-spinner small"></div>
-                    </div>
-                  ) : notifications.length === 0 ? (
-                    <div className="vp-notif-empty">
-                      <Bell size={24} style={{ opacity: 0.4 }} />
-                      <p>No notifications yet</p>
-                    </div>
-                  ) : (
-                    notifications.map((notif) => (
-                      <div
-                        key={notif._id}
-                        className={`vp-notif-item ${notif.isRead ? "read" : "unread"}`}
-                        onClick={() => !notif.isRead && markAsRead(notif._id)}
-                      >
-                        <div className="vp-notif-badge-dot"></div>
-                        <div className="vp-notif-content">
-                          <h4 className="vp-notif-title">{notif.title}</h4>
-                          {notif.recipient && (
-                            <span
-                              style={{
-                                fontSize: "0.68rem",
-                                fontWeight: 600,
-                                color: "var(--primary-blue)",
-                                margin: "2px 0",
-                              }}
-                            >
-                              To: {notif.recipient.name} (
-                              {notif.recipient.role?.toUpperCase()})
-                            </span>
-                          )}
-                          <p className="vp-notif-msg">{notif.message}</p>
-                          <span className="vp-notif-time">
-                            {formatDate(notif.createdAt)}
-                          </span>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            )}
+              <NotificationDropdown
+                isOpen={isNotificationDropdownOpen}
+                placement="vp"
+                title="System Notifications"
+                subtitle={
+                  notifications.length > 0
+                    ? `${notifications.length} alert${notifications.length === 1 ? "" : "s"} in hub`
+                    : "No alerts sent yet"
+                }
+                notifications={notifications}
+                unreadCount={unreadCount}
+                loading={notificationsLoading}
+                error={notificationsError}
+                showRecipient
+                headerActions={
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-[0.72rem] font-semibold text-white transition-colors hover:bg-white/20"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsNotificationDropdownOpen(false);
+                      setIsBroadcastModalOpen(true);
+                    }}
+                  >
+                    <Megaphone size={13} />
+                    Broadcast
+                  </button>
+                }
+                onMarkAllRead={markAllRead}
+                onMarkRead={markAsRead}
+                onDelete={deleteNotification}
+                onRetry={refetchNotifications}
+                footerLeftLabel="Open notification hub"
+                onGoHome={() => {
+                  setIsNotificationDropdownOpen(false);
+                  navigate("/vp-dashboard/notification");
+                }}
+              />
+            </div>
 
             <div className="vp-user-profile">
               <UserAvatar

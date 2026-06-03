@@ -282,6 +282,7 @@
   position: sticky;
   top: 0;
   z-index: 90;
+  overflow: visible;
 }
 
 .vp-header-left {
@@ -311,39 +312,60 @@
   gap: 20px;
 }
 
-.vp-notification-btn {
-  background: none;
-  border: none;
-  color: var(--text-muted);
+.vp-notification-wrap {
   position: relative;
-  cursor: pointer;
-  padding: 6px;
-  border-radius: 50%;
-  transition: all var(--transition-fast);
+}
+
+.vp-notification-btn {
+  position: relative;
   display: flex;
   align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  color: #64748b;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .vp-notification-btn:hover {
-  background-color: #f1f5f9;
-  color: var(--text-primary);
+  border-color: #cbd5e1;
+  color: #030f26;
+  background: #f1f5f9;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.vp-notification-btn.is-open {
+  border-color: #030f26;
+  color: #ffffff;
+  background: linear-gradient(135deg, #030f26 0%, #0f2744 100%);
+  box-shadow: 0 6px 16px rgba(3, 15, 38, 0.22);
 }
 
 .vp-notification-badge {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 16px;
-  height: 16px;
-  background-color: #ef4444;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
   color: var(--white);
-  border-radius: 50%;
-  font-size: 0.65rem;
-  font-weight: bold;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 2px solid var(--white);
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
 }
 
 .vp-user-profile {
