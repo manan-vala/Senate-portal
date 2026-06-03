@@ -618,7 +618,10 @@ const VP_Dashboard = () => {
               <li>
                 <span
                   className={`vp-menu-link ${location.pathname === "/vp-dashboard" || location.pathname === "/vp-dashboard/" ? "active" : ""}`}
-                  onClick={() => navigate("/vp-dashboard")}
+                  onClick={() => {
+                    setActiveTab("own");
+                    navigate("/vp-dashboard");
+                  }}
                 >
                   <LayoutDashboard size={18} />
                   Dashboard
@@ -642,10 +645,10 @@ const VP_Dashboard = () => {
               </li>
               <li>
                 <span
-                  className="vp-menu-link"
+                  className={`vp-menu-link ${location.pathname.startsWith("/vp-dashboard/my-agendas") ? "active" : ""}`}
                   onClick={() => {
-                    navigate("/vp-dashboard");
                     setActiveTab("own");
+                    navigate("/vp-dashboard/my-agendas");
                   }}
                 >
                   <FileText size={18} />

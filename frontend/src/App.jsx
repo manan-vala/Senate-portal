@@ -5,6 +5,7 @@ import EditAgenda from './pages/Submitagenda/EditAgenda';
 import MemberDashboard from './pages/MemberDashboard/MemberDashboard';
 import VP_Dashboard from './pages/vp-dashboard/VP_Dashboard';
 import VPDashboardHome from './pages/vp-dashboard/VPDashboardHome';
+import VPMyAgendas from './pages/vp-dashboard/VPMyAgendas';
 import VPManageMeetings from './pages/vp-dashboard/VPManageMeetings';
 import VPNotificationHub from './pages/vp-dashboard/VPNotificationHub';
 import AuthHandler from './pages/AuthHandler';
@@ -30,6 +31,7 @@ function App() {
         <Route element={<VpLayout />}>
           <Route path="/vp-dashboard" element={<VP_Dashboard />}>
             <Route index element={<VPDashboardHome />} />
+            <Route path="my-agendas" element={<VPMyAgendas />} />
             <Route path="manage-meetings" element={<VPManageMeetings />} />
             <Route path="notification" element={<VPNotificationHub />} />
           </Route>
