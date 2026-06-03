@@ -43,7 +43,9 @@ export default function VPDashboardHome() {
     setReviewMergedInto,
     setIsReviewModalOpen,
     setSelectedMeeting,
-    setIsAnnounceModalOpen
+    setIsAnnounceModalOpen,
+    handleEditOwnAgenda,
+    handleDeleteOwnAgenda,
   } = useOutletContext();
 
   const firstName = getFirstName(currentUser?.name);
@@ -142,7 +144,7 @@ export default function VPDashboardHome() {
               )
               : 'No active window'}
           </p>
-          <span className="vp-stat-card-action" onClick={() => navigate('/submit-agenda')}>
+          <span className="vp-stat-card-action" onClick={() => navigate('/vp-dashboard/submit-agenda')}>
             Submit Now <ArrowRight size={14} />
           </span>
         </div>
@@ -199,6 +201,9 @@ export default function VPDashboardHome() {
           setReviewMergedInto(agenda.mergedInto || '');
           setIsReviewModalOpen(true);
         }}
+        onEdit={handleEditOwnAgenda}
+        onDelete={handleDeleteOwnAgenda}
+        showOwnActions={activeTab === 'own'}
       />
 
       {/* Footer: Latest Announcements alert block */}

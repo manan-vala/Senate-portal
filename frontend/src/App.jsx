@@ -40,6 +40,11 @@ function App() {
             <Route path="manage-meetings" element={<VPManageMeetings />} />
             <Route path="upload-minutes" element={<VPUploadMinutes />} />
             <Route path="notification" element={<VPNotificationHub />} />
+            <Route path="submit-agenda" element={<Submitagenda embedded />} />
+            <Route
+              path="edit-agenda/:id"
+              element={<EditAgenda embedded returnPath="/vp-dashboard/my-agendas" />}
+            />
           </Route>
         </Route>
       </Route>

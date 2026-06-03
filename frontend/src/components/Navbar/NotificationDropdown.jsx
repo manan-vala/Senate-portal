@@ -8,35 +8,17 @@ import {
   Clock,
   Calendar,
   MapPin,
-  FileText,
   AlertCircle,
-  BookOpen,
   CheckCheck,
   Loader2,
   Inbox,
   Users,
 } from 'lucide-react';
-
-const formatRelativeTime = (dateString) => {
-  if (!dateString) return '';
-  const date = new Date(dateString);
-  const now = new Date();
-  const diffMs = now - date;
-  const diffMins = Math.floor(diffMs / 60000);
-  if (diffMins < 1) return 'Just now';
-  if (diffMins < 60) return `${diffMins}m ago`;
-  const diffHours = Math.floor(diffMins / 60);
-  if (diffHours < 24) return `${diffHours}h ago`;
-  const diffDays = Math.floor(diffHours / 24);
-  if (diffDays < 7) return `${diffDays}d ago`;
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: 'numeric',
-    hour12: true,
-  }).format(date);
-};
+import {
+  formatRelativeTime,
+  getCategoryConfig,
+  cleanNotificationMessage,
+} from '../../utils/notificationDisplay';
 
 const formatDate = (dateString) => {
   if (!dateString) return 'TBD';
@@ -45,16 +27,6 @@ const formatDate = (dateString) => {
     day: 'numeric',
     year: 'numeric',
   });
-};
-
-const CATEGORY_CONFIG = {
-  submission_open: { icon: FileText, tone: 'blue', label: 'Submissions open' },
-  submission_closed: { icon: FileText, tone: 'slate', label: 'Submissions closed' },
-  deadline: { icon: AlertCircle, tone: 'amber', label: 'Deadline reminder' },
-  meeting: { icon: Calendar, tone: 'emerald', label: 'Meeting scheduled' },
-  meeting_updated: { icon: Calendar, tone: 'blue', label: 'Meeting updated' },
-  minutes: { icon: BookOpen, tone: 'indigo', label: 'Minutes published' },
-  minutes_pending: { icon: BookOpen, tone: 'indigo', label: 'Minutes update' },
 };
 
 const TONE_CLASSES = {
@@ -70,9 +42,6 @@ const META_PANEL =
   'mt-2.5 flex flex-col gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5';
 
 const META_ROW = 'flex items-center gap-2 text-xs font-medium text-slate-700';
-
-const getCategoryConfig = (category) =>
-  CATEGORY_CONFIG[category] || { icon: Bell, tone: 'navy', label: 'Notification' };
 
 const RoleChip = ({ label }) => (
   <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-semibold text-indigo-800">
@@ -168,7 +137,7 @@ const MetadataPanel = ({ notif, onSubmitNow }) => {
 };
 
 const NotificationItem = ({ notif, onRead, onDelete, onSubmitNow, showRecipient }) => {
-  const category = getCategoryConfig(notif.metadata?.category);
+  const category = getCategoryConfig(notif);
   const Icon = category.icon;
 
   return (
@@ -209,7 +178,7 @@ const NotificationItem = ({ notif, onRead, onDelete, onSubmitNow, showRecipient 
           </span>
         )}
         <p className="line-clamp-3 text-[0.82rem] leading-relaxed text-slate-600">
-          {notif.message?.split('\n\nOpen in portal:')[0] || notif.message}
+          {cleanNotificationMessage(notif.message)}
         </p>
         <MetadataPanel notif={notif} onSubmitNow={onSubmitNow} />
       </div>
@@ -264,26 +233,27 @@ export default function NotificationDropdown({
   onSubmitNow,
 }) {
   const hasUnread = unreadCount > 0;
-  const [usePortal, setUsePortal] = useState(false);
+  const [useMobilePortal, setUseMobilePortal] = useState(false);
+  const isVpPlacement = placement === 'vp';
 
   useEffect(() => {
-    const breakpoint = placement === 'vp' ? '(max-width: 768px)' : '(max-width: 1023px)';
-    const mq = window.matchMedia(breakpoint);
-    const update = () => setUsePortal(mq.matches);
+    if (isVpPlacement) return undefined;
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const update = () => setUseMobilePortal(mq.matches);
     update();
     mq.addEventListener('change', update);
     return () => mq.removeEventListener('change', update);
-  }, [placement]);
+  }, [isVpPlacement]);
 
   if (!isOpen) return null;
 
   const panelBase =
     'flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-slate-800 shadow-[0_24px_48px_-12px_rgba(3,15,38,0.28),0_8px_20px_-8px_rgba(3,15,38,0.12)] transition-all duration-200 ease-out';
 
-  const panelClassName = usePortal
-    ? `fixed inset-x-4 bottom-4 z-[250] mx-auto max-h-[min(70dvh,520px)] w-full max-w-lg ${panelBase} max-sm:inset-x-3`
-    : placement === 'vp'
-      ? `absolute top-[calc(100%+12px)] right-0 z-[1100] w-[min(420px,calc(100vw-2.5rem))] origin-top-right ${panelBase}`
+  const panelClassName = isVpPlacement
+    ? `vp-header-notif-dropdown ${panelBase}`
+    : useMobilePortal
+      ? `fixed inset-x-4 bottom-4 z-[250] mx-auto max-h-[min(70dvh,520px)] w-full max-w-lg ${panelBase} max-sm:inset-x-3`
       : `absolute top-[calc(100%+10px)] right-0 z-[201] w-[min(420px,calc(100vw-2rem))] origin-top-right ${panelBase}`;
 
   const panel = (
@@ -291,6 +261,8 @@ export default function NotificationDropdown({
       className={panelClassName}
       role="dialog"
       aria-label="Notifications"
+      data-notification-dropdown-panel
+      onClick={(e) => e.stopPropagation()}
     >
       {placement === 'navbar' && (
         <div className="pointer-events-none absolute -top-[6px] right-7 hidden h-3 w-3 rotate-45 border-l border-t border-slate-200/80 bg-[#030F26] lg:block" />
@@ -389,5 +361,8 @@ export default function NotificationDropdown({
     </div>
   );
 
-  return usePortal ? createPortal(panel, document.body) : panel;
+  if (!isVpPlacement && useMobilePortal) {
+    return createPortal(panel, document.body);
+  }
+  return panel;
 }

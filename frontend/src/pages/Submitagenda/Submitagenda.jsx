@@ -18,7 +18,7 @@ const BOARD_OPTIONS = [
   'Other',
 ];
 
-const Submitagenda = () => {
+const Submitagenda = ({ embedded = false }) => {
   const [searchParams] = useSearchParams();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -123,8 +123,12 @@ const Submitagenda = () => {
   }, [searchParams]);
 
 
+  const outerClass = embedded
+    ? 'vp-submit-agenda-wrap w-full'
+    : 'min-h-screen bg-linear-to-br from-slate-50 via-white to-blue-50 px-4 py-10 sm:px-6 lg:px-8';
+
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-blue-50 px-4 py-10 sm:px-6 lg:px-8">
+    <div className={outerClass}>
       <form
         className="mx-auto w-full max-w-3xl rounded-2xl bg-white p-6 shadow-[0_6px_30px_rgba(16,24,40,0.06)] ring-1 ring-slate-200 sm:p-8"
         onSubmit={submit}

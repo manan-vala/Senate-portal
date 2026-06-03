@@ -1,5 +1,6 @@
 import React from 'react';
-import { FileText, CheckCircle2 } from 'lucide-react';
+import { FileText, CheckCircle2, Edit3, Trash2 } from 'lucide-react';
+import { canSubmitterEditAgenda } from '../../utils/agendaPermissions';
 
 const formatAgendaStatus = (status) => {
   if (status === 'finalised') return 'Finalised';
@@ -21,6 +22,9 @@ export default function VPAgendasRegistry({
   activeAgendasList,
   formatDate,
   onReview,
+  onEdit,
+  onDelete,
+  showOwnActions = false,
   onFinalise,
   finaliseLoadingId = null,
 }) {
@@ -150,42 +154,63 @@ export default function VPAgendasRegistry({
                     </td>
                   )}
                   <td>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                      <button
-                        type="button"
-                        className="vp-btn vp-btn-primary"
-                        style={{
-                          padding: '4px 10px',
-                          fontSize: '0.74rem',
-                          width: 'auto',
-                          height: '28px',
-                        }}
-                        onClick={() => onReview(agenda)}
-                      >
-                        {agenda.status === 'finalised' ? 'View' : 'Review'}
-                      </button>
-                      {agenda.status === 'accepted' && onFinalise && (
-                        <button
-                          type="button"
-                          className="vp-btn"
-                          style={{
-                            padding: '4px 10px',
-                            fontSize: '0.74rem',
-                            width: 'auto',
-                            height: '28px',
-                            backgroundColor: '#1d4ed8',
-                            color: '#fff',
-                            border: 'none',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                          }}
-                          disabled={finaliseLoadingId === agenda._id}
-                          onClick={() => onFinalise(agenda)}
-                        >
-                          <CheckCircle2 size={14} />
-                          {finaliseLoadingId === agenda._id ? 'Saving…' : 'Finalise'}
-                        </button>
+                    <div className="vp-agenda-actions">
+                      {showOwnActions ? (
+                        <>
+                          {canSubmitterEditAgenda(agenda.status) ? (
+                            <>
+                              {onEdit && (
+                                <button
+                                  type="button"
+                                  className="vp-agenda-action-btn vp-agenda-action-btn--edit"
+                                  onClick={() => onEdit(agenda)}
+                                >
+                                  <Edit3 size={13} />
+                                  Edit
+                                </button>
+                              )}
+                              {onDelete && (
+                                <button
+                                  type="button"
+                                  className="vp-agenda-action-btn vp-agenda-action-btn--delete"
+                                  onClick={() => onDelete(agenda)}
+                                >
+                                  <Trash2 size={13} />
+                                  Delete
+                                </button>
+                              )}
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              className="vp-agenda-action-btn vp-agenda-action-btn--muted"
+                              onClick={() => onReview(agenda)}
+                            >
+                              View
+                            </button>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="vp-btn vp-btn-primary vp-agenda-action-primary"
+                            onClick={() => onReview(agenda)}
+                          >
+                            {agenda.status === 'finalised' ? 'View' : 'Review'}
+                          </button>
+                          {agenda.status === 'accepted' && onFinalise && (
+                            <button
+                              type="button"
+                              className="vp-btn vp-agenda-action-finalise"
+                              disabled={finaliseLoadingId === agenda._id}
+                              onClick={() => onFinalise(agenda)}
+                            >
+                              <CheckCircle2 size={14} />
+                              {finaliseLoadingId === agenda._id ? 'Saving…' : 'Finalise'}
+                            </button>
+                          )}
+                        </>
                       )}
                     </div>
                   </td>

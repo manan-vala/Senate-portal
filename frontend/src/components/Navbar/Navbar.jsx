@@ -4,7 +4,7 @@ import { Home, FileText, Calendar, BookOpen, Bell, Lock, Menu, X, LogOut } from 
 import useNotifications from '../../hooks/useNotifications';
 import useMinutes from '../../hooks/useMinutes';
 import MinutesDropdown from './MinutesDropdown';
-import { getCurrentUser, logout } from '../../utils/auth';
+import { getCurrentUser, getCurrentRole, logout, normalizeRole } from '../../utils/auth';
 import NotificationDropdown from './NotificationDropdown';
 
 const MOBILE_NAV_LINK =
@@ -331,13 +331,17 @@ const Navbar = () => {
                 if (!notif.isRead) markAsRead(notif._id);
                 setIsNotificationOpen(false);
                 closeMobileMenu();
+                const submitBase =
+                  normalizeRole(getCurrentRole()) === 'vp'
+                    ? '/vp-dashboard/submit-agenda'
+                    : '/submit-agenda';
                 if (meetingId) {
                   localStorage.setItem('pendingMeetingId', meetingId);
                   navigate(
-                    `/submit-agenda?meetingId=${encodeURIComponent(meetingId)}`,
+                    `${submitBase}?meetingId=${encodeURIComponent(meetingId)}`,
                   );
                 } else {
-                  navigate('/submit-agenda');
+                  navigate(submitBase);
                 }
               }}
             />
