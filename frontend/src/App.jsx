@@ -25,6 +25,8 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route element={<ProtectedRoute allowedRoles={['gs', 'senator']} />}>
           <Route path="/dashboard" element={<MemberDashboard />} />
+        </Route>
+        <Route element={<ProtectedRoute allowedRoles={['vp', 'gs', 'senator']} />}>
           <Route path="/submit-agenda" element={<Submitagenda />} />
           <Route path="/edit-agenda/:id" element={<EditAgenda />} />
         </Route>

@@ -327,6 +327,19 @@ const Navbar = () => {
                 setIsNotificationOpen(false);
                 navigate('/');
               }}
+              onSubmitNow={(notif, meetingId) => {
+                if (!notif.isRead) markAsRead(notif._id);
+                setIsNotificationOpen(false);
+                closeMobileMenu();
+                if (meetingId) {
+                  localStorage.setItem('pendingMeetingId', meetingId);
+                  navigate(
+                    `/submit-agenda?meetingId=${encodeURIComponent(meetingId)}`,
+                  );
+                } else {
+                  navigate('/submit-agenda');
+                }
+              }}
             />
           </div>
         </div>

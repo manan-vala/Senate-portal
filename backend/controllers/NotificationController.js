@@ -3,20 +3,27 @@ import Notification from "../models/Notification.js";
 import SenateMeeting from "../models/SenateMeeting.js";
 import User from "../models/User.js";
 import Minutes from "../models/Minutes.js";
-
-const hasValidRecipientId = (user) =>
-  user?._id && mongoose.Types.ObjectId.isValid(String(user._id));
+import { resolveRecipientId } from "../utils/notificationRecipient.js";
+import {
+  fetchPublicNotifications,
+  countPublicNotifications,
+} from "../utils/publicNotifications.js";
 
 export const listNotifications = async (req, res) => {
   try {
     const { unreadOnly, scope } = req.query;
     let filter = {};
-    if (!hasValidRecipientId(req.user)) {
-      return res.json([]);
+    const recipientId = resolveRecipientId(req.user);
+    if (!recipientId) {
+      let notifications = await fetchPublicNotifications();
+      if (unreadOnly === "true") {
+        notifications = notifications.filter((n) => !n.isRead);
+      }
+      return res.json(notifications);
     }
     // Navbar inbox: each user sees only their notifications. VP hub uses ?scope=all.
     if (req.user.role !== 'vp' || scope !== 'all') {
-      filter.recipient = req.user._id;
+      filter.recipient = recipientId;
     }
     if (unreadOnly === "true") filter.isRead = false;
 
@@ -34,11 +41,12 @@ export const getUnreadCount = async (req, res) => {
   try {
     const { scope } = req.query;
     let filter = { isRead: false };
-    if (!hasValidRecipientId(req.user)) {
-      return res.json({ unread: 0 });
+    const recipientId = resolveRecipientId(req.user);
+    if (!recipientId) {
+      return res.json({ unread: await countPublicNotifications() });
     }
     if (req.user.role !== 'vp' || scope !== 'all') {
-      filter.recipient = req.user._id;
+      filter.recipient = recipientId;
     }
     const count = await Notification.countDocuments(filter);
     res.json({ unread: count });

@@ -11,6 +11,7 @@ import {
   scheduleConfirmed,
   addAnnouncement,
   removeAnnouncement,
+  notifyMeetingMembers,
   deleteMeeting
 } from '../controllers/senateMeetingController.js';
 import { protect } from '../middleware/authMiddleware.js';
@@ -32,6 +33,7 @@ router.patch('/:id', protect, roleMiddleware('vp'), updateMeeting);
 router.delete('/:id', protect, roleMiddleware('vp'), deleteMeeting);
 
 router.patch('/:id/open', protect, roleMiddleware('vp'), openSubmissions);
+router.post('/:id/notify-members', protect, roleMiddleware('vp'), notifyMeetingMembers);
 router.patch('/:id/close', protect, roleMiddleware('vp'), closeSubmissions);
 router.patch('/:id/schedule', protect, roleMiddleware('vp'), scheduleConfirmed);
 

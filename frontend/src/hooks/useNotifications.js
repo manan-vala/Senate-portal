@@ -19,7 +19,7 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
     try {
       const config = getRequestConfig();
       const response = await axios.get(`/api/notifications${scopeQuery}`, config);
-      setNotifications(response.data);
+      setNotifications(Array.isArray(response.data) ? response.data : []);
     } catch (err) {
       console.error('Error fetching notifications:', err);
       setError(
@@ -35,10 +35,14 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
 
   // Fetch unread count
   const fetchUnreadCount = useCallback(async () => {
+    if (!isAuthenticated()) {
+      setUnreadCount(0);
+      return;
+    }
     try {
       const config = getRequestConfig();
       const response = await axios.get(`/api/notifications/count${scopeQuery}`, config);
-      setUnreadCount(response.data.unread);
+      setUnreadCount(response.data?.unread ?? 0);
     } catch (err) {
       console.error('Error fetching unread count:', err);
     }
