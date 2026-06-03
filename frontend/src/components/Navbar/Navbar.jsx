@@ -1,22 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Home, FileText, Calendar, BookOpen, Bell, Lock, Menu, X, Settings, ThumbsUp, LogOut } from 'lucide-react';
+import { Home, FileText, Calendar, BookOpen, Bell, Lock, Menu, X, LogOut } from 'lucide-react';
 import useNotifications from '../../hooks/useNotifications';
 import useMinutes from '../../hooks/useMinutes';
 import MinutesDropdown from './MinutesDropdown';
 import { getCurrentUser, logout } from '../../utils/auth';
-
-const formatTime = (dateString) => {
-  if (!dateString) return '';
-  const date = new Date(dateString);
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: 'numeric',
-    hour12: true
-  }).format(date);
-};
+import NotificationDropdown from './NotificationDropdown';
 
 const Navbar = () => {
   const navigate = useNavigate();
@@ -26,7 +15,16 @@ const Navbar = () => {
   const [isMinutesOpen, setIsMinutesOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
-  const { notifications, unreadCount, markAsRead, markAllRead, deleteNotification } = useNotifications();
+  const {
+    notifications,
+    unreadCount,
+    loading: notificationsLoading,
+    error: notificationsError,
+    refetch: refetchNotifications,
+    markAsRead,
+    markAllRead,
+    deleteNotification,
+  } = useNotifications();
   const {
     publishedWithFiles,
     loading: minutesLoading,
@@ -158,137 +156,37 @@ const Navbar = () => {
           <div className="relative" ref={notificationRef}>
             <a
               href="#"
-              className={getNavLinkClass('Notifications')}
+              className={`${getNavLinkClass('Notifications')} ${isNotificationOpen ? 'text-white font-semibold' : ''}`}
               onClick={(e) => handleNavClick(e, 'Notifications')}
+              aria-expanded={isNotificationOpen}
+              aria-haspopup="dialog"
             >
-              <div className="relative">
+              <div className="relative flex items-center justify-center min-w-[22px]">
                 <Bell size={18} className="opacity-90" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-[3px] -right-[3px] flex h-[9px] w-[9px]">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-[9px] w-[9px] bg-red-500"></span>
+                  <span className="absolute -top-[9px] -right-[10px] min-w-[18px] h-[18px] px-[5px] flex items-center justify-center rounded-full bg-red-500 text-white text-[0.65rem] font-bold leading-none shadow-[0_0_0_2px_#030F26]">
+                    {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
               </div>
               <span>Notifications</span>
             </a>
             
-            {/* Notification Dropdown */}
-            {isNotificationOpen && (
-              <div className="absolute top-[calc(100%+15px)] right-0 w-[400px] bg-white rounded-lg shadow-xl z-[200] max-[1200px]:left-[30px] max-[1200px]:top-[auto] max-[1200px]:w-[calc(100%-60px)] max-[480px]:left-[15px] max-[480px]:w-[calc(100%-30px)] text-gray-800 font-[Inter,-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif] border border-gray-100 flex flex-col before:content-[''] before:absolute before:-top-[6px] before:right-[20px] before:w-[12px] before:h-[12px] before:bg-white before:rotate-45 before:border-l before:border-t before:border-gray-100 max-[1200px]:before:left-[30px] max-[1200px]:before:right-auto">
-                
-                {/* Header */}
-                <div className="flex justify-between items-center px-5 py-4 border-b border-gray-100">
-                  <h3 className="font-semibold text-lg text-[#1a1f36] m-0">Notification</h3>
-                  <button className="text-gray-500 hover:text-gray-700 bg-transparent border-none cursor-pointer p-1 transition-colors">
-                    <Settings size={20} />
-                  </button>
-                </div>
-                
-                {/* Body */}
-                <div className="max-h-[400px] overflow-y-auto">
-                  {notifications && notifications.length > 0 ? (
-                    notifications.map((notif) => (
-                      <div 
-                        key={notif._id} 
-                        className={`flex gap-4 p-5 border-b border-gray-100 relative transition-colors ${!notif.isRead ? 'bg-[#f8f9fa]' : 'bg-white'} hover:bg-gray-50`}
-                        onClick={() => !notif.isRead && markAsRead(notif._id)}
-                      >
-                        <img 
-                          src={`https://ui-avatars.com/api/?name=${encodeURIComponent(notif.title || 'System')}&background=random`} 
-                          alt={notif.title} 
-                          className="w-12 h-12 rounded-full object-cover shrink-0" 
-                        />
-                        
-                        <div className="flex-1 pr-6">
-                          <h4 className="font-bold text-[1rem] text-[#1a1f36] m-0 mb-1">{notif.title}</h4>
-                          <p className="text-[#4a5568] text-[0.95rem] leading-[1.4] m-0 mb-2">{notif.message}</p>
-                          
-                          {/* Dynamic Fields from Metadata */}
-                          {notif.metadata?.category === 'submission_open' && (
-                            <div className="mt-3 mb-3 border border-gray-200 rounded-md p-3 bg-white shadow-sm">
-                              <div className="text-sm text-gray-700 font-medium mb-3 flex items-center">
-                                <span className="text-gray-400 mr-2">For -</span>
-                                <span className="bg-gray-100 px-2 py-0.5 rounded text-gray-800">{notif.metadata.forRole || 'All'}</span>
-                              </div>
-                              {notif.metadata.actionLink && (
-                                <a 
-                                  href={notif.metadata.actionLink}
-                                  className="inline-block px-4 py-2 bg-[#2563eb] text-white text-[0.85rem] font-semibold rounded hover:bg-[#1d4ed8] transition-colors shadow-sm"
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  {notif.metadata.actionText || 'Submit Now'}
-                                </a>
-                              )}
-                            </div>
-                          )}
-
-                          {notif.metadata?.category === 'meeting' && (
-                            <div className="mt-3 mb-3 border border-gray-200 rounded-md p-3 bg-white shadow-sm text-[0.9rem]">
-                              <div className="text-gray-700 font-medium mb-2 pb-2 border-b border-gray-100 flex items-center">
-                                <span className="text-gray-400 mr-2">For -</span>
-                                <span className="bg-gray-100 px-2 py-0.5 rounded text-gray-800">{notif.metadata.forRole || 'All'}</span>
-                              </div>
-                              <div className="flex flex-col gap-1.5 text-gray-600 mt-2">
-                                <div className="flex justify-between items-center">
-                                  <span className="text-gray-400 text-[0.85rem]">Date</span>
-                                  <span className="font-semibold text-gray-800">{notif.metadata.meetingDate ? new Date(notif.metadata.meetingDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'TBD'}</span>
-                                </div>
-                                <div className="flex justify-between items-center">
-                                  <span className="text-gray-400 text-[0.85rem]">Venue</span>
-                                  <span className="font-semibold text-gray-800">{notif.metadata.venue || 'TBD'}</span>
-                                </div>
-                                <div className="flex justify-between items-center">
-                                  <span className="text-gray-400 text-[0.85rem]">Time</span>
-                                  <span className="font-semibold text-gray-800">{notif.metadata.meetingTime || 'TBD'}</span>
-                                </div>
-                              </div>
-                            </div>
-                          )}
-
-                          {notif.metadata?.category === 'deadline' && (
-                            <div className="mt-3 mb-3 border border-gray-200 rounded-md p-3 bg-white shadow-sm text-[0.9rem]">
-                              <div className="flex justify-between items-center">
-                                <span className="text-gray-400">Date</span>
-                                <span className="font-semibold text-gray-800">{notif.metadata.deadlineDate ? new Date(notif.metadata.deadlineDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'TBD'}</span>
-                              </div>
-                            </div>
-                          )}
-
-                          <div className="flex items-center gap-2 text-gray-500 text-[0.85rem] font-medium mt-1">
-                            <ThumbsUp size={16} className="text-[#6366f1]" />
-                            <span>{formatTime(notif.createdAt)}</span>
-                          </div>
-                        </div>
-                        
-                        {!notif.isRead && (
-                          <div className="absolute top-5 right-5 w-[8px] h-[8px] bg-[#0ea5e9] rounded-full"></div>
-                        )}
-                        
-                        <button 
-                          onClick={(e) => { e.stopPropagation(); deleteNotification(notif._id); }}
-                          className="absolute top-[2.5rem] right-[1.1rem] text-gray-400 hover:text-gray-600 bg-transparent border-none cursor-pointer p-1"
-                        >
-                          <X size={16} strokeWidth={2.5} />
-                        </button>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="py-12 flex flex-col items-center justify-center text-center px-6 bg-white">
-                      <Bell size={48} className="text-[#cbd5e1] mb-4" strokeWidth={1.5} />
-                      <h3 className="font-bold text-xl text-[#1a1f36] m-0 mb-2">No Notifications Logged</h3>
-                      <p className="text-[#64748b] text-[0.95rem] m-0">Your notification tray is completely clear.</p>
-                    </div>
-                  )}
-                </div>
-                
-                {/* Footer */}
-                <div className="flex justify-between items-center px-5 py-4 bg-white rounded-b-lg border-t border-gray-100 text-[0.95rem]">
-                  <button className="text-[#64748b] hover:text-[#1a1f36] font-medium bg-transparent border-none cursor-pointer p-0 transition-colors">See all Notifications</button>
-                  <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); markAllRead(); }} className="text-[#64748b] hover:text-[#1a1f36] font-medium bg-transparent border-none cursor-pointer p-0 transition-colors">Mark all as read</button>
-                </div>
-              </div>
-            )}
+            <NotificationDropdown
+              isOpen={isNotificationOpen}
+              notifications={notifications}
+              unreadCount={unreadCount}
+              loading={notificationsLoading}
+              error={notificationsError}
+              onMarkAllRead={markAllRead}
+              onMarkRead={markAsRead}
+              onDelete={deleteNotification}
+              onRetry={refetchNotifications}
+              onGoHome={() => {
+                setIsNotificationOpen(false);
+                navigate('/');
+              }}
+            />
           </div>
         </div>
 

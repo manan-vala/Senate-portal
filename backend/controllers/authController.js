@@ -9,6 +9,47 @@ const MICROSOFT_GRAPH_SCOPES = [
   'User.Read',
 ];
 
+const buildOAuthState = ({ origin = '', redirect = '' } = {}) =>
+  Buffer.from(JSON.stringify({ origin, redirect })).toString('base64url');
+
+const parseOAuthState = (state) => {
+  if (!state) return { origin: '', redirect: '' };
+
+  const raw = state.toString();
+  try {
+    const parsed = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8'));
+    return {
+      origin: typeof parsed.origin === 'string' ? parsed.origin : '',
+      redirect: typeof parsed.redirect === 'string' ? parsed.redirect : '',
+    };
+  } catch {
+    try {
+      return { origin: '', redirect: decodeURIComponent(raw) };
+    } catch {
+      return { origin: '', redirect: raw };
+    }
+  }
+};
+
+const isAllowedClientOrigin = (origin) => {
+  if (!origin || typeof origin !== 'string') return false;
+
+  try {
+    const url = new URL(origin);
+    if (process.env.NODE_ENV === 'production') {
+      const allowed = (process.env.CLIENT_URL || '')
+        .split(',')
+        .map((entry) => entry.trim())
+        .filter(Boolean);
+      return allowed.some((entry) => origin === entry || origin.startsWith(`${entry}/`));
+    }
+
+    return url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+  } catch {
+    return false;
+  }
+};
+
 const getMicrosoftAuthorizeUrl = (state) => {
   const tenantId = process.env.MICROSOFT_GRAPH_TENANT_ID;
   const clientId = process.env.MICROSOFT_GRAPH_CLIENT_ID;
@@ -95,8 +136,13 @@ const fetchMicrosoftProfile = async (accessToken) => {
 
 export const redirectToMicrosoftLogin = (req, res) => {
   try {
-    // Allow the caller to pass a client redirect path which we will round-trip via OAuth 'state'
+    // Round-trip client origin + redirect path via OAuth state
     const clientRedirect = req.query.redirect || '';
+    const clientOrigin = req.query.origin || '';
+    const oauthState = buildOAuthState({
+      origin: clientOrigin,
+      redirect: clientRedirect,
+    });
     // Debug: print presence of required env vars without revealing values
     const keys = [
       'MICROSOFT_GRAPH_TENANT_ID',
@@ -107,7 +153,7 @@ export const redirectToMicrosoftLogin = (req, res) => {
     const present = keys.reduce((acc, k) => ({ ...acc, [k]: !!process.env[k] }), {});
     console.debug('[auth] Microsoft env presence:', present);
 
-    res.redirect(getMicrosoftAuthorizeUrl(clientRedirect));
+    res.redirect(getMicrosoftAuthorizeUrl(oauthState));
   } catch (error) {
     console.error('[auth] redirect error:', error.message);
     res.status(500).json({ message: error.message });
@@ -142,23 +188,21 @@ export const handleMicrosoftCallback = async (req, res) => {
 
     // Redirect back to the client app with the auth token.
     // Client should have a small handler route to persist the token and forward the user.
-    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    const { origin: clientOrigin, redirect: stateRedirect } = parseOAuthState(state);
+    let clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    if (clientOrigin && isAllowedClientOrigin(clientOrigin)) {
+      clientUrl = clientOrigin;
+    }
     const userEmail = String(user.email || '').trim().toLowerCase();
 
-    // If state is present, prefer it as the client redirect target (decode it)
-    let targetPath = '';
-    if (state) {
-      try {
-        targetPath = decodeURIComponent(state.toString());
-      } catch (e) {
-        targetPath = String(state);
-      }
-    }
+    let targetPath = stateRedirect || '';
 
     if (!targetPath) {
       // Role is assigned during upsertMicrosoftUser from VP_EMAILS / GS_EMAILS / SENATOR_EMAILS
       if (user.role === 'vp') {
         targetPath = '/vp-dashboard';
+      } else if (user.role === 'gs' || user.role === 'senator') {
+        targetPath = '/dashboard';
       } else {
         targetPath = '/';
       }
