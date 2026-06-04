@@ -1,9 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import axios from 'axios';
-import { getAuthHeaders } from '../../utils/auth';
+import { getAuthHeaders, getCurrentUser } from '../../utils/auth';
 import { validateAgendaDocument } from '../../utils/validateFile';
 import { normalizeMeetingId } from '../../utils/meetingId';
+import {
+  canRoleSubmitToMeeting,
+  getMeetingTypeLabel,
+  getMeetingTypeDescription,
+} from '../../utils/meetingType';
 
 const BOARD_OPTIONS = [
   'Academic',
@@ -30,6 +35,9 @@ const Submitagenda = ({ embedded = false }) => {
   const [supportingFiles, setSupportingFiles] = useState([]);
   const [supportingDrag, setSupportingDrag] = useState(false);
   const [documentDrag, setDocumentDrag] = useState(false);
+  const [meetingInfo, setMeetingInfo] = useState(null);
+  const [meetingInfoError, setMeetingInfoError] = useState(null);
+  const currentUser = getCurrentUser();
 
   // Supporting files drag handlers
   const onSupportingDrag = (e) => {
@@ -67,6 +75,14 @@ const Submitagenda = ({ embedded = false }) => {
 
     if (!description.trim() || !board || !senate.trim() || !documentFile) {
       setMessage({ type: 'error', text: 'Please fill all required fields and attach the agenda document.' });
+      return;
+    }
+
+    if (cannotSubmitToMeeting) {
+      setMessage({
+        type: 'error',
+        text: `You cannot submit to this ${getMeetingTypeLabel(meetingInfo.meetingType)} meeting. ${getMeetingTypeDescription(meetingInfo.meetingType)}.`,
+      });
       return;
     }
 
@@ -122,6 +138,41 @@ const Submitagenda = ({ embedded = false }) => {
     if (pending) setSenate(pending);
   }, [searchParams]);
 
+  useEffect(() => {
+    const meetingId = normalizeMeetingId(senate);
+    if (!meetingId) {
+      setMeetingInfo(null);
+      setMeetingInfoError(null);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await axios.get(`/api/senate-meetings/${meetingId}`, {
+          headers: getAuthHeaders(),
+        });
+        if (!cancelled) {
+          setMeetingInfo(res.data);
+          setMeetingInfoError(null);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setMeetingInfo(null);
+          setMeetingInfoError(
+            err.response?.data?.message || 'Could not load meeting details.',
+          );
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [senate]);
+
+  const cannotSubmitToMeeting =
+    meetingInfo &&
+    currentUser?.role &&
+    !canRoleSubmitToMeeting(currentUser.role, meetingInfo.meetingType);
 
   const outerClass = embedded
     ? 'vp-submit-agenda-wrap w-full'
@@ -254,12 +305,26 @@ const Submitagenda = ({ embedded = false }) => {
             onChange={(e) => setSenate(e.target.value)}
             placeholder="Meeting ID (e.g. 64a7f3e2b9c4d5f6a7b8c9d0)"
           />
+          {meetingInfo && (
+            <p className="mt-2 text-xs font-medium text-blue-700">
+              Meeting type: {getMeetingTypeLabel(meetingInfo.meetingType)} —{' '}
+              {getMeetingTypeDescription(meetingInfo.meetingType)}
+            </p>
+          )}
+          {meetingInfoError && (
+            <p className="mt-2 text-xs font-medium text-red-600">{meetingInfoError}</p>
+          )}
+          {cannotSubmitToMeeting && (
+            <p className="mt-2 text-xs font-medium text-red-600">
+              Your role cannot submit agendas for this meeting type.
+            </p>
+          )}
         </label>
 
         <button
           type="submit"
           className="mt-2 inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-65"
-          disabled={loading}
+          disabled={loading || cannotSubmitToMeeting}
         >
           {loading ? 'Submitting…' : 'Submit'}
         </button>

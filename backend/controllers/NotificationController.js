@@ -8,6 +8,12 @@ import {
   fetchPublicNotifications,
   countPublicNotifications,
 } from "../utils/publicNotifications.js";
+import {
+  isSecMeeting,
+  getMeetingRecipientRolesLabel,
+  getSecMeetingSuffix,
+  getSecMeetingClosedNote,
+} from "../utils/meetingType.js";
 
 export const listNotifications = async (req, res) => {
   try {
@@ -165,7 +171,7 @@ export const announceMeetingNotifications = async (req, res) => {
 
     // Build target roles string for metadata
     const targetRolesString = target === "all" 
-      ? (m.meetingType === 'vp_gs' ? 'GS, VP' : 'GS, VP, OE, Senate') 
+      ? getMeetingRecipientRolesLabel(m.meetingType)
       : (target === 'roles' ? roles.map(r => r.toUpperCase()).join(', ') : 'Specific Users');
 
     // Build messages per requested eventTypes
@@ -175,7 +181,7 @@ export const announceMeetingNotifications = async (req, res) => {
     if (eventTypes.includes("submission_open")) {
       msgs.push({
         title: `Agenda submissions open: ${m.title}`,
-        message: `Agenda submissions are open from ${m.submissionStartDate ? new Date(m.submissionStartDate).toLocaleString() : 'TBD'} to ${m.submissionDeadline ? new Date(m.submissionDeadline).toLocaleString() : 'TBD'} for ${m.title} (Meeting ${m.meetingNumber})${m.meetingType === 'vp_gs' ? ' [VP and GS only]' : ''}.`,
+        message: `Agenda submissions are open from ${m.submissionStartDate ? new Date(m.submissionStartDate).toLocaleString() : 'TBD'} to ${m.submissionDeadline ? new Date(m.submissionDeadline).toLocaleString() : 'TBD'} for ${m.title} (Meeting ${m.meetingNumber})${getSecMeetingSuffix(m.meetingType)}.`,
         type: "MEETING_ANNOUNCEMENT",
         metadata: {
           category: 'submission_open',
@@ -190,7 +196,7 @@ export const announceMeetingNotifications = async (req, res) => {
     if (eventTypes.includes("submission_closed")) {
       msgs.push({
         title: `Agenda submissions closed: ${m.title}`,
-        message: `Agenda submissions for ${m.title} (Meeting ${m.meetingNumber}) are now closed. Thank you for your submissions.${m.meetingType === 'vp_gs' ? ' This was a VP and GS only meeting.' : ''}`,
+        message: `Agenda submissions for ${m.title} (Meeting ${m.meetingNumber}) are now closed. Thank you for your submissions.${getSecMeetingClosedNote(m.meetingType)}`,
         type: "MEETING_ANNOUNCEMENT",
         metadata: {
           category: 'submission_closed',
@@ -201,7 +207,7 @@ export const announceMeetingNotifications = async (req, res) => {
     if (eventTypes.includes("deadline")) {
       msgs.push({
         title: `Submission deadline reminder: ${m.title}`,
-        message: `Reminder: submission deadline for ${m.title} (Meeting ${m.meetingNumber}) is ${m.submissionDeadline ? new Date(m.submissionDeadline).toLocaleString() : 'TBD'}.${m.meetingType === 'vp_gs' ? ' Senators may view the notification but cannot submit agendas for this meeting.' : ''}`,
+        message: `Reminder: submission deadline for ${m.title} (Meeting ${m.meetingNumber}) is ${m.submissionDeadline ? new Date(m.submissionDeadline).toLocaleString() : 'TBD'}.${isSecMeeting(m.meetingType) ? ' Senators may view this notice; only GS and VP may submit agendas for this SEC meeting.' : ''}`,
         type: "DEADLINE_REMINDER",
         metadata: {
           category: 'deadline',
@@ -212,7 +218,7 @@ export const announceMeetingNotifications = async (req, res) => {
     if (eventTypes.includes("meeting")) {
       msgs.push({
         title: `Senate meeting scheduled: ${m.title}`,
-        message: `Senate meeting ${m.title} (Meeting ${m.meetingNumber}) is scheduled on ${m.meetingDate ? new Date(m.meetingDate).toLocaleDateString() : "TBD"} (${meetingDay}) at ${m.meetingTime || "TBD"} in ${m.venue || 'TBD'}.${m.meetingType === 'vp_gs' ? ' This is a VP and GS only meeting.' : ' Senate may participate in this meeting.'}`,
+        message: `${isSecMeeting(m.meetingType) ? 'SEC' : 'Senate'} meeting ${m.title} (Meeting ${m.meetingNumber}) is scheduled on ${m.meetingDate ? new Date(m.meetingDate).toLocaleDateString() : "TBD"} (${meetingDay}) at ${m.meetingTime || "TBD"} in ${m.venue || 'TBD'}.${getSecMeetingSuffix(m.meetingType)}`,
         type: "MEETING_ANNOUNCEMENT",
         metadata: {
           category: 'meeting',

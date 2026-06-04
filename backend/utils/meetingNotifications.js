@@ -1,5 +1,11 @@
 import Notification from '../models/Notification.js';
 import User from '../models/User.js';
+import {
+  isSecMeeting,
+  getMeetingRecipientRolesLabel,
+  getSecMeetingSuffix,
+  getSecMeetingClosedNote,
+} from './meetingType.js';
 
 const formatDateTime = (value) => {
   if (!value) return 'TBD';
@@ -21,15 +27,14 @@ const formatDateOnly = (value) => {
   });
 };
 
-export const getMeetingRecipientRolesLabel = (meeting) =>
-  meeting.meetingType === 'vp_gs' ? 'GS, VP' : 'GS, VP, Senate';
-
-export const getMeetingNotificationRecipients = async (meeting) => {
-  const filter = { isActive: true };
-  if (meeting.meetingType === 'vp_gs') {
-    filter.role = { $in: ['vp', 'gs'] };
-  }
-  return User.find(filter).select('_id role').lean();
+/** All Senate members are notified; SEC only restricts who may submit agendas. */
+export const getMeetingNotificationRecipients = async () => {
+  return User.find({
+    isActive: true,
+    role: { $in: ['vp', 'gs', 'senator'] },
+  })
+    .select('_id role')
+    .lean();
 };
 
 export const buildMeetingNotificationMessages = (meeting, eventTypes = []) => {
@@ -38,12 +43,12 @@ export const buildMeetingNotificationMessages = (meeting, eventTypes = []) => {
   const meetingDay = m.meetingDate
     ? new Date(m.meetingDate).toLocaleDateString('en-US', { weekday: 'long' })
     : 'TBD';
-  const forRole = getMeetingRecipientRolesLabel(m);
+  const forRole = getMeetingRecipientRolesLabel(m.meetingType);
 
   if (eventTypes.includes('submission_open')) {
     msgs.push({
       title: `Agenda submissions open: ${m.title}`,
-      message: `Agenda submissions are open from ${formatDateTime(m.submissionStartDate)} to ${formatDateTime(m.submissionDeadline)} for ${m.title} (Meeting ${m.meetingNumber})${m.meetingType === 'vp_gs' ? ' [VP and GS only]' : ''}.`,
+      message: `Agenda submissions are open from ${formatDateTime(m.submissionStartDate)} to ${formatDateTime(m.submissionDeadline)} for ${m.title} (Meeting ${m.meetingNumber})${getSecMeetingSuffix(m.meetingType)}.`,
       type: 'MEETING_ANNOUNCEMENT',
       metadata: {
         category: 'submission_open',
@@ -60,7 +65,7 @@ export const buildMeetingNotificationMessages = (meeting, eventTypes = []) => {
   if (eventTypes.includes('submission_closed')) {
     msgs.push({
       title: `Agenda submissions closed: ${m.title}`,
-      message: `Agenda submissions for ${m.title} (Meeting ${m.meetingNumber}) are now closed.${m.meetingType === 'vp_gs' ? ' This was a VP and GS only meeting.' : ''}`,
+      message: `Agenda submissions for ${m.title} (Meeting ${m.meetingNumber}) are now closed.${getSecMeetingClosedNote(m.meetingType)}`,
       type: 'MEETING_ANNOUNCEMENT',
       metadata: {
         category: 'submission_closed',
@@ -73,7 +78,7 @@ export const buildMeetingNotificationMessages = (meeting, eventTypes = []) => {
   if (eventTypes.includes('deadline')) {
     msgs.push({
       title: `Submission deadline updated: ${m.title}`,
-      message: `Submission deadline for ${m.title} (Meeting ${m.meetingNumber}) is ${formatDateTime(m.submissionDeadline)}.${m.meetingType === 'vp_gs' ? ' Senators may view this notice but cannot submit for this meeting.' : ''}`,
+      message: `Submission deadline for ${m.title} (Meeting ${m.meetingNumber}) is ${formatDateTime(m.submissionDeadline)}.${isSecMeeting(m.meetingType) ? ' Senators may view this notice; only GS and VP may submit agendas for this SEC meeting.' : ''}`,
       type: 'DEADLINE_REMINDER',
       metadata: {
         category: 'deadline',
@@ -87,7 +92,7 @@ export const buildMeetingNotificationMessages = (meeting, eventTypes = []) => {
   if (eventTypes.includes('meeting')) {
     msgs.push({
       title: `Senate meeting scheduled: ${m.title}`,
-      message: `Senate meeting ${m.title} (Meeting ${m.meetingNumber}) is scheduled on ${formatDateOnly(m.meetingDate)} (${meetingDay}) at ${m.meetingTime || 'TBD'} in ${m.venue || 'TBD'}.${m.meetingType === 'vp_gs' ? ' VP and GS only meeting.' : ''}`,
+      message: `${isSecMeeting(m.meetingType) ? 'SEC' : 'Senate'} meeting ${m.title} (Meeting ${m.meetingNumber}) is scheduled on ${formatDateOnly(m.meetingDate)} (${meetingDay}) at ${m.meetingTime || 'TBD'} in ${m.venue || 'TBD'}.${getSecMeetingSuffix(m.meetingType)}`,
       type: 'MEETING_ANNOUNCEMENT',
       metadata: {
         category: 'meeting',

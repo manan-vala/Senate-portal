@@ -14,8 +14,8 @@ const senateMeetingSchema = new mongoose.Schema(
 
     meetingType: {
       type: String,
-      enum: ["vp_gs", "vp_gs_senate"],
-      default: "vp_gs_senate",
+      enum: ["senate", "sec", "vp_gs_senate", "vp_gs"],
+      default: "senate",
       required: true,
     },
 
@@ -64,6 +64,12 @@ const senateMeetingSchema = new mongoose.Schema(
 /**
  * Virtual field: isSubmissionOpen
  */
+senateMeetingSchema.pre("save", function normalizeMeetingType(next) {
+  if (this.meetingType === "vp_gs") this.meetingType = "sec";
+  if (this.meetingType === "vp_gs_senate") this.meetingType = "senate";
+  next();
+});
+
 senateMeetingSchema.virtual("isSubmissionOpen").get(function () {
   const now = new Date();
   return (

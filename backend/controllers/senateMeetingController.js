@@ -1,5 +1,10 @@
 import SenateMeeting from '../models/SenateMeeting.js';
 import { notifyMeetingLifecycle } from '../utils/meetingNotifications.js';
+import {
+  normalizeMeetingType,
+  isValidMeetingTypeInput,
+  MEETING_TYPE,
+} from '../utils/meetingType.js';
 
 const roleBasedStatusFilter = (user) => {
   if (!user) return { status: 'completed' };
@@ -8,17 +13,16 @@ const roleBasedStatusFilter = (user) => {
     return { status: { $in: ['open', 'review', 'scheduled', 'completed'] } };
   }
   if (user.role === 'senator') {
-    return {
-      status: { $in: ['open', 'review', 'scheduled', 'completed'] },
-      meetingType: { $ne: 'vp_gs' },
-    };
+    return { status: { $in: ['open', 'review', 'scheduled', 'completed'] } };
   }
   return { status: 'completed' };
 };
 
 export const getUpcoming = async (req, res) => {
   try {
-    const meetings = await SenateMeeting.find({ status: 'open' }).sort({ submissionDeadline: 1 });
+    const meetings = await SenateMeeting.find({ status: 'open' }).sort({
+      submissionDeadline: 1,
+    });
     res.json(meetings);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -59,10 +63,6 @@ export const getMeetingById = async (req, res) => {
          return res.status(403).json({ message: 'Not authorized to view this meeting' });
       }
     }
-    if (filter.meetingType && meeting.meetingType === 'vp_gs') {
-      return res.status(403).json({ message: 'Not authorized to view this meeting' });
-    }
-
     res.json(meeting);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -74,14 +74,14 @@ export const createMeeting = async (req, res) => {
   try {
     const { title, meetingNumber, meetingType, submissionStartDate, submissionDeadline, meetingDate, meetingTime, venue } = req.body;
 
-    if (meetingType && !['vp_gs', 'vp_gs_senate'].includes(meetingType)) {
-      return res.status(400).json({ message: 'Invalid meetingType' });
+    if (meetingType && !isValidMeetingTypeInput(meetingType)) {
+      return res.status(400).json({ message: 'Invalid meetingType. Use "senate" or "sec".' });
     }
-    
+
     const meeting = new SenateMeeting({
       title,
       meetingNumber,
-      meetingType: meetingType || 'vp_gs_senate',
+      meetingType: normalizeMeetingType(meetingType) || MEETING_TYPE.SENATE,
       submissionStartDate,
       submissionDeadline,
       meetingDate,
@@ -120,10 +120,10 @@ export const updateMeeting = async (req, res) => {
     if (title) meeting.title = title;
     if (meetingNumber) meeting.meetingNumber = meetingNumber;
     if (meetingType) {
-      if (!['vp_gs', 'vp_gs_senate'].includes(meetingType)) {
-        return res.status(400).json({ message: 'Invalid meetingType' });
+      if (!isValidMeetingTypeInput(meetingType)) {
+        return res.status(400).json({ message: 'Invalid meetingType. Use "senate" or "sec".' });
       }
-      meeting.meetingType = meetingType;
+      meeting.meetingType = normalizeMeetingType(meetingType);
     }
     if (submissionStartDate) meeting.submissionStartDate = submissionStartDate;
     if (submissionDeadline) meeting.submissionDeadline = submissionDeadline;

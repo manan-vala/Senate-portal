@@ -22,6 +22,7 @@ import {
   Megaphone,
   X,
   Lock,
+  ClipboardCheck,
 } from "lucide-react";
 import useAgendas from "../../hooks/useAgendas";
 import useUpcomingMeeting from "../../hooks/useUpcomingMeeting";
@@ -32,6 +33,11 @@ import { getCurrentUser, getRoleLabel } from "../../utils/auth";
 import UserAvatar from "../../components/UserAvatar";
 import NotificationDropdown from "../../components/Navbar/NotificationDropdown";
 import Footer from "../../components/Footer/Footer";
+import {
+  MEETING_TYPE,
+  meetingTypeSelectOptions,
+  normalizeMeetingType,
+} from "../../utils/meetingType";
 import "./vp-dashboard.css";
 
 // =========================================================================
@@ -135,7 +141,7 @@ const VP_Dashboard = () => {
 
   // --- Tabs Navigation State ---
   // Controls which categorized list is currently active in the registry card
-  const [activeTab, setActiveTab] = useState("own"); // 'own' | 'gs' | 'senate' | 'finalised'
+  const [activeTab, setActiveTab] = useState("senate"); // 'own' | 'gs' | 'senate' | 'finalised'
   const [finaliseLoadingId, setFinaliseLoadingId] = useState(null);
 
   // --- Create Meeting Modal States ---
@@ -146,7 +152,7 @@ const VP_Dashboard = () => {
   // Form Fields
   const [mTitle, setMTitle] = useState("");
   const [mNumber, setMNumber] = useState("");
-  const [mType, setMType] = useState("vp_gs_senate");
+  const [mType, setMType] = useState(MEETING_TYPE.SENATE);
   const [mSubStart, setMSubStart] = useState("");
   const [mSubEnd, setMSubEnd] = useState("");
   const [mDate, setMDate] = useState("");
@@ -167,6 +173,7 @@ const VP_Dashboard = () => {
   const [editMeetingDate, setEditMeetingDate] = useState("");
   const [editMeetingTime, setEditMeetingTime] = useState("");
   const [editVenue, setEditVenue] = useState("");
+  const [editMeetingType, setEditMeetingType] = useState(MEETING_TYPE.SENATE);
   const [editFormError, setEditFormError] = useState(null);
   const [editFormLoading, setEditFormLoading] = useState(false);
 
@@ -308,7 +315,7 @@ const VP_Dashboard = () => {
       // Clear Form Fields on Success
       setMTitle("");
       setMNumber("");
-      setMType("vp_gs_senate");
+      setMType(MEETING_TYPE.SENATE);
       setMSubStart("");
       setMSubEnd("");
       setMDate("");
@@ -366,6 +373,9 @@ const VP_Dashboard = () => {
       if (editVenue) {
         payload.venue = editVenue;
       }
+      if (editMeetingType) {
+        payload.meetingType = editMeetingType;
+      }
 
       await updateMeeting(editingMeeting._id, payload);
 
@@ -376,6 +386,7 @@ const VP_Dashboard = () => {
       setEditMeetingDate("");
       setEditMeetingTime("");
       setEditVenue("");
+      setEditMeetingType(MEETING_TYPE.SENATE);
 
       // Refresh
       refetchUpcoming();
@@ -730,7 +741,7 @@ const VP_Dashboard = () => {
                 <span
                   className={`vp-menu-link ${location.pathname === "/vp-dashboard" || location.pathname === "/vp-dashboard/" ? "active" : ""}`}
                   onClick={() => {
-                    setActiveTab("own");
+                    setIsSidebarOpen(false);
                     navigate("/vp-dashboard");
                   }}
                 >
@@ -759,9 +770,23 @@ const VP_Dashboard = () => {
               </li>
               <li>
                 <span
+                  className={`vp-menu-link ${location.pathname.startsWith("/vp-dashboard/review-agendas") ? "active" : ""}`}
+                  onClick={() => {
+                    setActiveTab("senate");
+                    setIsSidebarOpen(false);
+                    navigate("/vp-dashboard/review-agendas");
+                  }}
+                >
+                  <ClipboardCheck size={18} />
+                  Review Agendas
+                </span>
+              </li>
+              <li>
+                <span
                   className={`vp-menu-link ${location.pathname.startsWith("/vp-dashboard/my-agendas") || location.pathname.startsWith("/vp-dashboard/edit-agenda") ? "active" : ""}`}
                   onClick={() => {
                     setActiveTab("own");
+                    setIsSidebarOpen(false);
                     navigate("/vp-dashboard/my-agendas");
                   }}
                 >
@@ -1017,6 +1042,7 @@ const VP_Dashboard = () => {
               setEditMeetingDate,
               setEditMeetingTime,
               setEditVenue,
+              setEditMeetingType,
               setIsEditMeetingModalOpen,
               setIsCreateModalOpen,
 
@@ -1130,10 +1156,11 @@ const VP_Dashboard = () => {
                           value={mType}
                           onChange={(e) => setMType(e.target.value)}
                         >
-                          <option value="vp_gs_senate">
-                            Senate and GS (Standard)
-                          </option>
-                          <option value="vp_gs">VP and GS only</option>
+                          {meetingTypeSelectOptions.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label} — {opt.description}
+                            </option>
+                          ))}
                         </select>
                       </div>
                     </div>
@@ -1887,6 +1914,22 @@ const VP_Dashboard = () => {
                     )}
 
                     <div className="vp-form-group">
+                      <label>Meeting Type *</label>
+                      <select
+                        className="vp-select"
+                        value={editMeetingType}
+                        onChange={(e) => setEditMeetingType(e.target.value)}
+                        disabled={!['draft', 'open'].includes(editingMeeting.status)}
+                      >
+                        {meetingTypeSelectOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label} — {opt.description}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="vp-form-group" style={{ marginTop: '12px' }}>
                       <label>Extend Agenda Submission Deadline *</label>
                       <input
                         type="datetime-local"

@@ -13,6 +13,7 @@ import {
 import Overview from '../../components/Overview/Overview';
 import VPAgendasRegistry from './VPAgendasRegistry';
 import { getFirstName } from '../../utils/auth';
+import { getMeetingTypeLabel, getMeetingTypeDescription } from '../../utils/meetingType';
 
 export default function VPDashboardHome() {
   const {
@@ -117,6 +118,11 @@ export default function VPDashboardHome() {
               ? `${getDayOfWeek(upcomingMeeting.meetingDate)}, ${upcomingMeeting.meetingTime || '05:00 PM'} onwards`
               : 'No upcoming meetings'}
           </p>
+          {upcomingMeeting && (
+            <p className="vp-stat-card-meta" style={{ marginTop: '4px' }}>
+              Type: {getMeetingTypeLabel(upcomingMeeting.meetingType)} ({getMeetingTypeDescription(upcomingMeeting.meetingType)})
+            </p>
+          )}
           <span className="vp-stat-card-action" onClick={() => navigate('/vp-dashboard/manage-meetings')}>
             View Details <ArrowRight size={14} />
           </span>
@@ -158,11 +164,14 @@ export default function VPDashboardHome() {
           </div>
           <h2 className="vp-stat-card-value">{agendas.length}</h2>
           <p className="vp-stat-card-meta">From all sources</p>
-          <span className="vp-stat-card-action" onClick={() => {
-            const el = document.querySelector('.vp-table-card');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          }}>
-            View Agendas Registry <ArrowRight size={14} />
+          <span
+            className="vp-stat-card-action"
+            onClick={() => {
+              setActiveTab('senate');
+              navigate('/vp-dashboard/review-agendas');
+            }}
+          >
+            Review Agendas <ArrowRight size={14} />
           </span>
         </div>
 
@@ -204,6 +213,7 @@ export default function VPDashboardHome() {
         onEdit={handleEditOwnAgenda}
         onDelete={handleDeleteOwnAgenda}
         showOwnActions={activeTab === 'own'}
+        ownEditDeleteOnly={activeTab === 'own'}
       />
 
       {/* Footer: Latest Announcements alert block */}
