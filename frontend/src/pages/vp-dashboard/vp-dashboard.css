@@ -497,6 +497,12 @@
   gap: 4px;
 }
 
+.vp-agenda-action-muted {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
 /* --- Dashboard Content Workspace --- */
 .vp-workspace {
   flex: 1;
@@ -760,6 +766,14 @@
 .vp-tab-btn.active .vp-tab-count {
   background-color: rgba(30, 64, 175, 0.1);
   color: var(--primary-blue);
+}
+
+.vp-registry-hint {
+  margin: 10px 0 0;
+  padding: 0 4px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.45;
 }
 
 /* Table styling */

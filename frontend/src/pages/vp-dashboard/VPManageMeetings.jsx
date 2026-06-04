@@ -1,4 +1,9 @@
 import React from 'react';
+import {
+  getMeetingTypeLabel,
+  getMeetingTypeDescription,
+  normalizeMeetingType,
+} from '../../utils/meetingType';
 import { useOutletContext } from 'react-router-dom';
 import {
   Calendar,
@@ -31,6 +36,7 @@ export default function VPManageMeetings() {
     setEditMeetingDate,
     setEditMeetingTime,
     setEditVenue,
+    setEditMeetingType,
     setIsEditMeetingModalOpen,
     setSelectedMeeting,
     setIsAnnounceModalOpen,
@@ -109,7 +115,7 @@ export default function VPManageMeetings() {
                   </td>
                   <td>
                     <span className="vp-agenda-board">
-                      {meeting.meetingType === 'vp_gs' ? 'VP and GS only' : 'Senate & GS'}
+                      {getMeetingTypeLabel(meeting.meetingType)} — {getMeetingTypeDescription(meeting.meetingType)}
                     </span>
                   </td>
                   <td>
@@ -163,6 +169,7 @@ export default function VPManageMeetings() {
                               setEditMeetingDate(meeting.meetingDate ? new Date(meeting.meetingDate).toISOString().slice(0, 10) : '');
                               setEditMeetingTime(meeting.meetingTime || '05:00 PM');
                               setEditVenue(meeting.venue || '');
+                              setEditMeetingType(normalizeMeetingType(meeting.meetingType));
                               setIsEditMeetingModalOpen(true);
                             }}
                             title="Extend submissions deadline / edit schedule"
@@ -225,6 +232,7 @@ export default function VPManageMeetings() {
                               setEditMeetingDate(meeting.meetingDate ? new Date(meeting.meetingDate).toISOString().slice(0, 10) : '');
                               setEditMeetingTime(meeting.meetingTime || '05:00 PM');
                               setEditVenue(meeting.venue || '');
+                              setEditMeetingType(normalizeMeetingType(meeting.meetingType));
                               setIsEditMeetingModalOpen(true);
                             }}
                             title="Extend submissions deadline / edit schedule"
@@ -253,6 +261,7 @@ export default function VPManageMeetings() {
                               setEditMeetingDate(meeting.meetingDate ? new Date(meeting.meetingDate).toISOString().slice(0, 10) : '');
                               setEditMeetingTime(meeting.meetingTime || '05:00 PM');
                               setEditVenue(meeting.venue || '');
+                              setEditMeetingType(normalizeMeetingType(meeting.meetingType));
                               setIsEditMeetingModalOpen(true);
                             }}
                             title="Reschedule / Edit details"

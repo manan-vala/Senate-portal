@@ -2,6 +2,10 @@ import Agenda from '../models/Agenda.js';
 import SenateMeeting from '../models/SenateMeeting.js';
 import mongoose from 'mongoose';
 import { enrichAgendaWithFileAvailability } from '../utils/uploadFiles.js';
+import {
+  getAllowedSubmitterRoles,
+  getSenatorSubmitBlockedMessage,
+} from '../utils/meetingType.js';
 
 export const createAgenda = async (req, res) => {
 	try {
@@ -18,14 +22,14 @@ export const createAgenda = async (req, res) => {
 		const meeting = await SenateMeeting.findById(senate);
 		if (!meeting) return res.status(404).json({ message: 'Associated meeting not found' });
 		if (meeting.status !== 'open') return res.status(400).json({ message: 'Submissions are not open for this meeting' });
-		if (req.user && req.user.role === 'senator' && meeting.meetingType === 'vp_gs') {
-			return res.status(403).json({ message: 'Senators cannot submit agendas for VP and GS only meetings' });
-		}
-
-		// Only VP, GS and Senator are allowed to submit agendas
-		const allowedSubmitters = ['vp', 'gs', 'senator'];
+		const allowedSubmitters = getAllowedSubmitterRoles(meeting.meetingType);
 		if (!(req.user && allowedSubmitters.includes(req.user.role))) {
-			return res.status(403).json({ message: 'Not authorized to submit an agenda' });
+			const blocked = getSenatorSubmitBlockedMessage(meeting.meetingType);
+			return res.status(403).json({
+				message:
+					blocked ||
+					'Not authorized to submit an agenda for this meeting type',
+			});
 		}
 
 		// Attach uploaded files (if any) and require main document

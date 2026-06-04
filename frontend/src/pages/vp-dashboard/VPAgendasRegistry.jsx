@@ -1,6 +1,9 @@
 import React from 'react';
 import { FileText, CheckCircle2, Edit3, Trash2 } from 'lucide-react';
-import { canSubmitterEditAgenda } from '../../utils/agendaPermissions';
+import {
+  canSubmitterEditAgenda,
+  canVpDeleteOwnAgenda,
+} from '../../utils/agendaPermissions';
 
 const formatAgendaStatus = (status) => {
   if (status === 'finalised') return 'Finalised';
@@ -25,6 +28,9 @@ export default function VPAgendasRegistry({
   onEdit,
   onDelete,
   showOwnActions = false,
+  ownEditDeleteOnly = false,
+  hideOwnTab = false,
+  ownTabLabel = 'My Agendas',
   onFinalise,
   finaliseLoadingId = null,
 }) {
@@ -36,15 +42,18 @@ export default function VPAgendasRegistry({
         </div>
 
         {showTabs && (
+          <>
           <div className="vp-tabs-nav">
+            {!hideOwnTab && (
             <button
               type="button"
               className={`vp-tab-btn ${activeTab === 'own' ? 'active' : ''}`}
               onClick={() => setActiveTab('own')}
             >
-              My Agendas
+              {ownTabLabel}
               <span className="vp-tab-count">{ownAgendas.length}</span>
             </button>
+            )}
             <button
               type="button"
               className={`vp-tab-btn ${activeTab === 'gs' ? 'active' : ''}`}
@@ -70,6 +79,12 @@ export default function VPAgendasRegistry({
               <span className="vp-tab-count">{finalisedAgendas.length}</span>
             </button>
           </div>
+          {!showOwnActions && (
+            <p className="vp-registry-hint">
+              Click <strong>Review</strong> on a row to accept, reject, merge, or finalise that agenda.
+            </p>
+          )}
+          </>
         )}
       </div>
 
@@ -157,37 +172,52 @@ export default function VPAgendasRegistry({
                     <div className="vp-agenda-actions">
                       {showOwnActions ? (
                         <>
-                          {canSubmitterEditAgenda(agenda.status) ? (
-                            <>
-                              {onEdit && (
-                                <button
-                                  type="button"
-                                  className="vp-agenda-action-btn vp-agenda-action-btn--edit"
-                                  onClick={() => onEdit(agenda)}
-                                >
-                                  <Edit3 size={13} />
-                                  Edit
-                                </button>
-                              )}
-                              {onDelete && (
-                                <button
-                                  type="button"
-                                  className="vp-agenda-action-btn vp-agenda-action-btn--delete"
-                                  onClick={() => onDelete(agenda)}
-                                >
-                                  <Trash2 size={13} />
-                                  Delete
-                                </button>
-                              )}
-                            </>
-                          ) : (
+                          {canSubmitterEditAgenda(agenda.status) && onEdit && (
                             <button
                               type="button"
-                              className="vp-agenda-action-btn vp-agenda-action-btn--muted"
+                              className="vp-agenda-action-btn vp-agenda-action-btn--edit"
+                              onClick={() => onEdit(agenda)}
+                            >
+                              <Edit3 size={13} />
+                              Edit
+                            </button>
+                          )}
+                          {canVpDeleteOwnAgenda(agenda.status) && onDelete && (
+                            <button
+                              type="button"
+                              className="vp-agenda-action-btn vp-agenda-action-btn--delete"
+                              onClick={() => onDelete(agenda)}
+                            >
+                              <Trash2 size={13} />
+                              Delete
+                            </button>
+                          )}
+                          {!ownEditDeleteOnly && onReview && (
+                            <button
+                              type="button"
+                              className="vp-btn vp-btn-primary vp-agenda-action-primary"
                               onClick={() => onReview(agenda)}
                             >
-                              View
+                              {agenda.status === 'finalised' ? 'View' : 'Review'}
                             </button>
+                          )}
+                          {!ownEditDeleteOnly &&
+                            agenda.status === 'accepted' &&
+                            onFinalise && (
+                            <button
+                              type="button"
+                              className="vp-btn vp-agenda-action-finalise"
+                              disabled={finaliseLoadingId === agenda._id}
+                              onClick={() => onFinalise(agenda)}
+                            >
+                              <CheckCircle2 size={14} />
+                              {finaliseLoadingId === agenda._id ? 'Saving…' : 'Finalise'}
+                            </button>
+                          )}
+                          {ownEditDeleteOnly &&
+                            !canSubmitterEditAgenda(agenda.status) &&
+                            !canVpDeleteOwnAgenda(agenda.status) && (
+                            <span className="vp-agenda-action-muted">No actions</span>
                           )}
                         </>
                       ) : (

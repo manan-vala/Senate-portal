@@ -12,11 +12,6 @@ export default function VPMyAgendas() {
     setActiveTab,
     formatDate,
     navigate,
-    setSelectedAgenda,
-    setReviewItemNumber,
-    setReviewVpRemarks,
-    setReviewMergedInto,
-    setIsReviewModalOpen,
     handleEditOwnAgenda,
     handleDeleteOwnAgenda,
   } = useOutletContext();
@@ -28,30 +23,43 @@ export default function VPMyAgendas() {
   const sortedOwnAgendas = useMemo(
     () =>
       [...ownAgendas].sort(
-        (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+        (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
       ),
-    [ownAgendas]
+    [ownAgendas],
   );
-
-  const handleReview = (agenda) => {
-    setSelectedAgenda(agenda);
-    setReviewItemNumber(agenda.itemNumber || '');
-    setReviewVpRemarks(agenda.vpRemarks || '');
-    setReviewMergedInto(agenda.mergedInto || '');
-    setIsReviewModalOpen(true);
-  };
 
   return (
     <>
       <div className="vp-hero-card" style={{ marginBottom: '24px', width: '100%' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: '16px',
+            flexWrap: 'wrap',
+          }}
+        >
           <div>
-            <h1 className="vp-hero-title" style={{ fontSize: '1.75rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <h1
+              className="vp-hero-title"
+              style={{
+                fontSize: '1.75rem',
+                fontWeight: 800,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+              }}
+            >
               <FileText size={28} style={{ color: 'var(--primary-blue)' }} />
               My Agendas
             </h1>
-            <p className="vp-hero-subtitle" style={{ fontSize: '0.92rem', color: 'var(--text-muted)', marginTop: '6px' }}>
-              Agendas you have submitted as Vice President ({ownAgendas.length} total)
+            <p
+              className="vp-hero-subtitle"
+              style={{ fontSize: '0.92rem', color: 'var(--text-muted)', marginTop: '6px' }}
+            >
+              Edit or delete agendas you submitted as Vice President ({ownAgendas.length}{' '}
+              total). Use Review Agendas in the sidebar to accept, reject, or finalise items.
             </p>
           </div>
           <button
@@ -78,10 +86,10 @@ export default function VPMyAgendas() {
         senateAgendas={[]}
         activeAgendasList={sortedOwnAgendas}
         formatDate={formatDate}
-        onReview={handleReview}
         onEdit={handleEditOwnAgenda}
         onDelete={handleDeleteOwnAgenda}
         showOwnActions
+        ownEditDeleteOnly
       />
     </>
   );
