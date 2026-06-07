@@ -19,6 +19,14 @@ import {
   getCategoryConfig,
   cleanNotificationMessage,
 } from '../../utils/notificationDisplay';
+import {
+  getMeetingTypeLabel,
+  getRoleDisplayLabel,
+  getNotificationRecipientRoles,
+  resolveNotificationMeetingType,
+  isSecMeeting,
+  normalizeMeetingType,
+} from '../../utils/meetingType';
 
 const formatDate = (dateString) => {
   if (!dateString) return 'TBD';
@@ -43,12 +51,59 @@ const META_PANEL =
 
 const META_ROW = 'flex items-center gap-2 text-xs font-medium text-slate-700';
 
-const RoleChip = ({ label }) => (
-  <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-semibold text-indigo-800">
-    <Users size={12} />
-    {label}
+const ROLE_CHIP_CLASSES = {
+  vp: 'bg-violet-100 text-violet-800 ring-violet-200',
+  gs: 'bg-sky-100 text-sky-800 ring-sky-200',
+  senator: 'bg-emerald-100 text-emerald-800 ring-emerald-200',
+};
+
+const RoleChip = ({ role }) => (
+  <span
+    className={`inline-flex items-center rounded-full px-2 py-0.5 text-[0.68rem] font-bold uppercase tracking-wide ring-1 ${
+      ROLE_CHIP_CLASSES[role] || 'bg-slate-100 text-slate-700 ring-slate-200'
+    }`}
+  >
+    {getRoleDisplayLabel(role)}
   </span>
 );
+
+const MeetingTypeBadge = ({ meetingType }) => {
+  const normalized = normalizeMeetingType(meetingType);
+  const isSec = isSecMeeting(normalized);
+  return (
+    <span
+      className={`inline-flex items-center rounded-md px-2 py-0.5 text-[0.68rem] font-bold uppercase tracking-wide ring-1 ${
+        isSec
+          ? 'bg-amber-100 text-amber-900 ring-amber-200'
+          : 'bg-blue-100 text-blue-900 ring-blue-200'
+      }`}
+    >
+      {getMeetingTypeLabel(normalized)} meeting
+    </span>
+  );
+};
+
+const MeetingAudience = ({ metadata, message }) => {
+  const meetingType = resolveNotificationMeetingType(metadata, message);
+  const roles = getNotificationRecipientRoles(metadata, message);
+  if (!metadata?.meetingType && !metadata?.forRole && !metadata?.recipientRoles?.length && !message) {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <MeetingTypeBadge meetingType={meetingType} />
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-[0.65rem] font-semibold uppercase tracking-wide text-slate-400">
+          For
+        </span>
+        {roles.map((role) => (
+          <RoleChip key={role} role={role} />
+        ))}
+      </div>
+    </div>
+  );
+};
 
 const MetadataPanel = ({ notif, onSubmitNow }) => {
   const navigate = useNavigate();
@@ -56,11 +111,20 @@ const MetadataPanel = ({ notif, onSubmitNow }) => {
   if (!metadata?.category) return null;
 
   const meetingId = resolveMeetingIdFromNotification(notif);
+  const audience = <MeetingAudience metadata={metadata} message={notif.message} />;
+
+  if (metadata.category === 'announcement') {
+    return (
+      <div className={META_PANEL}>
+        {audience}
+      </div>
+    );
+  }
 
   if (metadata.category === 'submission_open') {
     return (
       <div className={META_PANEL}>
-        {metadata.forRole && <RoleChip label={metadata.forRole} />}
+        {audience}
         {metadata.hasAction && (
           <button
             type="button"
@@ -88,7 +152,7 @@ const MetadataPanel = ({ notif, onSubmitNow }) => {
   if (metadata.category === 'meeting' || metadata.category === 'meeting_updated') {
     return (
       <div className={META_PANEL}>
-        {metadata.forRole && <RoleChip label={metadata.forRole} />}
+        {audience}
         <div className={META_ROW}>
           <Calendar size={14} className="shrink-0 text-slate-500" />
           <span>{formatDate(metadata.meetingDate)}</span>
@@ -108,11 +172,11 @@ const MetadataPanel = ({ notif, onSubmitNow }) => {
   if (metadata.category === 'deadline') {
     return (
       <div className={META_PANEL}>
+        {audience}
         <div className={META_ROW}>
           <AlertCircle size={14} className="shrink-0 text-slate-500" />
           <span>Due {formatDate(metadata.deadlineDate)}</span>
         </div>
-        {metadata.forRole && <RoleChip label={metadata.forRole} />}
       </div>
     );
   }
@@ -120,15 +184,15 @@ const MetadataPanel = ({ notif, onSubmitNow }) => {
   if (metadata.category === 'submission_closed') {
     return (
       <div className={META_PANEL}>
-        {metadata.forRole && <RoleChip label={metadata.forRole} />}
+        {audience}
       </div>
     );
   }
 
-  if (metadata.forRole) {
+  if (metadata.forRole || metadata.meetingType || metadata.recipientRoles?.length) {
     return (
       <div className={META_PANEL}>
-        <RoleChip label={metadata.forRole} />
+        {audience}
       </div>
     );
   }

@@ -162,6 +162,15 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
     return () => clearInterval(interval);
   }, [fetchNotifications, fetchUnreadCount, pollMs]);
 
+  useEffect(() => {
+    const refresh = () => {
+      fetchNotifications({ silent: true });
+      fetchUnreadCount();
+    };
+    window.addEventListener('notifications:refresh', refresh);
+    return () => window.removeEventListener('notifications:refresh', refresh);
+  }, [fetchNotifications, fetchUnreadCount]);
+
   return {
     notifications,
     unreadCount,

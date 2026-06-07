@@ -10,6 +10,8 @@ import {
 } from "../utils/publicNotifications.js";
 import {
   isSecMeeting,
+  normalizeMeetingType,
+  getMeetingRecipientRoles,
   getMeetingRecipientRolesLabel,
   getSecMeetingSuffix,
   getSecMeetingClosedNote,
@@ -169,10 +171,19 @@ export const announceMeetingNotifications = async (req, res) => {
       venue: overrideVenue || meeting.venue,
     };
 
-    // Build target roles string for metadata
-    const targetRolesString = target === "all" 
-      ? getMeetingRecipientRolesLabel(m.meetingType)
-      : (target === 'roles' ? roles.map(r => r.toUpperCase()).join(', ') : 'Specific Users');
+    const meetingType = normalizeMeetingType(m.meetingType);
+    const recipientRoles =
+      target === 'all'
+        ? getMeetingRecipientRoles(meetingType)
+        : target === 'roles'
+          ? roles
+          : [];
+    const targetRolesString =
+      target === 'all'
+        ? getMeetingRecipientRolesLabel(meetingType)
+        : target === 'roles'
+          ? roles.map((r) => r.toUpperCase()).join(', ')
+          : 'Specific Users';
 
     // Build messages per requested eventTypes
     const msgs = [];
@@ -185,7 +196,10 @@ export const announceMeetingNotifications = async (req, res) => {
         type: "MEETING_ANNOUNCEMENT",
         metadata: {
           category: 'submission_open',
+          meetingType,
           forRole: targetRolesString,
+          recipientRoles,
+          meetingId: String(senateId),
           submissionStartDate: m.submissionStartDate,
           submissionDeadline: m.submissionDeadline,
           hasAction: true,
@@ -200,7 +214,10 @@ export const announceMeetingNotifications = async (req, res) => {
         type: "MEETING_ANNOUNCEMENT",
         metadata: {
           category: 'submission_closed',
-          forRole: targetRolesString
+          meetingType,
+          forRole: targetRolesString,
+          recipientRoles,
+          meetingId: String(senateId),
         }
       });
     }
@@ -211,6 +228,10 @@ export const announceMeetingNotifications = async (req, res) => {
         type: "DEADLINE_REMINDER",
         metadata: {
           category: 'deadline',
+          meetingType,
+          forRole: targetRolesString,
+          recipientRoles,
+          meetingId: String(senateId),
           deadlineDate: m.submissionDeadline
         }
       });
@@ -222,7 +243,10 @@ export const announceMeetingNotifications = async (req, res) => {
         type: "MEETING_ANNOUNCEMENT",
         metadata: {
           category: 'meeting',
+          meetingType,
           forRole: targetRolesString,
+          recipientRoles,
+          meetingId: String(senateId),
           meetingDate: m.meetingDate,
           meetingTime: m.meetingTime,
           venue: m.venue

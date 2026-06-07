@@ -4,6 +4,7 @@ import {
   AlertCircle,
   Calendar,
   BookOpen,
+  Megaphone,
 } from 'lucide-react';
 
 export const formatRelativeTime = (dateString) => {
@@ -28,6 +29,7 @@ export const formatRelativeTime = (dateString) => {
 };
 
 export const CATEGORY_CONFIG = {
+  announcement: { icon: Megaphone, tone: 'amber', label: 'Meeting alert' },
   submission_open: { icon: FileText, tone: 'blue', label: 'Submissions open' },
   submission_closed: { icon: FileText, tone: 'slate', label: 'Submissions closed' },
   deadline: { icon: AlertCircle, tone: 'amber', label: 'Deadline reminder' },

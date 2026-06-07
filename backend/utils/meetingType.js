@@ -41,7 +41,13 @@ export const getMeetingTypeDescription = (type) =>
 export const getAllowedSubmitterRoles = (type) =>
   isSecMeeting(type) ? ['vp', 'gs'] : ['vp', 'gs', 'senator'];
 
-export const getMeetingRecipientRolesLabel = () => 'Senate, VP, GS';
+export const getMeetingRecipientRoles = (type) =>
+  isSecMeeting(type) ? ['vp', 'gs'] : ['senator', 'vp', 'gs'];
+
+export const getMeetingRecipientRolesLabel = (type) => {
+  if (isSecMeeting(type)) return 'VP, GS';
+  return 'Senate, VP, GS';
+};
 
 export const getSecMeetingSuffix = (type) =>
   isSecMeeting(type)

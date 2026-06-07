@@ -2,6 +2,8 @@ import Notification from '../models/Notification.js';
 import User from '../models/User.js';
 import {
   isSecMeeting,
+  normalizeMeetingType,
+  getMeetingRecipientRoles,
   getMeetingRecipientRolesLabel,
   getSecMeetingSuffix,
   getSecMeetingClosedNote,
@@ -43,16 +45,20 @@ export const buildMeetingNotificationMessages = (meeting, eventTypes = []) => {
   const meetingDay = m.meetingDate
     ? new Date(m.meetingDate).toLocaleDateString('en-US', { weekday: 'long' })
     : 'TBD';
-  const forRole = getMeetingRecipientRolesLabel(m.meetingType);
+  const meetingType = normalizeMeetingType(m.meetingType);
+  const forRole = getMeetingRecipientRolesLabel(meetingType);
+  const recipientRoles = getMeetingRecipientRoles(meetingType);
 
   if (eventTypes.includes('submission_open')) {
     msgs.push({
       title: `Agenda submissions open: ${m.title}`,
-      message: `Agenda submissions are open from ${formatDateTime(m.submissionStartDate)} to ${formatDateTime(m.submissionDeadline)} for ${m.title} (Meeting ${m.meetingNumber})${getSecMeetingSuffix(m.meetingType)}.`,
+      message: `Agenda submissions are open from ${formatDateTime(m.submissionStartDate)} to ${formatDateTime(m.submissionDeadline)} for ${m.title} (Meeting ${m.meetingNumber})${getSecMeetingSuffix(meetingType)}.`,
       type: 'MEETING_ANNOUNCEMENT',
       metadata: {
         category: 'submission_open',
+        meetingType,
         forRole,
+        recipientRoles,
         meetingId: String(m._id),
         submissionStartDate: m.submissionStartDate,
         submissionDeadline: m.submissionDeadline,
@@ -65,11 +71,13 @@ export const buildMeetingNotificationMessages = (meeting, eventTypes = []) => {
   if (eventTypes.includes('submission_closed')) {
     msgs.push({
       title: `Agenda submissions closed: ${m.title}`,
-      message: `Agenda submissions for ${m.title} (Meeting ${m.meetingNumber}) are now closed.${getSecMeetingClosedNote(m.meetingType)}`,
+      message: `Agenda submissions for ${m.title} (Meeting ${m.meetingNumber}) are now closed.${getSecMeetingClosedNote(meetingType)}`,
       type: 'MEETING_ANNOUNCEMENT',
       metadata: {
         category: 'submission_closed',
+        meetingType,
         forRole,
+        recipientRoles,
         meetingId: String(m._id),
       },
     });
@@ -78,11 +86,13 @@ export const buildMeetingNotificationMessages = (meeting, eventTypes = []) => {
   if (eventTypes.includes('deadline')) {
     msgs.push({
       title: `Submission deadline updated: ${m.title}`,
-      message: `Submission deadline for ${m.title} (Meeting ${m.meetingNumber}) is ${formatDateTime(m.submissionDeadline)}.${isSecMeeting(m.meetingType) ? ' Senators may view this notice; only GS and VP may submit agendas for this SEC meeting.' : ''}`,
+      message: `Submission deadline for ${m.title} (Meeting ${m.meetingNumber}) is ${formatDateTime(m.submissionDeadline)}.${isSecMeeting(meetingType) ? ' Senators may view this notice; only GS and VP may submit agendas for this SEC meeting.' : ''}`,
       type: 'DEADLINE_REMINDER',
       metadata: {
         category: 'deadline',
+        meetingType,
         forRole,
+        recipientRoles,
         meetingId: String(m._id),
         deadlineDate: m.submissionDeadline,
       },
@@ -92,11 +102,31 @@ export const buildMeetingNotificationMessages = (meeting, eventTypes = []) => {
   if (eventTypes.includes('meeting')) {
     msgs.push({
       title: `Senate meeting scheduled: ${m.title}`,
-      message: `${isSecMeeting(m.meetingType) ? 'SEC' : 'Senate'} meeting ${m.title} (Meeting ${m.meetingNumber}) is scheduled on ${formatDateOnly(m.meetingDate)} (${meetingDay}) at ${m.meetingTime || 'TBD'} in ${m.venue || 'TBD'}.${getSecMeetingSuffix(m.meetingType)}`,
+      message: `${isSecMeeting(meetingType) ? 'SEC' : 'Senate'} meeting ${m.title} (Meeting ${m.meetingNumber}) is scheduled on ${formatDateOnly(m.meetingDate)} (${meetingDay}) at ${m.meetingTime || 'TBD'} in ${m.venue || 'TBD'}.${getSecMeetingSuffix(meetingType)}`,
       type: 'MEETING_ANNOUNCEMENT',
       metadata: {
         category: 'meeting',
+        meetingType,
         forRole,
+        recipientRoles,
+        meetingId: String(m._id),
+        meetingDate: m.meetingDate,
+        meetingTime: m.meetingTime,
+        venue: m.venue,
+      },
+    });
+  }
+
+  if (eventTypes.includes('announcement')) {
+    msgs.push({
+      title: `Meeting alert: ${m.title}`,
+      message: `New announcement posted for ${m.title} (Meeting ${m.meetingNumber}).`,
+      type: 'MEETING_ANNOUNCEMENT',
+      metadata: {
+        category: 'announcement',
+        meetingType,
+        forRole,
+        recipientRoles,
         meetingId: String(m._id),
         meetingDate: m.meetingDate,
         meetingTime: m.meetingTime,
@@ -112,7 +142,9 @@ export const buildMeetingNotificationMessages = (meeting, eventTypes = []) => {
       type: 'MEETING_ANNOUNCEMENT',
       metadata: {
         category: 'meeting_updated',
+        meetingType,
         forRole,
+        recipientRoles,
         meetingId: String(m._id),
         meetingDate: m.meetingDate,
         meetingTime: m.meetingTime,
@@ -153,7 +185,9 @@ export const sendMeetingEventNotifications = async ({
   for (const user of users) {
     for (const msg of msgs) {
       let finalMessage = msg.message;
-      if (customText?.trim()) {
+      if (msg.metadata?.category === 'announcement' && customText?.trim()) {
+        finalMessage = customText.trim();
+      } else if (customText?.trim()) {
         finalMessage = `${finalMessage}\n\nNote from VP:\n${customText.trim()}`;
       }
       finalMessage = `${finalMessage}\n\nOpen in portal: ${portalLink}`;

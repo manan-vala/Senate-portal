@@ -49,3 +49,43 @@ export const canRoleSubmitToMeeting = (role, meetingType) => {
 /** Senators see all meetings; submission eligibility is enforced separately. */
 export const filterMeetingsForRole = (meetings) =>
   Array.isArray(meetings) ? meetings : [];
+
+export const getMeetingRecipientRoles = (type) =>
+  isSecMeeting(type) ? ['vp', 'gs'] : ['senator', 'vp', 'gs'];
+
+const ROLE_DISPLAY_LABELS = {
+  vp: 'VP',
+  gs: 'GS',
+  senator: 'Senate',
+};
+
+export const getRoleDisplayLabel = (role) =>
+  ROLE_DISPLAY_LABELS[String(role || '').toLowerCase()] || String(role || '').toUpperCase();
+
+/** Infer meeting type from metadata or legacy notification text. */
+export const resolveNotificationMeetingType = (metadata = {}, message = '') => {
+  if (metadata.meetingType) return normalizeMeetingType(metadata.meetingType);
+  const text = `${message || ''}`.toLowerCase();
+  if (text.includes('sec meeting') || text.includes('[sec')) return MEETING_TYPE.SEC;
+  return MEETING_TYPE.SENATE;
+};
+
+/** Resolve audience roles from notification metadata (supports legacy notifications). */
+export const getNotificationRecipientRoles = (metadata = {}, message = '') => {
+  if (Array.isArray(metadata.recipientRoles) && metadata.recipientRoles.length) {
+    return metadata.recipientRoles.map((r) => String(r).toLowerCase());
+  }
+  const meetingType = resolveNotificationMeetingType(metadata, message);
+  if (metadata.meetingType || message) {
+    return getMeetingRecipientRoles(meetingType);
+  }
+  if (metadata.forRole) {
+    const parsed = metadata.forRole
+      .split(',')
+      .map((part) => part.trim().toLowerCase())
+      .map((label) => (label === 'senate' ? 'senator' : label))
+      .filter((role) => ['vp', 'gs', 'senator'].includes(role));
+    if (parsed.length) return parsed;
+  }
+  return getMeetingRecipientRoles(meetingType);
+};

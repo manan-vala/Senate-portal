@@ -273,7 +273,7 @@ export const addAnnouncement = async (req, res) => {
     if (req.body.text) {
       meeting.announcements.push(req.body.text);
       const updatedMeeting = await meeting.save();
-      await notifyMeetingLifecycle(req, updatedMeeting, ['meeting_updated'], req.body.text);
+      await notifyMeetingLifecycle(req, updatedMeeting, ['announcement'], req.body.text);
       res.json(updatedMeeting);
     } else {
       res.status(400).json({ message: 'Announcement text is required' });

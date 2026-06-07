@@ -417,6 +417,9 @@ const VP_Dashboard = () => {
       setSelectedMeeting(updated); // Sync current modal details
       setNewAnnounceText("");
       refetchUpcoming();
+      refetchMeetings();
+      refetchNotifications();
+      window.dispatchEvent(new Event('notifications:refresh'));
     } catch (err) {
       setAnnounceError(err.message || "Failed to post announcement.");
     } finally {
