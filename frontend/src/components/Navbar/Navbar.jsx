@@ -91,6 +91,18 @@ const Navbar = () => {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
+  useEffect(() => {
+    if (location.pathname === '/senate-meetings') {
+      setMenuOpen('Senate Meetings');
+    } else if (location.pathname === '/minutes') {
+      setMenuOpen('Minutes');
+    } else if (location.pathname === '/') {
+      setMenuOpen('Home');
+    } else if (location.pathname.startsWith('/dashboard')) {
+      setMenuOpen('Dashboard');
+    }
+  }, [location.pathname]);
+
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen((open) => {
       if (!open) {
@@ -115,6 +127,9 @@ const Navbar = () => {
     }
     if (menu === 'Dashboard') {
       navigate('/dashboard');
+    }
+    if (menu === 'Senate Meetings') {
+      navigate('/senate-meetings');
     }
     if (menu === 'Minutes') {
       navigate('/minutes');
@@ -218,16 +233,16 @@ const Navbar = () => {
           )}
 
           <a
-            href="#"
-            className={getDesktopNavClass('Senate Meetings') + ' max-lg:hidden'}
+            href="/senate-meetings"
+            className={`${getDesktopNavClass('Senate Meetings')} max-lg:hidden ${location.pathname === '/senate-meetings' ? DESKTOP_NAV_ACTIVE : ''}`}
             onClick={(e) => handleNavClick(e, 'Senate Meetings')}
           >
             <Calendar size={18} className="opacity-90" />
             <span>Senate Meetings</span>
           </a>
           <a
-            href="#"
-            className={getMobileNavClass('Senate Meetings') + ' lg:hidden'}
+            href="/senate-meetings"
+            className={`${getMobileNavClass('Senate Meetings')} lg:hidden ${location.pathname === '/senate-meetings' ? MOBILE_NAV_ACTIVE : ''}`}
             onClick={(e) => handleNavClick(e, 'Senate Meetings')}
           >
             <Calendar size={18} className="opacity-90 shrink-0" />

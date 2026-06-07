@@ -1,4 +1,5 @@
 import SenateMeeting from '../models/SenateMeeting.js';
+import Minutes from '../models/Minutes.js';
 import { notifyMeetingLifecycle } from '../utils/meetingNotifications.js';
 import {
   normalizeMeetingType,
@@ -24,6 +25,44 @@ export const getUpcoming = async (req, res) => {
       submissionDeadline: 1,
     });
     res.json(meetings);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export const getPublicMeetings = async (req, res) => {
+  try {
+    const [conducted, scheduled] = await Promise.all([
+      SenateMeeting.find({ status: 'completed' }).sort({ meetingDate: -1, meetingNumber: -1 }),
+      SenateMeeting.find({ status: 'scheduled' }).sort({ meetingDate: 1, meetingNumber: 1 }),
+    ]);
+
+    const conductedIds = conducted.map((m) => m._id);
+    const publishedMinutes = conductedIds.length
+      ? await Minutes.find({
+          senate: { $in: conductedIds },
+          isPublished: true,
+          $or: [
+            { pdfUrl: { $exists: true, $ne: '' } },
+            { docUrl: { $exists: true, $ne: '' } },
+          ],
+        }).select('senate publishedAt pdfUrl docUrl')
+      : [];
+
+    const minutesByMeeting = new Map(
+      publishedMinutes.map((m) => [String(m.senate), m]),
+    );
+
+    const conductedWithMinutes = conducted.map((meeting) => {
+      const minutes = minutesByMeeting.get(String(meeting._id));
+      return {
+        ...meeting.toObject(),
+        hasPublishedMinutes: Boolean(minutes),
+        minutesPublishedAt: minutes?.publishedAt || null,
+      };
+    });
+
+    res.json({ conducted: conductedWithMinutes, scheduled });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

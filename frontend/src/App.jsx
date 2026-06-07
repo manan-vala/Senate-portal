@@ -14,6 +14,7 @@ import VPSubmitAgenda from './pages/vp-dashboard/VPSubmitAgenda';
 import AuthHandler from './pages/AuthHandler';
 import Login from './pages/Login/Login';
 import MinutesPage from './pages/Minutes/MinutesPage';
+import SenateMeetingsPage from './pages/SenateMeetings/SenateMeetingsPage';
 import PublicLayout from './layouts/PublicLayout';
 import VpLayout from './layouts/VpLayout';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -27,6 +28,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/" element={<Home />} />
         <Route path="/minutes" element={<MinutesPage />} />
+        <Route path="/senate-meetings" element={<SenateMeetingsPage />} />
         <Route element={<ProtectedRoute allowedRoles={['gs', 'senator']} />}>
           <Route path="/dashboard" element={<MemberDashboard />} />
         </Route>

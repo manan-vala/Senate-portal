@@ -1,6 +1,7 @@
 import express from 'express';
 import {
   getUpcoming,
+  getPublicMeetings,
   getStats,
   getMeetings,
   getMeetingById,
@@ -21,6 +22,7 @@ const router = express.Router();
 
 // Public Routes
 router.get('/upcoming', getUpcoming);
+router.get('/public', getPublicMeetings);
 router.get('/stats', getStats);
 
 // Protected Routes (All Roles)
