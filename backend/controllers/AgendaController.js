@@ -1,5 +1,5 @@
 import Agenda from '../models/Agenda.js';
-import SenateMeeting from '../models/SenateMeeting.js';
+import SenateMeeting from '../models/Senatemeeting.js';
 import mongoose from 'mongoose';
 import { enrichAgendaWithFileAvailability } from '../utils/uploadFiles.js';
 import {
