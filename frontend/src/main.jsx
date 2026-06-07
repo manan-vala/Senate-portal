@@ -8,7 +8,7 @@ import { LoadingProvider } from './context/LoadingProvider';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
+    <BrowserRouter basename={import.meta.env.VITE_BASE}>
       <LoadingProvider>
         <App />
       </LoadingProvider>

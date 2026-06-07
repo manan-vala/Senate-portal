@@ -9,6 +9,7 @@ services:
       context: .
       args:
         - VITE_BASE=/dev/senate-portal/
+        - VITE_BACKEND_URL=https://swc.iitg.ac.in/dev/senate-portal/api
     ports:
       - "5670:3000"
     env_file:
