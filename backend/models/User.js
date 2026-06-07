@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { parseRoleEmails } from '../utils/parseRoleEmails.js';
+import { resolveRoleForEmail } from '../utils/parseRoleEmails.js';
 
 const userSchema = new mongoose.Schema(
   {
@@ -73,18 +73,11 @@ userSchema.statics.upsertMicrosoftUser = async function (profile, accessToken = 
     lastLoginAt: new Date(),
   };
 
-  const vpEmails = parseRoleEmails(process.env.VP_EMAILS);
-  const gsEmails = parseRoleEmails(process.env.GS_EMAILS);
-  const senatorEmails = parseRoleEmails(process.env.SENATOR_EMAILS);
-  
-  // Assign role based on email priority: VP > GS > Senator
-  if (vpEmails.includes(email)) {
-    update.role = 'vp';
-  } else if (gsEmails.includes(email)) {
-    update.role = 'gs';
-  } else if (senatorEmails.includes(email)) {
-    update.role = 'senator';
+  const role = resolveRoleForEmail(email);
+  if (!role) {
+    throw new Error('Your email is not authorized to access the Students\' Senate Portal.');
   }
+  update.role = role;
 
   if (accessToken) {
     update.msAccessToken = accessToken;

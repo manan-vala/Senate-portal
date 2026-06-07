@@ -1,8 +1,10 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ShieldAlert, LogIn, ArrowLeft } from 'lucide-react';
 
 const Login = () => {
+  const [searchParams] = useSearchParams();
+  const loginError = searchParams.get('error');
   const backend = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
 
   const handleMicrosoftLogin = () => {
@@ -18,6 +20,12 @@ const Login = () => {
         <h1 className="text-3xl font-bold tracking-wide text-center">Students' Senate Portal</h1>
         <p className="text-[#a0aec0] mt-2 text-center">Sign in to access your portal features</p>
       </div>
+
+      {loginError === 'unauthorized' && (
+        <div className="w-full max-w-4xl mb-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-center text-red-200">
+          Your email is not listed in the portal access configuration. Only authorized VP, GS, and Senator emails can sign in.
+        </div>
+      )}
 
       {/* Cards Container */}
       <div className="flex flex-col md:flex-row gap-6 w-full max-w-4xl justify-center">

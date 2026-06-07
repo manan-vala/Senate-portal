@@ -1,5 +1,6 @@
 import User from '../models/User.js';
 import { signAuthToken } from '../utils/authToken.js';
+import { isAuthorizedLoginEmail } from '../utils/parseRoleEmails.js';
 
 const MICROSOFT_GRAPH_SCOPES = [
   'openid',
@@ -56,6 +57,14 @@ const getMicrosoftGraphEnv = () => ({
   clientSecret: (process.env.MICROSOFT_GRAPH_CLIENT_SECRET || '').trim(),
   redirectUri: (process.env.MICROSOFT_GRAPH_REDIRECT_URI || '').trim(),
 });
+
+const resolveClientUrl = (clientOrigin = '') => {
+  let clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+  if (clientOrigin && isAllowedClientOrigin(clientOrigin)) {
+    clientUrl = clientOrigin;
+  }
+  return clientUrl;
+};
 
 const assertMicrosoftGraphConfig = ({ requireSecret = false } = {}) => {
   const env = getMicrosoftGraphEnv();
@@ -195,6 +204,18 @@ export const handleMicrosoftCallback = async (req, res) => {
     const tokenData = await exchangeCodeForToken(code);
     const microsoftProfile = await fetchMicrosoftProfile(tokenData.access_token);
 
+    const { origin: clientOrigin, redirect: stateRedirect } = parseOAuthState(state);
+    const clientUrl = resolveClientUrl(clientOrigin);
+
+    const profileEmail = String(
+      microsoftProfile?.mail || microsoftProfile?.userPrincipalName || ''
+    ).trim().toLowerCase();
+
+    if (!isAuthorizedLoginEmail(profileEmail)) {
+      console.warn('[auth] login rejected for unauthorized email:', profileEmail);
+      return res.redirect(`${clientUrl}/login?error=unauthorized`);
+    }
+
     const user = await User.upsertMicrosoftUser(microsoftProfile, tokenData.access_token);
     const authToken = signAuthToken({
       _id: user._id.toString(),
@@ -204,19 +225,11 @@ export const handleMicrosoftCallback = async (req, res) => {
       role: user.role,
     });
 
-    // Redirect back to the client app with the auth token.
-    // Client should have a small handler route to persist the token and forward the user.
-    const { origin: clientOrigin, redirect: stateRedirect } = parseOAuthState(state);
-    let clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
-    if (clientOrigin && isAllowedClientOrigin(clientOrigin)) {
-      clientUrl = clientOrigin;
-    }
     const userEmail = String(user.email || '').trim().toLowerCase();
 
     let targetPath = stateRedirect || '';
 
     if (!targetPath) {
-      // Role is assigned during upsertMicrosoftUser from VP_EMAILS / GS_EMAILS / SENATOR_EMAILS
       if (user.role === 'vp') {
         targetPath = '/vp-dashboard';
       } else if (user.role === 'gs' || user.role === 'senator') {
@@ -228,7 +241,6 @@ export const handleMicrosoftCallback = async (req, res) => {
 
     const redirectUrl = `${clientUrl}/auth/handle?token=${encodeURIComponent(authToken)}&redirect=${encodeURIComponent(targetPath)}`;
 
-    // Debugging: log redirect target so we can verify client-side behavior
     console.debug('[auth] redirecting user:', {
       email: userEmail,
       role: user.role,
@@ -238,6 +250,14 @@ export const handleMicrosoftCallback = async (req, res) => {
 
     return res.redirect(redirectUrl);
   } catch (error) {
+    const { state } = req.query;
+    const { origin: clientOrigin } = parseOAuthState(state);
+    const clientUrl = resolveClientUrl(clientOrigin);
+
+    if (String(error.message || '').includes('not authorized')) {
+      return res.redirect(`${clientUrl}/login?error=unauthorized`);
+    }
+
     res.status(500).json({ message: error.message });
   }
 };
@@ -249,6 +269,14 @@ export const getCurrentMicrosoftUser = async (req, res) => {
     }
 
     const user = await User.findById(req.user._id).select('-msAccessToken');
+    const email = user?.email || req.user.email;
+
+    if (!isAuthorizedLoginEmail(email)) {
+      return res.status(403).json({
+        message: 'Your email is not authorized to access the Students\' Senate Portal.',
+      });
+    }
+
     if (user) {
       return res.json(user);
     }
