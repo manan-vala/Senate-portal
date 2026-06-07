@@ -146,7 +146,7 @@ export const uploadMinutesFile = async (req, res) => {
     const docs = users.map(u => ({
       recipient: u._id,
       title: `Minutes published: ${meeting.title}`,
-      message: `Minutes for ${meeting.title} (Meeting ${meeting.meetingNumber}) have been published. Download: ${fileUrl}`,
+      message: `Minutes for ${meeting.title} (Meeting ${meeting.meetingNumber}) have been published. View them on the Minutes page.`,
       type: 'MEETING_ANNOUNCEMENT',
       relatedEntity: { entityId: updated._id, entityType: 'Minutes' }
     }));

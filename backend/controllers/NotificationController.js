@@ -235,7 +235,7 @@ export const announceMeetingNotifications = async (req, res) => {
       if (minutes && minutes.pdfUrl) {
         msgs.push({
           title: `Minutes published: ${m.title}`,
-          message: `Minutes for ${m.title} (Meeting ${m.meetingNumber}) have been published. Download PDF: ${minutes.pdfUrl}`,
+          message: `Minutes for ${m.title} (Meeting ${m.meetingNumber}) have been published. View them on the Minutes page.`,
           type: "MEETING_ANNOUNCEMENT",
           minutesId: minutes._id,
           pdfUrl: minutes.pdfUrl,
