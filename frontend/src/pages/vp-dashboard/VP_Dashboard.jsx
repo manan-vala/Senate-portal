@@ -462,17 +462,26 @@ const VP_Dashboard = () => {
     }
   };
 
+  const isValidItemNumber = (value) => {
+    const num = Number(value);
+    return !Number.isNaN(num) && Number.isInteger(num) && num >= 1;
+  };
+
   const handleFinaliseAgenda = async (agenda) => {
     if (!agenda) return;
 
     const itemNum = agenda.itemNumber ?? (reviewItemNumber ? Number(reviewItemNumber) : null);
-    if (itemNum == null || Number.isNaN(Number(itemNum))) {
+    if (itemNum == null || !isValidItemNumber(itemNum)) {
       setSelectedAgenda(agenda);
       setReviewItemNumber(agenda.itemNumber || "");
       setReviewVpRemarks(agenda.vpRemarks || "");
       setReviewMergedInto(agenda.mergedInto || "");
       setIsReviewModalOpen(true);
-      setReviewFormError("Assign an item number before finalising this agenda.");
+      setReviewFormError(
+        itemNum != null && Number(itemNum) < 1
+          ? "Item number must be a positive whole number."
+          : "Assign an item number before finalising this agenda.",
+      );
       return;
     }
 
@@ -513,6 +522,9 @@ const VP_Dashboard = () => {
 
       if (action === "accept") {
         if (reviewItemNumber) {
+          if (!isValidItemNumber(reviewItemNumber)) {
+            throw new Error("Item number must be a positive whole number.");
+          }
           payload.itemNumber = Number(reviewItemNumber);
         }
       } else if (action === "merge") {
@@ -524,8 +536,12 @@ const VP_Dashboard = () => {
         const itemNum = reviewItemNumber
           ? Number(reviewItemNumber)
           : selectedAgenda.itemNumber;
-        if (itemNum == null || Number.isNaN(Number(itemNum))) {
-          throw new Error("Item number is required before finalising.");
+        if (itemNum == null || !isValidItemNumber(itemNum)) {
+          throw new Error(
+            itemNum != null && Number(itemNum) < 1
+              ? "Item number must be a positive whole number."
+              : "Item number is required before finalising.",
+          );
         }
         payload.itemNumber = Number(itemNum);
       }
@@ -1749,8 +1765,25 @@ const VP_Dashboard = () => {
                         <input
                           type="number"
                           className="vp-input"
+                          min="1"
+                          step="1"
                           value={reviewItemNumber}
-                          onChange={(e) => setReviewItemNumber(e.target.value)}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            if (val === "") {
+                              setReviewItemNumber("");
+                              return;
+                            }
+                            const num = Number(val);
+                            if (!Number.isNaN(num) && num >= 1) {
+                              setReviewItemNumber(val);
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            if (["-", "+", "e", "E", "."].includes(e.key)) {
+                              e.preventDefault();
+                            }
+                          }}
                           placeholder="e.g. 1"
                         />
                       </div>

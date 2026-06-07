@@ -55,7 +55,7 @@ export default function VPDashboardHome() {
     <>
       {/* Welcome Back Header Section (Full Width at the Top) */}
       <div className="vp-hero-card" style={{ marginBottom: '24px', width: '100%' }}>
-        <h1 className="vp-hero-title" style={{ fontSize: '1.75rem', fontWeight: 800 }}>Welcome back, {firstName}! 👋</h1>
+        <h1 className="vp-hero-title" style={{ fontSize: '1.75rem', fontWeight: 800 }}>Welcome back, {firstName}!</h1>
         <p className="vp-hero-subtitle" style={{ fontSize: '0.92rem', color: 'var(--text-muted)' }}>Here's what's happening with the Students' Senate.</p>
       </div>
 

@@ -7,6 +7,13 @@ import {
   getSenatorSubmitBlockedMessage,
 } from '../utils/meetingType.js';
 
+const assertValidItemNumber = (itemNumber) => {
+	if (typeof itemNumber !== 'number' || Number.isNaN(itemNumber) || itemNumber < 1 || !Number.isInteger(itemNumber)) {
+		return 'Item number must be a positive whole number';
+	}
+	return null;
+};
+
 export const createAgenda = async (req, res) => {
 	try {
 		const { title, description, boardOrConstituency, senate } = req.body;
@@ -150,7 +157,11 @@ export const updateAgenda = async (req, res) => {
 		// VP actions: assign itemNumber, set status, vpRemarks, merge, discussion notes
 		if (isVP) {
 			const { itemNumber, vpRemarks, status, mergedInto, discussionNotes, consensus, planOfAction } = req.body;
-			if (typeof itemNumber === 'number') agenda.itemNumber = itemNumber;
+			if (typeof itemNumber === 'number') {
+				const itemNumberError = assertValidItemNumber(itemNumber);
+				if (itemNumberError) return res.status(400).json({ message: itemNumberError });
+				agenda.itemNumber = itemNumber;
+			}
 			if (vpRemarks !== undefined) agenda.vpRemarks = vpRemarks;
 			if (status) {
 				if (!['submitted', 'under_review', 'accepted', 'finalised', 'rejected', 'merged'].includes(status)) {
@@ -211,7 +222,11 @@ export const reviewAgenda = async (req, res) => {
 
 		if (action === 'accept') {
 			agenda.status = 'accepted';
-			if (typeof itemNumber === 'number') agenda.itemNumber = itemNumber;
+			if (typeof itemNumber === 'number') {
+				const itemNumberError = assertValidItemNumber(itemNumber);
+				if (itemNumberError) return res.status(400).json({ message: itemNumberError });
+				agenda.itemNumber = itemNumber;
+			}
 		} else if (action === 'reject') {
 			agenda.status = 'rejected';
 		} else if (action === 'merge') {
@@ -227,6 +242,8 @@ export const reviewAgenda = async (req, res) => {
 			if (resolvedItemNumber == null || Number.isNaN(Number(resolvedItemNumber))) {
 				return res.status(400).json({ message: 'Item number is required before finalising an agenda' });
 			}
+			const itemNumberError = assertValidItemNumber(Number(resolvedItemNumber));
+			if (itemNumberError) return res.status(400).json({ message: itemNumberError });
 			agenda.status = 'finalised';
 			agenda.itemNumber = Number(resolvedItemNumber);
 		}
