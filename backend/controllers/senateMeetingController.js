@@ -1,4 +1,4 @@
-import SenateMeeting from '../models/SenateMeeting.js';
+import SenateMeeting from '../models/Senatemeeting.js';
 import Minutes from '../models/Minutes.js';
 import { notifyMeetingLifecycle } from '../utils/meetingNotifications.js';
 import {

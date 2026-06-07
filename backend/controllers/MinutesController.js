@@ -1,6 +1,6 @@
 import Minutes from '../models/Minutes.js';
 import Agenda from '../models/Agenda.js';
-import SenateMeeting from '../models/SenateMeeting.js';
+import SenateMeeting from '../models/Senatemeeting.js';
 import { markCompleted } from './senateMeetingController.js';
 import Notification from '../models/Notification.js';
 import path from 'path';

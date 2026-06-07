@@ -14,12 +14,12 @@ const useUpcomingMeeting = () => {
       const config = { headers: getAuthHeaders() };
 
       // 1. First attempt to fetch the upcoming meetings (public/open status meetings)
-      const res = await axios.get('/api/senate-meetings/upcoming', config);
+      const res = await axios.get('api/senate-meetings/upcoming', config);
       if (res.data && res.data.length > 0) {
         setUpcomingMeeting(res.data[0]);
       } else {
         // 2. If no "open" upcoming meetings exist, fetch all visible meetings to show the most recent one as fallback
-        const fallbackRes = await axios.get('/api/senate-meetings', config);
+        const fallbackRes = await axios.get('api/senate-meetings', config);
         if (fallbackRes.data && fallbackRes.data.length > 0) {
           setUpcomingMeeting(fallbackRes.data[0]);
         } else {

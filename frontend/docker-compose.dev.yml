@@ -1,0 +1,22 @@
+version: "3.3"
+
+services:
+  students_senate_portal_frontend_dev:
+    image: students_senate_portal_frontend_dev
+    container_name: students_senate_portal_frontend_dev
+    restart: always
+    build:
+      context: .
+      args:
+        - VITE_BASE=/dev/senate-portal/
+        - VITE_BACKEND_URL=https://swc.iitg.ac.in/dev/senate-portal/api
+    ports:
+      - "5670:3000"
+    env_file:
+      - .env.dev
+    networks:
+      - frontend_default
+
+networks:
+  frontend_default:
+    external: true

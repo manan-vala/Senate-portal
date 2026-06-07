@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import Notification from "../models/Notification.js";
-import SenateMeeting from "../models/SenateMeeting.js";
+import SenateMeeting from "../models/Senatemeeting.js";
 import User from "../models/User.js";
 import Minutes from "../models/Minutes.js";
 import { resolveRecipientId } from "../utils/notificationRecipient.js";
