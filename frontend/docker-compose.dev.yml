@@ -7,6 +7,8 @@ services:
     restart: always
     build:
       context: .
+      args:
+        - VITE_BASE=/senate-portal-dev/
     ports:
       - "5670:3000"
     env_file:
