@@ -59,47 +59,91 @@ export default function VPDashboardHome() {
         <p className="vp-hero-subtitle" style={{ fontSize: '0.92rem', color: 'var(--text-muted)' }}>Here's what's happening with the Students' Senate.</p>
       </div>
 
-      {/* Side-by-Side Content Row: Overview (Left) and Upcoming Meeting Card (Right) */}
-      <div className="vp-home-flex-row">
-        {/* Left Side: Overview Component */}
-        <div className="vp-home-flex-left">
-          <Overview agendas={agendas} meetings={meetings} loading={loading || meetingsLoading} />
+      {/* Overview + Upcoming Meeting row, with announcements full-width below */}
+      <section className="vp-home-overview-section">
+        <div className="vp-home-flex-row">
+          {/* Left Side: Overview Component */}
+          <div className="vp-home-flex-left">
+            <Overview agendas={agendas} meetings={meetings} loading={loading || meetingsLoading} />
+          </div>
+
+          {/* Right Side: Upcoming Meeting Widget */}
+          <div className="vp-widget vp-home-flex-right">
+            <div className="vp-widget-header" style={{ padding: '12px 16px', borderBottom: '1px solid var(--card-border)' }}>
+              <h3 className="vp-widget-title" style={{ margin: 0, fontSize: '0.88rem', fontWeight: 700 }}>Upcoming Meeting</h3>
+            </div>
+            <div className="vp-meeting-card" style={{ padding: '20px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '16px' }}>
+              <span className="vp-meeting-number" style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--primary-blue)', backgroundColor: 'rgba(30, 64, 175, 0.08)', padding: '6px 12px', borderRadius: '6px' }}>
+                {upcomingMeeting
+                  ? (upcomingMeeting.meetingNumber
+                    ? `${upcomingMeeting.meetingNumber}${getOrdinalSuffix(upcomingMeeting.meetingNumber)} Students' Senate Meeting`
+                    : upcomingMeeting.title)
+                  : 'No Meeting Scheduled'}
+              </span>
+              <div className="vp-meeting-row" style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <Clock size={20} className="vp-meeting-row-icon" style={{ color: 'var(--primary-blue)', opacity: 0.9 }} />
+                <span style={{ fontSize: '0.96rem', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.4 }}>
+                  {upcomingMeeting
+                    ? `${formatDate(upcomingMeeting.meetingDate)} (${getDayOfWeek(upcomingMeeting.meetingDate)})`
+                    : 'TBD'}
+                  <br />
+                  <span style={{ color: 'var(--primary-blue)', fontWeight: 800 }}>
+                    {upcomingMeeting ? `${upcomingMeeting.meetingTime || '05:00 PM'} onwards` : 'TBD'}
+                  </span>
+                </span>
+              </div>
+              <div className="vp-meeting-row" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <MapPin size={20} className="vp-meeting-row-icon" style={{ color: 'var(--primary-blue)', opacity: 0.9 }} />
+                <span style={{ fontSize: '0.96rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                  {upcomingMeeting ? upcomingMeeting.venue : 'TBD'}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Right Side: Upcoming Meeting Widget */}
-        <div className="vp-widget vp-home-flex-right">
-          <div className="vp-widget-header" style={{ padding: '12px 16px', borderBottom: '1px solid var(--card-border)' }}>
-            <h3 className="vp-widget-title" style={{ margin: 0, fontSize: '0.88rem', fontWeight: 700 }}>Upcoming Meeting</h3>
+        {/* Latest Announcements — full width, separate row below the two widgets */}
+        <footer className="vp-announcements-card vp-home-announcements">
+          <div className="vp-announcement-bell">
+            <Bell size={20} />
           </div>
-          <div className="vp-meeting-card" style={{ padding: '20px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '16px' }}>
-            <span className="vp-meeting-number" style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--primary-blue)', backgroundColor: 'rgba(30, 64, 175, 0.08)', padding: '6px 12px', borderRadius: '6px' }}>
-              {upcomingMeeting
-                ? (upcomingMeeting.meetingNumber
-                  ? `${upcomingMeeting.meetingNumber}${getOrdinalSuffix(upcomingMeeting.meetingNumber)} Students' Senate Meeting`
-                  : upcomingMeeting.title)
-                : 'No Meeting Scheduled'}
-            </span>
-            <div className="vp-meeting-row" style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <Clock size={20} className="vp-meeting-row-icon" style={{ color: 'var(--primary-blue)', opacity: 0.9 }} />
-              <span style={{ fontSize: '0.96rem', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.4 }}>
-                {upcomingMeeting
-                  ? `${formatDate(upcomingMeeting.meetingDate)} (${getDayOfWeek(upcomingMeeting.meetingDate)})`
-                  : 'TBD'}
-                <br />
-                <span style={{ color: 'var(--primary-blue)', fontWeight: 800 }}>
-                  {upcomingMeeting ? `${upcomingMeeting.meetingTime || '05:00 PM'} onwards` : 'TBD'}
-                </span>
-              </span>
+          <div className="vp-announcement-body">
+            <div className="vp-announcement-header">
+              <h4 className="vp-announcement-title">
+                {upcomingMeeting ? upcomingMeeting.title : 'Latest Announcement'}
+              </h4>
+              <span className="vp-announcement-tag">Announcement</span>
             </div>
-            <div className="vp-meeting-row" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <MapPin size={20} className="vp-meeting-row-icon" style={{ color: 'var(--primary-blue)', opacity: 0.9 }} />
-              <span style={{ fontSize: '0.96rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                {upcomingMeeting ? upcomingMeeting.venue : 'TBD'}
+            <p className="vp-announcement-text">
+              {upcomingMeeting && upcomingMeeting.announcements && upcomingMeeting.announcements.length > 0
+                ? upcomingMeeting.announcements[upcomingMeeting.announcements.length - 1]
+                : upcomingMeeting
+                  ? `Senate meeting is scheduled on ${formatDate(upcomingMeeting.meetingDate)} (${getDayOfWeek(upcomingMeeting.meetingDate)}) at ${upcomingMeeting.meetingTime || '05:00 PM'} onwards in ${upcomingMeeting.venue}.`
+                  : 'No upcoming senate meetings scheduled at the moment.'}
+            </p>
+            <div className="vp-announcements-footer">
+              <span className="vp-announcement-date">
+                Last updated: {upcomingMeeting ? formatDate(upcomingMeeting.updatedAt) : 'TBD'}
               </span>
+              <a
+                href="#"
+                className="vp-announcement-link"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (upcomingMeeting) {
+                    setSelectedMeeting(upcomingMeeting);
+                    setIsAnnounceModalOpen(true);
+                  } else {
+                    alert('No active upcoming meeting found to manage announcements.');
+                  }
+                }}
+              >
+                View All Announcements <ChevronRight size={14} />
+              </a>
             </div>
           </div>
-        </div>
-      </div>
+        </footer>
+      </section>
 
       {/* Sub-section 2: Stats Summary Card Grid */}
       <section className="vp-stats-grid">
@@ -216,47 +260,6 @@ export default function VPDashboardHome() {
         ownEditDeleteOnly={activeTab === 'own'}
       />
 
-      {/* Footer: Latest Announcements alert block */}
-      <footer className="vp-announcements-card">
-        <div className="vp-announcement-bell">
-          <Bell size={20} />
-        </div>
-        <div className="vp-announcement-body">
-          <div className="vp-announcement-header">
-            <h4 className="vp-announcement-title">
-              {upcomingMeeting ? upcomingMeeting.title : 'Latest Announcement'}
-            </h4>
-            <span className="vp-announcement-tag">Announcement</span>
-          </div>
-          <p className="vp-announcement-text">
-            {upcomingMeeting && upcomingMeeting.announcements && upcomingMeeting.announcements.length > 0
-              ? upcomingMeeting.announcements[upcomingMeeting.announcements.length - 1]
-              : upcomingMeeting
-                ? `Senate meeting is scheduled on ${formatDate(upcomingMeeting.meetingDate)} (${getDayOfWeek(upcomingMeeting.meetingDate)}) at ${upcomingMeeting.meetingTime || '05:00 PM'} onwards in ${upcomingMeeting.venue}.`
-                : 'No upcoming senate meetings scheduled at the moment.'}
-          </p>
-          <div className="vp-announcements-footer">
-            <span className="vp-announcement-date">
-              Last updated: {upcomingMeeting ? formatDate(upcomingMeeting.updatedAt) : 'TBD'}
-            </span>
-            <a
-              href="#"
-              className="vp-announcement-link"
-              onClick={(e) => {
-                e.preventDefault();
-                if (upcomingMeeting) {
-                  setSelectedMeeting(upcomingMeeting);
-                  setIsAnnounceModalOpen(true);
-                } else {
-                  alert('No active upcoming meeting found to manage announcements.');
-                }
-              }}
-            >
-              View All Announcements <ChevronRight size={14} />
-            </a>
-          </div>
-        </div>
-      </footer>
     </>
   );
 }

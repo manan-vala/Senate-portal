@@ -1,8 +1,7 @@
 import React, { useMemo } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   FileText,
-  Plus,
   Edit3,
   Trash2,
   CheckCircle,
@@ -89,28 +88,18 @@ const MemberDashboard = () => {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 px-4 py-10 sm:px-6 lg:px-10">
 
       {/* ---- Page Header ---- */}
-      <div className="mb-8 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white shadow-md">
-            <LayoutDashboard size={22} />
-          </div>
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-              My Agendas Dashboard
-            </h1>
-            <p className="mt-0.5 text-sm text-slate-500">
-              View and manage your submitted agendas
-            </p>
-          </div>
+      <div className="mb-8 flex items-center gap-3">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white shadow-md">
+          <LayoutDashboard size={22} />
         </div>
-
-        <Link
-          to="/submit-agenda"
-          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 sm:mt-0"
-        >
-          <Plus size={16} />
-          Submit New Agenda
-        </Link>
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            My Agendas Dashboard
+          </h1>
+          <p className="mt-0.5 text-sm text-slate-500">
+            View and manage your submitted agendas
+          </p>
+        </div>
       </div>
 
       {/* ---- Stats Row ---- */}
@@ -286,13 +275,6 @@ const EmptyState = () => (
     <FileText size={48} strokeWidth={1.4} className="text-slate-300" />
     <h3 className="text-base font-bold text-slate-600">No Agendas Found</h3>
     <p className="text-sm">You haven't submitted any agendas yet.</p>
-    <Link
-      to="/submit-agenda"
-      className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
-    >
-      <Plus size={14} />
-      Submit Your First Agenda
-    </Link>
   </div>
 );
 

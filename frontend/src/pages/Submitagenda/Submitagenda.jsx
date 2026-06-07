@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { getAuthHeaders, getCurrentUser } from '../../utils/auth';
@@ -37,7 +37,21 @@ const Submitagenda = ({ embedded = false }) => {
   const [documentDrag, setDocumentDrag] = useState(false);
   const [meetingInfo, setMeetingInfo] = useState(null);
   const [meetingInfoError, setMeetingInfoError] = useState(null);
+  const userEditedSenateRef = useRef(false);
+  const meetingIdFromUrl = normalizeMeetingId(searchParams.get('meetingId'));
+  const isMeetingIdLocked = Boolean(meetingIdFromUrl);
   const currentUser = getCurrentUser();
+
+  const handleSenateChange = (value) => {
+    userEditedSenateRef.current = true;
+    setSenate(value);
+    const normalized = normalizeMeetingId(value);
+    if (normalized) {
+      localStorage.setItem('pendingMeetingId', normalized);
+    } else {
+      localStorage.removeItem('pendingMeetingId');
+    }
+  };
 
   // Supporting files drag handlers
   const onSupportingDrag = (e) => {
@@ -115,7 +129,9 @@ const Submitagenda = ({ embedded = false }) => {
       setTitle('');
       setDescription('');
       setBoard(BOARD_OPTIONS[0]);
+      userEditedSenateRef.current = false;
       setSenate('');
+      localStorage.removeItem('pendingMeetingId');
       setDocumentFile(null);
       setSupportingFiles([]);
     } catch (err) {
@@ -126,17 +142,19 @@ const Submitagenda = ({ embedded = false }) => {
     }
   };
 
-  // Prefill Senate Meeting ID from navbar "Submit Now" (?meetingId=) or stored pending id
+  // Prefill from ?meetingId= (locked) or stored pending id (editable)
   useEffect(() => {
-    const fromUrl = normalizeMeetingId(searchParams.get('meetingId'));
-    if (fromUrl) {
-      localStorage.setItem('pendingMeetingId', fromUrl);
-      setSenate(fromUrl);
+    if (meetingIdFromUrl) {
+      localStorage.setItem('pendingMeetingId', meetingIdFromUrl);
+      setSenate(meetingIdFromUrl);
       return;
     }
+
+    if (userEditedSenateRef.current) return;
+
     const pending = normalizeMeetingId(localStorage.getItem('pendingMeetingId'));
     if (pending) setSenate(pending);
-  }, [searchParams]);
+  }, [meetingIdFromUrl]);
 
   useEffect(() => {
     const meetingId = normalizeMeetingId(senate);
@@ -300,11 +318,27 @@ const Submitagenda = ({ embedded = false }) => {
         <label className="mb-4 block text-sm font-semibold text-slate-900">
           <span>Senate Meeting ID</span>
           <input
-            className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            className={`mt-2 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition placeholder:text-slate-400 ${
+              isMeetingIdLocked
+                ? 'cursor-not-allowed bg-slate-50 text-slate-500'
+                : 'text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100'
+            }`}
             value={senate}
-            onChange={(e) => setSenate(e.target.value)}
+            onChange={(e) => handleSenateChange(e.target.value)}
             placeholder="Meeting ID (e.g. 64a7f3e2b9c4d5f6a7b8c9d0)"
+            readOnly={isMeetingIdLocked}
+            title={
+              isMeetingIdLocked
+                ? 'Senate Meeting ID is fixed for this meeting submission'
+                : undefined
+            }
+            required
           />
+          {isMeetingIdLocked && (
+            <p className="mt-1 text-xs text-slate-400">
+              This submission is for a specific meeting — the meeting ID cannot be changed.
+            </p>
+          )}
           {meetingInfo && (
             <p className="mt-2 text-xs font-medium text-blue-700">
               Meeting type: {getMeetingTypeLabel(meetingInfo.meetingType)} —{' '}

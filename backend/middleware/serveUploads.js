@@ -33,7 +33,7 @@ router.get('/pdfs/:filename', (req, res, next) => {
 
   const ext = path.extname(filename).toLowerCase();
   const mime = MIME_BY_EXT[ext] || 'application/octet-stream';
-  const disposition = ext === '.pdf' ? 'inline' : 'attachment';
+  const disposition = ['.pdf', '.doc', '.docx'].includes(ext) ? 'inline' : 'attachment';
 
   res.setHeader('Content-Type', mime);
   res.setHeader('Content-Disposition', `${disposition}; filename="${filename}"`);

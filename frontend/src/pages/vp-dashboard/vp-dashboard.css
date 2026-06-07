@@ -211,6 +211,27 @@
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+.vp-header-logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fff;
+  color: #ef4444;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.vp-header-logout-btn:hover {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #dc2626;
+}
+
 .vp-help-card {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.05);
@@ -514,8 +535,16 @@
 
 .vp-site-footer {
   width: 100%;
+  flex: 0 0 auto;
   flex-shrink: 0;
+  align-self: stretch;
   margin-top: auto;
+}
+
+.vp-site-footer > footer {
+  width: 100%;
+  margin-top: 0;
+  flex-shrink: 0;
 }
 
 /* --- Hero Banner --- */
@@ -1775,13 +1804,28 @@
    ADDITIONAL PREMIUM RESPONSIVENESS & MOBILE SCALING RULES
    ========================================================================= */
 
+/* Home overview section: two-column row + full-width announcements below */
+.vp-home-overview-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+.vp-home-announcements {
+  width: 100%;
+  flex: 0 0 auto;
+  align-self: stretch;
+  box-sizing: border-box;
+}
+
 /* Responsive Home Flex Row & Columns Stacking */
 .vp-home-flex-row {
   display: flex;
   gap: 24px;
   align-items: stretch;
-  flex-wrap: wrap;
-  margin-bottom: 24px;
+  flex-wrap: nowrap;
+  width: 100%;
 }
 
 .vp-home-flex-left {
@@ -2282,6 +2326,9 @@
 
 /* Screen size adaptors for subpages under 768px (Mobile & Tablets) */
 @media (max-width: 768px) {
+  .vp-home-flex-row {
+    flex-wrap: wrap;
+  }
   .vp-home-flex-left {
     min-width: 100% !important;
   }

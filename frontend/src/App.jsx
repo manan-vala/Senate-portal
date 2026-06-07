@@ -12,6 +12,7 @@ import VPNotificationHub from './pages/vp-dashboard/VPNotificationHub';
 import VPUploadMinutes from './pages/vp-dashboard/VPUploadMinutes';
 import AuthHandler from './pages/AuthHandler';
 import Login from './pages/Login/Login';
+import MinutesPage from './pages/Minutes/MinutesPage';
 import PublicLayout from './layouts/PublicLayout';
 import VpLayout from './layouts/VpLayout';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -24,6 +25,7 @@ function App() {
         <Route path="/auth/handle" element={<AuthHandler />} />
         <Route path="/login" element={<Login />} />
         <Route path="/" element={<Home />} />
+        <Route path="/minutes" element={<MinutesPage />} />
         <Route element={<ProtectedRoute allowedRoles={['gs', 'senator']} />}>
           <Route path="/dashboard" element={<MemberDashboard />} />
         </Route>

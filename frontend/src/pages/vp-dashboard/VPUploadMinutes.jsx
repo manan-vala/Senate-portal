@@ -60,7 +60,7 @@ export default function VPUploadMinutes() {
 
     try {
       await uploadMinutesFile(selectedMeetingId, file);
-      setSuccessMessage('Minutes uploaded and published. They are now visible in the homepage Minutes menu.');
+      setSuccessMessage('Minutes uploaded and published. They are now visible on the Minutes page.');
       setFile(null);
       e.currentTarget.reset();
       await refetch();
@@ -89,7 +89,7 @@ export default function VPUploadMinutes() {
           className="vp-hero-subtitle"
           style={{ fontSize: '0.92rem', color: 'var(--text-muted)', marginTop: '6px' }}
         >
-          Upload meeting minutes (MoM) as PDF or Word. Published files appear in the Minutes dropdown on the homepage navbar.
+          Upload meeting minutes (MoM) as PDF or Word. Published files appear on the Minutes page in the navbar.
         </p>
       </div>
 
@@ -197,7 +197,7 @@ export default function VPUploadMinutes() {
           <div className="vp-empty-state">
             <FileText size={40} className="vp-empty-state-icon" />
             <h3>No uploads yet</h3>
-            <p>Uploaded minutes will be listed here and in the public Minutes menu.</p>
+            <p>Uploaded minutes will be listed here and on the public Minutes page.</p>
           </div>
         ) : (
           <div className="vp-table-container">
