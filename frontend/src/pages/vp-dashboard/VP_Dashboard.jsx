@@ -933,6 +933,18 @@ const VP_Dashboard = () => {
                 onMarkRead={markAsRead}
                 onDelete={deleteNotification}
                 onRetry={refetchNotifications}
+                onSubmitNow={(notif, meetingId) => {
+                  if (!notif.isRead) markAsRead(notif._id);
+                  setIsNotificationDropdownOpen(false);
+                  if (meetingId) {
+                    localStorage.setItem("pendingMeetingId", meetingId);
+                    navigate(
+                      `/vp-dashboard/submit-agenda?meetingId=${encodeURIComponent(meetingId)}`,
+                    );
+                  } else {
+                    navigate("/vp-dashboard/submit-agenda");
+                  }
+                }}
                 footerLeftLabel="Open notification hub"
                 onGoHome={() => {
                   setIsNotificationDropdownOpen(false);

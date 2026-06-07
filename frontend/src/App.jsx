@@ -10,6 +10,7 @@ import VPReviewAgendas from './pages/vp-dashboard/VPReviewAgendas';
 import VPManageMeetings from './pages/vp-dashboard/VPManageMeetings';
 import VPNotificationHub from './pages/vp-dashboard/VPNotificationHub';
 import VPUploadMinutes from './pages/vp-dashboard/VPUploadMinutes';
+import VPSubmitAgenda from './pages/vp-dashboard/VPSubmitAgenda';
 import AuthHandler from './pages/AuthHandler';
 import Login from './pages/Login/Login';
 import MinutesPage from './pages/Minutes/MinutesPage';
@@ -44,7 +45,7 @@ function App() {
             <Route path="manage-meetings" element={<VPManageMeetings />} />
             <Route path="upload-minutes" element={<VPUploadMinutes />} />
             <Route path="notification" element={<VPNotificationHub />} />
-            <Route path="submit-agenda" element={<Submitagenda embedded />} />
+            <Route path="submit-agenda" element={<VPSubmitAgenda />} />
             <Route
               path="edit-agenda/:id"
               element={<EditAgenda embedded returnPath="/vp-dashboard/my-agendas" />}

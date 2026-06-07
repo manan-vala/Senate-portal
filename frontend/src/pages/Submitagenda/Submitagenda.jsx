@@ -23,7 +23,7 @@ const BOARD_OPTIONS = [
   'Other',
 ];
 
-const Submitagenda = ({ embedded = false }) => {
+const Submitagenda = ({ embedded = false, lockedMeetingId: lockedMeetingIdProp = '' }) => {
   const [searchParams] = useSearchParams();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -39,7 +39,9 @@ const Submitagenda = ({ embedded = false }) => {
   const [meetingInfoError, setMeetingInfoError] = useState(null);
   const userEditedSenateRef = useRef(false);
   const meetingIdFromUrl = normalizeMeetingId(searchParams.get('meetingId'));
-  const isMeetingIdLocked = Boolean(meetingIdFromUrl);
+  const lockedMeetingId = normalizeMeetingId(lockedMeetingIdProp);
+  const fixedMeetingId = meetingIdFromUrl || lockedMeetingId;
+  const isMeetingIdLocked = Boolean(fixedMeetingId);
   const currentUser = getCurrentUser();
 
   const handleSenateChange = (value) => {
@@ -142,11 +144,11 @@ const Submitagenda = ({ embedded = false }) => {
     }
   };
 
-  // Prefill from ?meetingId= (locked) or stored pending id (editable)
+  // Prefill from URL or VP locked meeting (read-only), else stored pending id (editable)
   useEffect(() => {
-    if (meetingIdFromUrl) {
-      localStorage.setItem('pendingMeetingId', meetingIdFromUrl);
-      setSenate(meetingIdFromUrl);
+    if (fixedMeetingId) {
+      localStorage.setItem('pendingMeetingId', fixedMeetingId);
+      setSenate(fixedMeetingId);
       return;
     }
 
@@ -154,7 +156,7 @@ const Submitagenda = ({ embedded = false }) => {
 
     const pending = normalizeMeetingId(localStorage.getItem('pendingMeetingId'));
     if (pending) setSenate(pending);
-  }, [meetingIdFromUrl]);
+  }, [fixedMeetingId]);
 
   useEffect(() => {
     const meetingId = normalizeMeetingId(senate);
