@@ -1,0 +1,27 @@
+version: "3.3"
+services:
+  students_senate_portal_backend_dev:
+    image: students_senate_portal_backend_dev
+    container_name: students_senate_portal_backend_dev
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: always    
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - student_senate_portal_uploads_dev:/usr/src/app/backend/uploads 
+
+    ports:
+      - "5671:5000"
+    env_file:
+      - .env.dev
+    networks:
+      - backend_welfare-board-strapi
+      
+volumes:
+  student_senate_portal_uploads_dev:
+
+networks:
+  backend_welfare-board-strapi:
+    external: true

@@ -49,14 +49,20 @@ app.use('/static', express.static(path.join(__dirname, 'public')));
 
 // Routes
 app.use('/auth', authRoutes);
-app.use('/api/senate-meetings', senateMeetingRoutes);
-app.use('/api/users', userRoutes);
-app.use('/api/agendas', agendaRoutes);
-app.use('/api/minutes', minutesRoutes);
-app.use('/api/notifications', notificationRoutes);
+app.use('/senate-meetings', senateMeetingRoutes);
+app.use('/users', userRoutes);
+app.use('/agendas', agendaRoutes);
+app.use('/minutes', minutesRoutes);
+app.use('/notifications', notificationRoutes);
 
 // Serve uploaded agenda files (validates PDF/DOC/DOCX magic bytes)
 app.use('/uploads', serveUploads);
+
+app.get("/health" , (req, res) => {
+  res.status(200).json({
+    message : "UP"
+  })
+})
 
 app.get('/', (req, res) => {
   res.send('Senate Portal API is running...');
