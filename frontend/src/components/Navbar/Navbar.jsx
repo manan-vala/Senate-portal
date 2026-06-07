@@ -1,9 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Home, FileText, Calendar, BookOpen, Bell, Lock, Menu, X, LogOut } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Home, LayoutDashboard, Calendar, BookOpen, Bell, Lock, Menu, X, LogOut } from 'lucide-react';
 import useNotifications from '../../hooks/useNotifications';
-import useMinutes from '../../hooks/useMinutes';
-import MinutesDropdown from './MinutesDropdown';
 import { getCurrentUser, getCurrentRole, logout, normalizeRole } from '../../utils/auth';
 import NotificationDropdown from './NotificationDropdown';
 
@@ -21,10 +19,10 @@ const DESKTOP_NAV_ACTIVE =
 
 const Navbar = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState('Home');
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
-  const [isMinutesOpen, setIsMinutesOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   const {
@@ -37,16 +35,13 @@ const Navbar = () => {
     markAllRead,
     deleteNotification,
   } = useNotifications();
-  const {
-    publishedWithFiles,
-    loading: minutesLoading,
-    error: minutesError,
-    refetch: refetchMinutes,
-  } = useMinutes();
   const currentUser = getCurrentUser();
+  const currentRole = normalizeRole(currentUser?.role || getCurrentRole());
+  const showDashboardLink = Boolean(
+    currentUser && (currentRole === 'gs' || currentRole === 'senator'),
+  );
 
   const notificationRef = useRef(null);
-  const minutesRef = useRef(null);
   const profileRef = useRef(null);
   const navRef = useRef(null);
 
@@ -56,9 +51,6 @@ const Navbar = () => {
     const handleClickOutside = (event) => {
       if (notificationRef.current && !notificationRef.current.contains(event.target)) {
         setIsNotificationOpen(false);
-      }
-      if (minutesRef.current && !minutesRef.current.contains(event.target)) {
-        setIsMinutesOpen(false);
       }
       if (profileRef.current && !profileRef.current.contains(event.target)) {
         setIsProfileOpen(false);
@@ -82,7 +74,6 @@ const Navbar = () => {
       if (e.key === 'Escape') {
         setIsMobileMenuOpen(false);
         setIsNotificationOpen(false);
-        setIsMinutesOpen(false);
         setIsProfileOpen(false);
       }
     };
@@ -104,7 +95,6 @@ const Navbar = () => {
     setIsMobileMenuOpen((open) => {
       if (!open) {
         setIsNotificationOpen(false);
-        setIsMinutesOpen(false);
         setIsProfileOpen(false);
       }
       return !open;
@@ -114,19 +104,21 @@ const Navbar = () => {
   const handleNavClick = (e, menu) => {
     e.preventDefault();
     if (menu === 'Notifications') {
-      setIsMinutesOpen(false);
       setIsNotificationOpen((open) => !open);
-      return;
-    }
-    if (menu === 'Minutes') {
-      setIsNotificationOpen(false);
-      setIsMinutesOpen((open) => !open);
       return;
     }
     setMenuOpen(menu);
     setIsNotificationOpen(false);
-    setIsMinutesOpen(false);
     if (isMobileMenuOpen) closeMobileMenu();
+    if (menu === 'Home') {
+      navigate('/');
+    }
+    if (menu === 'Dashboard') {
+      navigate('/dashboard');
+    }
+    if (menu === 'Minutes') {
+      navigate('/minutes');
+    }
   };
 
   const getDesktopNavClass = (menuName) =>
@@ -191,12 +183,12 @@ const Navbar = () => {
         ].join(' ')}
       >
         <div className="flex flex-col lg:flex-row lg:items-center lg:gap-8">
-          <a href="#" className={getDesktopNavClass('Home') + ' max-lg:hidden'} onClick={(e) => handleNavClick(e, 'Home')}>
+          <a href="/" className={getDesktopNavClass('Home') + ' max-lg:hidden'} onClick={(e) => handleNavClick(e, 'Home')}>
             <Home size={18} className="opacity-90" />
             <span>Home</span>
           </a>
           <a
-            href="#"
+            href="/"
             className={getMobileNavClass('Home') + ' lg:hidden'}
             onClick={(e) => handleNavClick(e, 'Home')}
           >
@@ -204,18 +196,26 @@ const Navbar = () => {
             <span>Home</span>
           </a>
 
-          <a href="#" className={getDesktopNavClass('Agendas') + ' max-lg:hidden'} onClick={(e) => handleNavClick(e, 'Agendas')}>
-            <FileText size={18} className="opacity-90" />
-            <span>Agendas</span>
-          </a>
-          <a
-            href="#"
-            className={getMobileNavClass('Agendas') + ' lg:hidden'}
-            onClick={(e) => handleNavClick(e, 'Agendas')}
-          >
-            <FileText size={18} className="opacity-90 shrink-0" />
-            <span>Agendas</span>
-          </a>
+          {showDashboardLink && (
+            <>
+              <a
+                href="/dashboard"
+                className={getDesktopNavClass('Dashboard') + ' max-lg:hidden'}
+                onClick={(e) => handleNavClick(e, 'Dashboard')}
+              >
+                <LayoutDashboard size={18} className="opacity-90" />
+                <span>Dashboard</span>
+              </a>
+              <a
+                href="/dashboard"
+                className={getMobileNavClass('Dashboard') + ' lg:hidden'}
+                onClick={(e) => handleNavClick(e, 'Dashboard')}
+              >
+                <LayoutDashboard size={18} className="opacity-90 shrink-0" />
+                <span>Dashboard</span>
+              </a>
+            </>
+          )}
 
           <a
             href="#"
@@ -234,49 +234,22 @@ const Navbar = () => {
             <span>Senate Meetings</span>
           </a>
 
-          <div className="relative max-lg:w-full" ref={minutesRef}>
-            <a
-              href="#"
-              className={`${getDesktopNavClass('Minutes')} max-lg:hidden ${isMinutesOpen ? DESKTOP_NAV_ACTIVE : ''}`}
-              onClick={(e) => handleNavClick(e, 'Minutes')}
-              aria-expanded={isMinutesOpen}
-              aria-haspopup="dialog"
-            >
-              <div className="relative flex min-w-[22px] items-center justify-center">
-                <BookOpen size={18} className="opacity-90" />
-                {publishedWithFiles.length > 0 && (
-                  <span className="absolute -right-2.5 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-emerald-500 px-1 text-[0.65rem] font-bold leading-none text-white shadow-[0_0_0_2px_#030F26]">
-                    {publishedWithFiles.length > 9 ? '9+' : publishedWithFiles.length}
-                  </span>
-                )}
-              </div>
-              <span>Minutes</span>
-            </a>
-            <a
-              href="#"
-              className={`${getMobileNavClass('Minutes', isMinutesOpen)} lg:hidden`}
-              onClick={(e) => handleNavClick(e, 'Minutes')}
-              aria-expanded={isMinutesOpen}
-              aria-haspopup="dialog"
-            >
-              <div className="relative flex min-w-[22px] items-center justify-center shrink-0">
-                <BookOpen size={18} className="opacity-90" />
-                {publishedWithFiles.length > 0 && (
-                  <span className="absolute -right-2.5 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-emerald-500 px-1 text-[0.65rem] font-bold leading-none text-white shadow-[0_0_0_2px_#030F26]">
-                    {publishedWithFiles.length > 9 ? '9+' : publishedWithFiles.length}
-                  </span>
-                )}
-              </div>
-              <span>Minutes</span>
-            </a>
-            <MinutesDropdown
-              isOpen={isMinutesOpen}
-              minutes={publishedWithFiles}
-              loading={minutesLoading}
-              error={minutesError}
-              onRetry={refetchMinutes}
-            />
-          </div>
+          <a
+            href="/minutes"
+            className={`${getDesktopNavClass('Minutes')} max-lg:hidden ${location.pathname === '/minutes' ? DESKTOP_NAV_ACTIVE : ''}`}
+            onClick={(e) => handleNavClick(e, 'Minutes')}
+          >
+            <BookOpen size={18} className="opacity-90" />
+            <span>Minutes</span>
+          </a>
+          <a
+            href="/minutes"
+            className={`${getMobileNavClass('Minutes')} lg:hidden ${location.pathname === '/minutes' ? MOBILE_NAV_ACTIVE : ''}`}
+            onClick={(e) => handleNavClick(e, 'Minutes')}
+          >
+            <BookOpen size={18} className="opacity-90 shrink-0" />
+            <span>Minutes</span>
+          </a>
 
           <div className="relative max-lg:w-full" ref={notificationRef}>
             <a

@@ -29,7 +29,7 @@ import useUpcomingMeeting from "../../hooks/useUpcomingMeeting";
 import useMeetings from "../../hooks/useMeetings";
 import useNotifications from "../../hooks/useNotifications";
 import { resolveUploadUrl } from "../../utils/uploads";
-import { getCurrentUser, getRoleLabel } from "../../utils/auth";
+import { getCurrentUser, getRoleLabel, logout } from "../../utils/auth";
 import UserAvatar from "../../components/UserAvatar";
 import NotificationDropdown from "../../components/Navbar/NotificationDropdown";
 import Footer from "../../components/Footer/Footer";
@@ -816,7 +816,7 @@ const VP_Dashboard = () => {
                   onClick={() => navigate("/vp-dashboard/upload-minutes")}
                 >
                   <Upload size={18} />
-                  Upload Senate Meet
+                  Upload minutes of meet
                 </span>
               </li>
               <li>
@@ -857,13 +857,6 @@ const VP_Dashboard = () => {
           </div>
         </nav>
 
-        {/* Sidebar Footer Sub-section: Help Desk widget and navigation exit */}
-        <div className="vp-sidebar-footer">
-          <span className="vp-menu-link" onClick={() => navigate("/")}>
-            <LogOut size={18} />
-            Back to Home
-          </span>
-        </div>
       </aside>
 
       {/* ==========================================
@@ -959,6 +952,16 @@ const VP_Dashboard = () => {
                 <span className="vp-user-role">{getRoleLabel(currentUser?.role)}</span>
               </div>
             </div>
+
+            <button
+              type="button"
+              className="vp-header-logout-btn"
+              onClick={() => logout()}
+              title="Sign out"
+            >
+              <LogOut size={18} />
+              <span>Sign Out</span>
+            </button>
           </div>
         </header>
 

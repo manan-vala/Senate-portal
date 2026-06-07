@@ -13,12 +13,15 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
   const getRequestConfig = useCallback(() => ({ headers: getAuthHeaders() }), []);
 
   // Fetch notifications (inbox = current user; all = VP hub view)
-  const fetchNotifications = useCallback(async () => {
+  const fetchNotifications = useCallback(async ({ silent = false } = {}) => {
     setLoading(true);
     setError(null);
     try {
       const config = getRequestConfig();
-      const response = await axios.get(`/api/notifications${scopeQuery}`, config);
+      const response = await axios.get(`/api/notifications${scopeQuery}`, {
+        ...config,
+        skipGlobalLoader: silent,
+      });
       setNotifications(Array.isArray(response.data) ? response.data : []);
     } catch (err) {
       console.error('Error fetching notifications:', err);
@@ -41,7 +44,10 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
     }
     try {
       const config = getRequestConfig();
-      const response = await axios.get(`/api/notifications/count${scopeQuery}`, config);
+      const response = await axios.get(`/api/notifications/count${scopeQuery}`, {
+        ...config,
+        skipGlobalLoader: true,
+      });
       setUnreadCount(response.data?.unread ?? 0);
     } catch (err) {
       console.error('Error fetching unread count:', err);
@@ -150,7 +156,7 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
   useEffect(() => {
     if (!pollMs || pollMs < 5000) return undefined;
     const interval = setInterval(() => {
-      fetchNotifications();
+      fetchNotifications({ silent: true });
       fetchUnreadCount();
     }, pollMs);
     return () => clearInterval(interval);
