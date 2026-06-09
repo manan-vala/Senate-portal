@@ -182,7 +182,6 @@ const VP_Dashboard = () => {
   const [selectedAgenda, setSelectedAgenda] = useState(null);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [reviewItemNumber, setReviewItemNumber] = useState("");
-  const [reviewMergedInto, setReviewMergedInto] = useState("");
   const [reviewVpRemarks, setReviewVpRemarks] = useState("");
   const [reviewFormError, setReviewFormError] = useState(null);
   const [reviewFormLoading, setReviewFormLoading] = useState(false);
@@ -479,7 +478,6 @@ const VP_Dashboard = () => {
       setSelectedAgenda(agenda);
       setReviewItemNumber(agenda.itemNumber || "");
       setReviewVpRemarks(agenda.vpRemarks || "");
-      setReviewMergedInto(agenda.mergedInto || "");
       setIsReviewModalOpen(true);
       setReviewFormError(
         itemNum != null && Number(itemNum) < 1
@@ -531,11 +529,6 @@ const VP_Dashboard = () => {
           }
           payload.itemNumber = Number(reviewItemNumber);
         }
-      } else if (action === "merge") {
-        if (!reviewMergedInto) {
-          throw new Error("Please select a target agenda to merge into.");
-        }
-        payload.mergedInto = reviewMergedInto;
       } else if (action === "finalise") {
         const itemNum = reviewItemNumber
           ? Number(reviewItemNumber)
@@ -560,7 +553,6 @@ const VP_Dashboard = () => {
       setIsReviewModalOpen(false);
       setSelectedAgenda(null);
       setReviewItemNumber("");
-      setReviewMergedInto("");
       setReviewVpRemarks("");
       if (action === "finalise") {
         setActiveTab("finalised");
@@ -1066,7 +1058,6 @@ const VP_Dashboard = () => {
               setSelectedAgenda,
               setReviewItemNumber,
               setReviewVpRemarks,
-              setReviewMergedInto,
               setIsReviewModalOpen,
               setSelectedMeeting,
               setIsAnnounceModalOpen,
@@ -1763,53 +1754,32 @@ const VP_Dashboard = () => {
                       />
                     </div>
 
-                    <div className="vp-form-row">
-                      <div className="vp-form-group">
-                        <label>Item Number (Optional, for Accept)</label>
-                        <input
-                          type="number"
-                          className="vp-input"
-                          min="1"
-                          step="1"
-                          value={reviewItemNumber}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            if (val === "") {
-                              setReviewItemNumber("");
-                              return;
-                            }
-                            const num = Number(val);
-                            if (!Number.isNaN(num) && num >= 1) {
-                              setReviewItemNumber(val);
-                            }
-                          }}
-                          onKeyDown={(e) => {
-                            if (["-", "+", "e", "E", "."].includes(e.key)) {
-                              e.preventDefault();
-                            }
-                          }}
-                          placeholder="e.g. 1"
-                        />
-                      </div>
-
-                      <div className="vp-form-group">
-                        <label>Merge Into Target Agenda (For Merge)</label>
-                        <select
-                          className="vp-select"
-                          value={reviewMergedInto}
-                          onChange={(e) => setReviewMergedInto(e.target.value)}
-                        >
-                          <option value="">-- Select Target Agenda --</option>
-                          {agendas
-                            .filter((a) => a._id !== selectedAgenda._id)
-                            .map((a) => (
-                              <option key={a._id} value={a._id}>
-                                {a.agendaId || "No ID"} - {a.title} (
-                                {a.submittedBy?.name || "Senator"})
-                              </option>
-                            ))}
-                        </select>
-                      </div>
+                    <div className="vp-form-group">
+                      <label>Item Number (Optional, for Accept)</label>
+                      <input
+                        type="number"
+                        className="vp-input"
+                        min="1"
+                        step="1"
+                        value={reviewItemNumber}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          if (val === "") {
+                            setReviewItemNumber("");
+                            return;
+                          }
+                          const num = Number(val);
+                          if (!Number.isNaN(num) && num >= 1) {
+                            setReviewItemNumber(val);
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (["-", "+", "e", "E", "."].includes(e.key)) {
+                            e.preventDefault();
+                          }
+                        }}
+                        placeholder="e.g. 1"
+                      />
                     </div>
                   </div>
                 </div>
@@ -1835,26 +1805,6 @@ const VP_Dashboard = () => {
                   </button>
 
                   <div style={{ display: "flex", gap: "8px" }}>
-                    {/* MERGE BUTTON */}
-                    <button
-                      className="vp-btn"
-                      onClick={() => handleReviewAgenda("merge")}
-                      disabled={reviewFormLoading}
-                      style={{
-                        width: "auto",
-                        backgroundColor: "#d97706",
-                        color: "var(--white)",
-                        padding: "10px 18px",
-                        border: "none",
-                        borderRadius: "var(--radius-md)",
-                        fontWeight: 600,
-                        fontSize: "0.84rem",
-                        cursor: "pointer",
-                      }}
-                    >
-                      Merge Agenda
-                    </button>
-
                     {/* REJECT BUTTON */}
                     <button
                       className="vp-btn"
