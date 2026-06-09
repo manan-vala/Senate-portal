@@ -49,11 +49,11 @@ app.use('/static', express.static(path.join(__dirname, 'public')));
 
 // Routes
 app.use('/auth', authRoutes);
-app.use('/senate-meetings', senateMeetingRoutes);
-app.use('/users', userRoutes);
-app.use('/agendas', agendaRoutes);
-app.use('/minutes', minutesRoutes);
-app.use('/notifications', notificationRoutes);
+app.use('/api/senate-meetings', senateMeetingRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/agendas', agendaRoutes);
+app.use('/api/minutes', minutesRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Serve uploaded agenda files (validates PDF/DOC/DOCX magic bytes)
 app.use('/uploads', serveUploads);
