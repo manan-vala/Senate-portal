@@ -17,7 +17,6 @@ export default function VPReviewAgendas() {
     setSelectedAgenda,
     setReviewItemNumber,
     setReviewVpRemarks,
-    setReviewMergedInto,
     setIsReviewModalOpen,
     handleFinaliseAgenda,
     finaliseLoadingId,
@@ -49,7 +48,6 @@ export default function VPReviewAgendas() {
     setSelectedAgenda(agenda);
     setReviewItemNumber(agenda.itemNumber || '');
     setReviewVpRemarks(agenda.vpRemarks || '');
-    setReviewMergedInto(agenda.mergedInto || '');
     setIsReviewModalOpen(true);
   };
 

@@ -81,7 +81,7 @@ export default function VPAgendasRegistry({
           </div>
           {!showOwnActions && (
             <p className="vp-registry-hint">
-              Click <strong>Review</strong> on a row to accept, reject, merge, or finalise that agenda.
+              Click <strong>Review</strong> on a row to accept, reject, or finalise that agenda.
             </p>
           )}
           </>

@@ -41,7 +41,6 @@ export default function VPDashboardHome() {
     setSelectedAgenda,
     setReviewItemNumber,
     setReviewVpRemarks,
-    setReviewMergedInto,
     setIsReviewModalOpen,
     setSelectedMeeting,
     setIsAnnounceModalOpen,
@@ -251,7 +250,6 @@ export default function VPDashboardHome() {
           setSelectedAgenda(agenda);
           setReviewItemNumber(agenda.itemNumber || '');
           setReviewVpRemarks(agenda.vpRemarks || '');
-          setReviewMergedInto(agenda.mergedInto || '');
           setIsReviewModalOpen(true);
         }}
         onEdit={handleEditOwnAgenda}
