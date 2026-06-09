@@ -12,7 +12,7 @@ const useMinutes = () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await axios.get('api/minutes', {
+      const response = await axios.get('minutes', {
         headers: getAuthHeaders(),
       });
       setMinutes(response.data);
@@ -34,7 +34,7 @@ const useMinutes = () => {
     try {
       const formData = new FormData();
       formData.append('file', file);
-      const response = await axios.post(`api/minutes/upload/${senateId}`, formData, {
+      const response = await axios.post(`minutes/upload/${senateId}`, formData, {
         headers: {
           ...getAuthHeaders(),
           'Content-Type': 'multipart/form-data',
