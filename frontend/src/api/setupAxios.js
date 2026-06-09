@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { loadingManager } from './loadingManager';
 
+// axios.defaults.baseURL = import.meta.env.BASE_URL || '/';
 const backendUrl = import.meta.env.VITE_BACKEND_URL;
 if (backendUrl && !backendUrl.includes('localhost') && !backendUrl.includes('127.0.0.1')) {
   axios.defaults.baseURL = backendUrl.replace(/\/api\/?$/, '') + '/';
