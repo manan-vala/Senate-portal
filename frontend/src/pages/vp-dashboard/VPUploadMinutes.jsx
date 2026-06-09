@@ -35,14 +35,28 @@ export default function VPUploadMinutes() {
     [meetings],
   );
 
+  const minutesWithFiles = useMemo(
+    () => minutes.filter((m) => m.pdfUrl || m.docUrl),
+    [minutes],
+  );
+
   const publishedByMeeting = useMemo(() => {
     const map = new Map();
-    minutes.forEach((m) => {
+    minutesWithFiles.forEach((m) => {
       const id = m.senate?._id || m.senate;
       if (id) map.set(String(id), m);
     });
     return map;
-  }, [minutes]);
+  }, [minutesWithFiles]);
+
+  const selectedMinutesRecord = useMemo(() => {
+    if (!selectedMeetingId) return null;
+    return (
+      minutesWithFiles.find(
+        (m) => String(m.senate?._id || m.senate) === String(selectedMeetingId),
+      ) || null
+    );
+  }, [minutesWithFiles, selectedMeetingId]);
 
   const handleFileChange = (e) => {
     setFile(e.target.files?.[0] || null);
@@ -137,15 +151,46 @@ export default function VPUploadMinutes() {
     }
   };
 
-  const actionButtonStyle = {
-    padding: '4px 10px',
-    fontSize: '0.74rem',
-    width: 'auto',
-    height: '28px',
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '4px',
-    textDecoration: 'none',
+  const renderFileActions = (minutesRecord) => {
+    if (!minutesRecord) return null;
+
+    const url = resolveUploadUrl(minutesRecord.pdfUrl || minutesRecord.docUrl);
+    const isReplacing = replacingId === minutesRecord._id;
+    const isDeleting = deletingId === minutesRecord._id;
+    const busy = isReplacing || isDeleting || uploading;
+
+    return (
+      <div className="vp-agenda-actions">
+        {url && (
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="vp-btn vp-btn-primary vp-agenda-action-primary"
+          >
+            Download
+          </a>
+        )}
+        <button
+          type="button"
+          className="vp-agenda-action-btn vp-agenda-action-btn--edit"
+          disabled={busy}
+          onClick={() => handleReplaceClick(minutesRecord._id)}
+        >
+          {isReplacing ? <Loader2 size={13} className="animate-spin" /> : <Edit3 size={13} />}
+          Edit
+        </button>
+        <button
+          type="button"
+          className="vp-agenda-action-btn vp-agenda-action-btn--delete"
+          disabled={busy}
+          onClick={() => handleDelete(minutesRecord)}
+        >
+          {isDeleting ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
+          Delete
+        </button>
+      </div>
+    );
   };
 
   return (
@@ -154,7 +199,7 @@ export default function VPUploadMinutes() {
         ref={replaceInputRef}
         type="file"
         accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        className="hidden"
+        style={{ display: 'none' }}
         onChange={handleReplaceFileSelected}
       />
 
@@ -211,6 +256,30 @@ export default function VPUploadMinutes() {
               ))}
             </select>
           </div>
+
+          {selectedMinutesRecord && (
+            <div
+              style={{
+                marginBottom: '20px',
+                padding: '16px',
+                borderRadius: '10px',
+                border: '1px solid #bfdbfe',
+                background: '#eff6ff',
+              }}
+            >
+              <p
+                style={{
+                  margin: '0 0 12px',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  color: '#1e3a8a',
+                }}
+              >
+                This meeting already has uploaded minutes. You can edit or delete them below.
+              </p>
+              {renderFileActions(selectedMinutesRecord)}
+            </div>
+          )}
 
           <div style={{ marginBottom: '20px' }}>
             <label
@@ -280,7 +349,7 @@ export default function VPUploadMinutes() {
             <div className="vp-spinner" />
             <p>Loading published minutes…</p>
           </div>
-        ) : minutes.filter((m) => m.pdfUrl || m.docUrl).length === 0 ? (
+        ) : minutesWithFiles.length === 0 ? (
           <div className="vp-empty-state">
             <FileText size={40} className="vp-empty-state-icon" />
             <h3>No uploads yet</h3>
@@ -294,78 +363,31 @@ export default function VPUploadMinutes() {
                   <th>Meeting</th>
                   <th>Published</th>
                   <th>Status</th>
-                  <th>Actions</th>
+                  <th className="vp-table-actions-col">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {minutes
-                  .filter((m) => m.pdfUrl || m.docUrl)
-                  .map((m) => {
-                    const meeting = m.senate;
-                    const url = resolveUploadUrl(m.pdfUrl || m.docUrl);
-                    const isReplacing = replacingId === m._id;
-                    const isDeleting = deletingId === m._id;
+                {minutesWithFiles.map((m) => {
+                  const meeting = m.senate;
 
-                    return (
-                      <tr key={m._id}>
-                        <td>
-                          {meeting?.title || 'Senate Meeting'}
-                          {meeting?.meetingNumber ? ` (#${meeting.meetingNumber})` : ''}
-                        </td>
-                        <td>{formatDate(m.publishedAt || m.updatedAt)}</td>
-                        <td>
-                          <span
-                            className={`vp-status-badge ${m.isPublished ? 'accepted' : 'under_review'}`}
-                          >
-                            {m.isPublished ? 'Published' : 'Draft'}
-                          </span>
-                        </td>
-                        <td>
-                          <div className="flex flex-wrap items-center gap-2">
-                            {url && (
-                              <a
-                                href={url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="vp-btn vp-btn-primary"
-                                style={actionButtonStyle}
-                              >
-                                Download
-                              </a>
-                            )}
-                            <button
-                              type="button"
-                              className="vp-btn vp-btn-secondary"
-                              style={actionButtonStyle}
-                              disabled={isReplacing || isDeleting || uploading}
-                              onClick={() => handleReplaceClick(m._id)}
-                            >
-                              {isReplacing ? (
-                                <Loader2 size={14} className="animate-spin" />
-                              ) : (
-                                <Edit3 size={14} />
-                              )}
-                              Replace
-                            </button>
-                            <button
-                              type="button"
-                              className="vp-agenda-action-btn vp-agenda-action-btn--delete"
-                              style={actionButtonStyle}
-                              disabled={isReplacing || isDeleting || uploading}
-                              onClick={() => handleDelete(m)}
-                            >
-                              {isDeleting ? (
-                                <Loader2 size={14} className="animate-spin" />
-                              ) : (
-                                <Trash2 size={14} />
-                              )}
-                              Delete
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  return (
+                    <tr key={m._id}>
+                      <td>
+                        {meeting?.title || 'Senate Meeting'}
+                        {meeting?.meetingNumber ? ` (#${meeting.meetingNumber})` : ''}
+                      </td>
+                      <td>{formatDate(m.publishedAt || m.updatedAt)}</td>
+                      <td>
+                        <span
+                          className={`vp-status-badge ${m.isPublished ? 'accepted' : 'under_review'}`}
+                        >
+                          {m.isPublished ? 'Published' : 'Draft'}
+                        </span>
+                      </td>
+                      <td className="vp-table-actions-col">{renderFileActions(m)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

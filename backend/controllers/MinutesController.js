@@ -48,9 +48,12 @@ const minutesListQuery = () =>
     .populate('senate', 'title meetingNumber meetingDate meetingTime venue status')
     .sort({ publishedAt: -1 });
 
+const canManageMinutes = (user) =>
+  user && (user.role === 'vp' || user.role === 'admin');
+
 export const listMinutes = async (req, res) => {
   try {
-    if (req.user && req.user.role === 'vp') {
+    if (canManageMinutes(req.user)) {
       const all = await Minutes.find({})
         .populate('senate', 'title meetingNumber meetingDate meetingTime venue status')
         .sort({ createdAt: -1 });
@@ -110,7 +113,7 @@ export const getMinutesForMeeting = async (req, res) => {
     const minutes = await Minutes.findOne({ senate: senateId }).populate('items.agenda', 'title agendaId');
     if (!minutes) return res.status(404).json({ message: 'Minutes not found for this meeting' });
 
-    if (!minutes.isPublished && !(req.user && req.user.role === 'vp')) {
+    if (!minutes.isPublished && !canManageMinutes(req.user)) {
       return res.status(403).json({ message: 'Minutes not published' });
     }
 
