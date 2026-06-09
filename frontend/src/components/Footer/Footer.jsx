@@ -19,19 +19,17 @@ const Footer = () => {
         <div>
           <h3 className="text-white text-[1.15rem] font-semibold m-[0_0_15px_0] max-[480px]:text-center">Quick Links</h3>
           <ul className="list-none p-0 m-0 flex flex-col gap-[10px] max-[480px]:items-center">
-            <li><a href="#" className="text-[#a0aec0] no-underline text-[1.05rem] transition-colors duration-200 ease-in hover:text-white max-[480px]:px-[6px] max-[480px]:py-[10px] max-[480px]:inline-block max-[480px]:text-[1rem] max-[360px]:text-[0.95rem]">About Senate</a></li>
-            <li><a href="#" className="text-[#a0aec0] no-underline text-[1.05rem] transition-colors duration-200 ease-in hover:text-white max-[480px]:px-[6px] max-[480px]:py-[10px] max-[480px]:inline-block max-[480px]:text-[1rem] max-[360px]:text-[0.95rem]">Documents</a></li>
-            <li><a href="#" className="text-[#a0aec0] no-underline text-[1.05rem] transition-colors duration-200 ease-in hover:text-white max-[480px]:px-[6px] max-[480px]:py-[10px] max-[480px]:inline-block max-[480px]:text-[1rem] max-[360px]:text-[0.95rem]">Past Meetings</a></li>
-            <li><a href="#" className="text-[#a0aec0] no-underline text-[1.05rem] transition-colors duration-200 ease-in hover:text-white max-[480px]:px-[6px] max-[480px]:py-[10px] max-[480px]:inline-block max-[480px]:text-[1rem] max-[360px]:text-[0.95rem]">Contact Us</a></li>
+            <li><a href="https://swc.iitg.ac.in/saportal/sgc" target="_blank" rel="noopener noreferrer" className="text-[#a0aec0] no-underline text-[1.05rem] transition-colors duration-200 ease-in hover:text-white max-[480px]:px-[6px] max-[480px]:py-[10px] max-[480px]:inline-block max-[480px]:text-[1rem] max-[360px]:text-[0.95rem]">About Senate</a></li>
+            <li><a href="https://www.iitg.ac.in/acad/academic_calendar.php" target="_blank" rel="noopener noreferrer" className="text-[#a0aec0] no-underline text-[1.05rem] transition-colors duration-200 ease-in hover:text-white max-[480px]:px-[6px] max-[480px]:py-[10px] max-[480px]:inline-block max-[480px]:text-[1rem] max-[360px]:text-[0.95rem]">Academic Calendar</a></li>
           </ul>
         </div>
 
         <div>
           <h3 className="text-white text-[1.15rem] font-semibold m-[0_0_15px_0] max-[480px]:text-center">Important Links</h3>
           <ul className="list-none p-0 m-0 flex flex-col gap-[10px] max-[480px]:items-center">
-            <li><a href="#" className="text-[#a0aec0] no-underline text-[1.05rem] transition-colors duration-200 ease-in hover:text-white max-[480px]:px-[6px] max-[480px]:py-[10px] max-[480px]:inline-block max-[480px]:text-[1rem] max-[360px]:text-[0.95rem]">IIT Guwahati</a></li>
-            <li><a href="#" className="text-[#a0aec0] no-underline text-[1.05rem] transition-colors duration-200 ease-in hover:text-white max-[480px]:px-[6px] max-[480px]:py-[10px] max-[480px]:inline-block max-[480px]:text-[1rem] max-[360px]:text-[0.95rem]">Students' Gymkhana</a></li>
-            <li><a href="#" className="text-[#a0aec0] no-underline text-[1.05rem] transition-colors duration-200 ease-in hover:text-white max-[480px]:px-[6px] max-[480px]:py-[10px] max-[480px]:inline-block max-[480px]:text-[1rem] max-[360px]:text-[0.95rem]">Institute Website</a></li>
+            <li><a href="https://swc.iitg.ac.in/saportal/" target="_blank" rel="noopener noreferrer" className="text-[#a0aec0] no-underline text-[1.05rem] transition-colors duration-200 ease-in hover:text-white max-[480px]:px-[6px] max-[480px]:py-[10px] max-[480px]:inline-block max-[480px]:text-[1rem] max-[360px]:text-[0.95rem]">Student Affairs</a></li>
+            <li><a href="https://www.iitg.ac.in/stud/gymkhana/" target="_blank" rel="noopener noreferrer" className="text-[#a0aec0] no-underline text-[1.05rem] transition-colors duration-200 ease-in hover:text-white max-[480px]:px-[6px] max-[480px]:py-[10px] max-[480px]:inline-block max-[480px]:text-[1rem] max-[360px]:text-[0.95rem]">Students' Gymkhana</a></li>
+            <li><a href="https://www.iitg.ac.in/" target="_blank" rel="noopener noreferrer" className="text-[#a0aec0] no-underline text-[1.05rem] transition-colors duration-200 ease-in hover:text-white max-[480px]:px-[6px] max-[480px]:py-[10px] max-[480px]:inline-block max-[480px]:text-[1rem] max-[360px]:text-[0.95rem]">Institute Website</a></li>
           </ul>
         </div>
 
