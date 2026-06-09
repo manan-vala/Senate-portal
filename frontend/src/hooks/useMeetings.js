@@ -85,8 +85,13 @@ const useMeetings = () => {
   const notifyMeetingMembers = async (id, text = '') => {
     try {
       const config = getRequestConfig();
+      // const response = await axios.post(
+      //   `/api/senate-meetings/${id}/notify-members`,
+      //   text ? { text } : {},
+      //   config,
+      // );
       const response = await axios.post(
-        `/api/senate-meetings/${id}/notify-members`,
+        `api/senate-meetings/${id}/notify-members`,
         text ? { text } : {},
         config,
       );

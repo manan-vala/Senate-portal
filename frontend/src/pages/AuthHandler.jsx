@@ -26,7 +26,13 @@ export default function AuthHandler() {
         if (!target.startsWith('/')) target = '/' + target;
 
         // Perform a full-location replace to ensure router picks up auth state
-        window.location.replace(target);
+        // window.location.replace(target);
+        const base = import.meta.env.BASE_URL || '/';
+        let finalTarget = target;
+        if (!target.startsWith(base)) {
+          finalTarget = base.replace(/\/$/, '') + '/' + target.replace(/^\//, '');
+        }
+        window.location.replace(finalTarget);
         return;
       } else {
         // No token: just go home
