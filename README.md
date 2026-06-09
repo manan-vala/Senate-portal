@@ -25,20 +25,99 @@ A full-stack web portal for the **Students' Gymkhana Council, IIT Guwahati**. It
 
 ```
 Students-Senate-Portal/
-├── backend/          # Express API, MongoDB models, file uploads
-│   ├── controllers/
-│   ├── models/
-│   ├── routes/
+├── .github/
+│   └── workflows/
+│       └── deploy.dev.yml          # CI: SSH deploy to SWC dev server on push to main
+│
+├── backend/                        # Express REST API
+│   ├── config/
+│   │   └── db.js                   # MongoDB connection
+│   ├── controllers/                # Business logic per resource
+│   │   ├── AgendaController.js
+│   │   ├── authController.js
+│   │   ├── MinutesController.js
+│   │   ├── NotificationController.js
+│   │   ├── senateMeetingController.js
+│   │   └── userController.js
 │   ├── middleware/
-│   └── server.js
-└── frontend/         # React SPA
+│   │   ├── authMiddleware.js       # JWT verification (protect)
+│   │   ├── roleMiddleware.js       # Role-based route guards
+│   │   ├── error.js                # Global error handlers
+│   │   ├── serveUploads.js         # Secure file serving
+│   │   └── uploadpdf.js            # Multer upload config
+│   ├── models/                     # Mongoose schemas
+│   │   ├── Agenda.js
+│   │   ├── Minutes.js
+│   │   ├── Notification.js
+│   │   ├── Senatemeeting.js
+│   │   └── User.js
+│   ├── routes/                     # API route definitions
+│   │   ├── agendaRoutes.js
+│   │   ├── authRoutes.js
+│   │   ├── minutesRoutes.js
+│   │   ├── notificationRoutes.js
+│   │   ├── senateMeetingRoutes.js
+│   │   └── userRoutes.js
+│   ├── utils/                      # Auth tokens, notifications, uploads, role parsing
+│   ├── uploads/                    # Stored agenda & minutes files (gitignored)
+│   ├── server.js                   # App entry point
+│   ├── Dockerfile
+│   ├── docker-compose.dev.yml
+│   ├── docker-compose.prod.yml
+│   └── .env.example
+│
+└── frontend/                       # React SPA (Vite)
+    ├── public/                     # Static assets served as-is
+    │   ├── logo.png
+    │   ├── swc.png
+    │   └── images/                 # Home background, IITG logo, etc.
     ├── src/
-    │   ├── pages/
+    │   ├── api/
+    │   │   ├── setupAxios.js       # Base URL, interceptors, global loader
+    │   │   └── loadingManager.js
     │   ├── components/
-    │   ├── hooks/
-    │   └── api/
-    └── vite.config.js
+    │   │   ├── Footer/             # Site footer with quick links
+    │   │   ├── GlobalLoader/       # App-wide loading indicator
+    │   │   ├── MainBody/           # Home widgets (cards, calendar, how-it-works)
+    │   │   ├── Navbar/             # Top nav + notification dropdown
+    │   │   ├── Overview/           # Dashboard stats cards
+    │   │   ├── ProtectedRoute.jsx  # Role-gated route wrapper
+    │   │   └── UserAvatar.jsx
+    │   ├── context/                # React context (loading, store)
+    │   ├── hooks/                  # Data hooks (agendas, meetings, minutes, notifications)
+    │   ├── layouts/
+    │   │   ├── PublicLayout.jsx    # Navbar + footer shell for public pages
+    │   │   └── VpLayout.jsx        # VP dashboard shell
+    │   ├── pages/
+    │   │   ├── Home/               # Public landing page
+    │   │   ├── Login/              # Microsoft sign-in
+    │   │   ├── MemberDashboard/    # GS & Senator dashboard
+    │   │   ├── Minutes/            # Public minutes viewer
+    │   │   ├── SenateMeetings/     # Public meetings archive
+    │   │   ├── Submitagenda/       # Agenda submit & edit forms
+    │   │   ├── vp-dashboard/       # VP nested routes, modals, registry
+    │   │   └── AuthHandler.jsx     # OAuth callback token handler
+    │   ├── utils/                  # Auth, uploads, meeting dates, publicUrl
+    │   ├── App.jsx                 # Route table
+    │   └── main.jsx                # React entry + router basename
+    ├── Dockerfile
+    ├── docker-compose.dev.yml
+    ├── docker-compose.prod.yml
+    ├── vite.config.js              # Dev proxy for /api and /uploads
+    └── .env.example
 ```
+
+### Where to look
+
+| Area | Path | Purpose |
+|------|------|---------|
+| API entry | `backend/server.js` | Mounts routes, CORS, uploads, health check |
+| Auth | `backend/routes/authRoutes.js` | Microsoft OAuth login & callback |
+| Meetings | `backend/controllers/senateMeetingController.js` | Meeting lifecycle (open → review → scheduled → completed) |
+| Agendas | `backend/controllers/AgendaController.js` | Submission, review, discussion notes |
+| Frontend routes | `frontend/src/App.jsx` | All public, member, and VP routes |
+| VP dashboard | `frontend/src/pages/vp-dashboard/` | Meeting management, agenda review, minutes upload |
+| API client | `frontend/src/api/setupAxios.js` | Axios config for local proxy and deployed backend URL |
 
 ## Prerequisites
 
