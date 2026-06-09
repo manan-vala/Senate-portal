@@ -15,7 +15,8 @@ const useMinutes = () => {
       const response = await axios.get('api/minutes', {
         headers: getAuthHeaders(),
       });
-      setMinutes(response.data);
+      // setMinutes(response.data);
+      setMinutes(Array.isArray(response.data) ? response.data : []);
     } catch (err) {
       console.error('Error fetching minutes:', err);
       setError(

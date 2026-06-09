@@ -16,7 +16,8 @@ const useMeetings = () => {
     try {
       const config = getRequestConfig();
       const response = await axios.get('api/senate-meetings', config);
-      setMeetings(response.data);
+      // setMeetings(response.data);
+      setMeetings(Array.isArray(response.data) ? response.data : []);
     } catch (err) {
       console.error('Error fetching meetings:', err);
       setError(

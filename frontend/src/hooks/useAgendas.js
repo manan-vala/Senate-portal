@@ -20,7 +20,8 @@ const useAgendas = () => {
       };
 
       const response = await axios.get('api/agendas', config);
-      setAgendas(response.data);
+      // setAgendas(response.data);
+      setAgendas(Array.isArray(response.data) ? response.data : []);
     } catch (err) {
       console.error('Error fetching agendas:', err);
       setError(
