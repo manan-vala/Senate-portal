@@ -200,13 +200,20 @@ const MetadataPanel = ({ notif, onSubmitNow }) => {
   return null;
 };
 
-const NotificationItem = ({ notif, onRead, onDelete, onSubmitNow, showRecipient }) => {
+const NotificationItem = ({
+  notif,
+  onRead,
+  onDelete,
+  onSubmitNow,
+  showRecipient,
+  showDismissButton = true,
+}) => {
   const category = getCategoryConfig(notif);
   const Icon = category.icon;
 
   return (
     <article
-      className={`group relative flex cursor-pointer gap-3 rounded-xl border border-slate-200 bg-white py-3.5 pl-3.5 pr-10 transition-all hover:border-slate-300 hover:shadow-md ${
+      className={`group relative flex cursor-pointer gap-3 rounded-xl border border-slate-200 bg-white py-3.5 pl-3.5 ${showDismissButton ? 'pr-10' : 'pr-3.5'} transition-all hover:border-slate-300 hover:shadow-md ${
         notif.isRead
           ? 'opacity-90'
           : 'border-l-[3px] border-l-blue-600 bg-gradient-to-r from-blue-50 to-white'
@@ -247,17 +254,19 @@ const NotificationItem = ({ notif, onRead, onDelete, onSubmitNow, showRecipient 
         <MetadataPanel notif={notif} onSubmitNow={onSubmitNow} />
       </div>
 
-      <button
-        type="button"
-        className="absolute right-2.5 top-2.5 flex h-[26px] w-[26px] items-center justify-center rounded-lg border-none bg-transparent text-slate-400 opacity-0 transition-all group-hover:opacity-100 hover:bg-red-50 hover:text-red-600 focus-visible:opacity-100"
-        aria-label="Dismiss notification"
-        onClick={(e) => {
-          e.stopPropagation();
-          onDelete(notif._id);
-        }}
-      >
-        <X size={15} strokeWidth={2.5} />
-      </button>
+      {showDismissButton && (
+        <button
+          type="button"
+          className="absolute right-2.5 top-2.5 flex h-[26px] w-[26px] items-center justify-center rounded-lg border-none bg-transparent text-slate-400 opacity-0 transition-all group-hover:opacity-100 hover:bg-red-50 hover:text-red-600 focus-visible:opacity-100"
+          aria-label="Dismiss notification"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(notif._id);
+          }}
+        >
+          <X size={15} strokeWidth={2.5} />
+        </button>
+      )}
 
       {!notif.isRead && (
         <span
@@ -295,6 +304,7 @@ export default function NotificationDropdown({
   onRetry,
   onGoHome,
   onSubmitNow,
+  showDismissButton = true,
 }) {
   const hasUnread = unreadCount > 0;
   const [useMobilePortal, setUseMobilePortal] = useState(false);
@@ -385,6 +395,7 @@ export default function NotificationDropdown({
                 onDelete={onDelete}
                 onSubmitNow={onSubmitNow}
                 showRecipient={showRecipient}
+                showDismissButton={showDismissButton}
               />
             ))}
           </div>

@@ -308,6 +308,7 @@ const Navbar = () => {
               unreadCount={unreadCount}
               loading={notificationsLoading}
               error={notificationsError}
+              showDismissButton={false}
               onMarkAllRead={markAllRead}
               onMarkRead={markAsRead}
               onDelete={deleteNotification}
