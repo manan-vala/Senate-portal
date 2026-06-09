@@ -5,6 +5,8 @@ import {
   getMinutesForMeeting,
   publishMinutes,
   uploadMinutesFile,
+  replaceMinutesFile,
+  deleteMinutesFile,
 } from '../controllers/MinutesController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { roleMiddleware } from '../middleware/roleMiddleware.js';
@@ -26,5 +28,9 @@ router.patch('/:id/publish', protect, roleMiddleware('vp'), publishMinutes);
 
 // VP only - upload minutes document (pdf/docx)
 router.post('/upload/:senateId', protect, roleMiddleware('vp'), uploadDocument.single('file'), uploadMinutesFile);
+
+// VP only - replace or delete an uploaded minutes file
+router.put('/file/:id', protect, roleMiddleware('vp'), uploadDocument.single('file'), replaceMinutesFile);
+router.delete('/file/:id', protect, roleMiddleware('vp'), deleteMinutesFile);
 
 export default router;
