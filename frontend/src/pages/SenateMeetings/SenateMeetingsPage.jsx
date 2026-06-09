@@ -35,6 +35,12 @@ const getOrdinalSuffix = (n) => {
   return 'th';
 };
 
+const getUpcomingStatusLabel = (status) => {
+  if (status === 'open') return 'Submissions Open';
+  if (status === 'review') return 'In Review';
+  return 'Scheduled';
+};
+
 function MeetingDetailPanel({ meeting, isConducted }) {
   if (!meeting) {
     return (
@@ -65,7 +71,7 @@ function MeetingDetailPanel({ meeting, isConducted }) {
                   Conducted
                 </>
               ) : (
-                'Scheduled'
+                getUpcomingStatusLabel(meeting.status)
               )}
             </span>
             <h2 className="mt-2 text-lg font-bold text-slate-900">{meeting.title}</h2>
@@ -189,7 +195,7 @@ function MeetingListItem({ meeting, isActive, isConducted, onSelect }) {
                 isConducted ? 'text-emerald-700' : 'text-amber-700'
               }`}
             >
-              {isConducted ? 'Conducted' : 'Scheduled'}
+              {isConducted ? 'Conducted' : getUpcomingStatusLabel(meeting.status)}
             </span>
           </div>
         </div>
@@ -270,8 +276,8 @@ export default function SenateMeetingsPage() {
             <Inbox size={40} className="text-slate-300" />
             <h2 className="text-lg font-bold text-slate-800">No meetings to display yet</h2>
             <p className="max-w-md text-center text-sm">
-              Conducted senate meetings will appear here once the Vice President marks them as
-              completed.
+              Upcoming and conducted senate meetings will appear here once the Vice President
+              creates and opens them.
             </p>
           </div>
         ) : (
@@ -299,7 +305,7 @@ export default function SenateMeetingsPage() {
                         : 'text-slate-500 hover:text-slate-700'
                     }`}
                   >
-                    Scheduled ({scheduled.length})
+                    Upcoming ({scheduled.length})
                   </button>
                 </div>
               </div>

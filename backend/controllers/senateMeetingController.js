@@ -34,7 +34,10 @@ export const getPublicMeetings = async (req, res) => {
   try {
     const [conducted, scheduled] = await Promise.all([
       SenateMeeting.find({ status: 'completed' }).sort({ meetingDate: -1, meetingNumber: -1 }),
-      SenateMeeting.find({ status: 'scheduled' }).sort({ meetingDate: 1, meetingNumber: 1 }),
+      SenateMeeting.find({ status: { $in: ['open', 'review', 'scheduled'] } }).sort({
+        meetingDate: 1,
+        meetingNumber: 1,
+      }),
     ]);
 
     const conductedIds = conducted.map((m) => m._id);
