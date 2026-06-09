@@ -740,7 +740,7 @@ const VP_Dashboard = () => {
         {/* Brand/Logo Sub-section: Portal title and visual badge */}
         <div className="vp-sidebar-brand">
           <img
-            src="/images/iitg_logo.png"
+            src={`${import.meta.env.BASE_URL}images/iitg_logo.png`}
             alt="IITG Logo"
             className="vp-brand-logo"
           />

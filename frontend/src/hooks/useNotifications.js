@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { getAuthHeaders } from '../utils/auth';
+import { getAuthHeaders, isAuthenticated } from '../utils/auth';
 
 const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
   const [notifications, setNotifications] = useState([]);
