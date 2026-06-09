@@ -10,7 +10,7 @@ const Login = () => {
   const handleMicrosoftLogin = () => {
     // const origin = encodeURIComponent(window.location.origin);
     const origin = encodeURIComponent(
-      window.location.origin + import.meta.env.BASE_URL.replace(/\/$/, '')
+      window.location.origin + import.meta.env.VITE_BASE.replace(/\/$/, '')
     );
     window.location.href = `${backend}/auth/microsoft?origin=${origin}`;
   };

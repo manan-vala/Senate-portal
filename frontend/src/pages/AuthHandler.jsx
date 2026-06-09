@@ -27,7 +27,7 @@ export default function AuthHandler() {
 
         // Perform a full-location replace to ensure router picks up auth state
         // window.location.replace(target);
-        const base = import.meta.env.BASE_URL || '/';
+        const base = import.meta.env.VITE_BASE || '/';
         let finalTarget = target;
         if (!target.startsWith(base)) {
           finalTarget = base.replace(/\/$/, '') + '/' + target.replace(/^\//, '');
