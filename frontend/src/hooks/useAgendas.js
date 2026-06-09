@@ -19,8 +19,8 @@ const useAgendas = () => {
         headers: getAuthHeaders(),
       };
 
-      const response = await axios.get('api/agendas', config);
-      setAgendas(response.data);
+      const response = await axios.get('agendas', config);
+      setAgendas(Array.isArray(response.data) ? response.data : []);
     } catch (err) {
       console.error('Error fetching agendas:', err);
       setError(
@@ -48,7 +48,7 @@ const useAgendas = () => {
         headers: getAuthHeaders(),
       };
 
-      const response = await axios.get('api/agendas/stats', config);
+      const response = await axios.get('agendas/stats', config);
       setStats(response.data);
     } catch (err) {
       console.error('Error fetching agenda stats:', err);
@@ -68,7 +68,7 @@ const useAgendas = () => {
         headers: getAuthHeaders(),
       };
 
-      const response = await axios.patch(`api/agendas/${id}/review`, reviewData, config);
+      const response = await axios.patch(`agendas/${id}/review`, reviewData, config);
       await fetchAgendas();
       await fetchStats();
       return response.data;
@@ -84,7 +84,7 @@ const useAgendas = () => {
         headers: getAuthHeaders(),
       };
       
-      const response = await axios.delete(`api/agendas/${id}`, config);
+      const response = await axios.delete(`agendas/${id}`, config);
       await fetchAgendas();
       const role = getCurrentRole();
       if (role === 'vp') {

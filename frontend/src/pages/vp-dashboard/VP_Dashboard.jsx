@@ -29,6 +29,7 @@ import useUpcomingMeeting from "../../hooks/useUpcomingMeeting";
 import useMeetings from "../../hooks/useMeetings";
 import useNotifications from "../../hooks/useNotifications";
 import { resolveUploadUrl } from "../../utils/uploads";
+import { publicAsset } from "../../utils/publicAssets";
 import { getCurrentUser, getRoleLabel, logout } from "../../utils/auth";
 import UserAvatar from "../../components/UserAvatar";
 import NotificationDropdown from "../../components/Navbar/NotificationDropdown";
@@ -740,7 +741,7 @@ const VP_Dashboard = () => {
         {/* Brand/Logo Sub-section: Portal title and visual badge */}
         <div className="vp-sidebar-brand">
           <img
-            src="/images/iitg_logo.png"
+            src={publicAsset('images/iitg_logo.png')}
             alt="IITG Logo"
             className="vp-brand-logo"
           />
