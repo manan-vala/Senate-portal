@@ -307,7 +307,7 @@ This is the full senate cycle the portal supports, from opening submissions to p
          ▼
 ┌──────────────────┐
 │ 5. VP reviews    │
-│    each agenda   │  accept → reject → merge → finalise
+│    each agenda   │  accept → reject → finalise
 └────────┬─────────┘
          ▼
 ┌──────────────────┐
@@ -339,7 +339,7 @@ This is the full senate cycle the portal supports, from opening submissions to p
 | **2. Open submissions** | VP | Moves meeting to `open`. Eligible members are notified. Home page shows the deadline and calendar. |
 | **3. Submit agendas** | GS / Senator (see meeting type) | Upload a main document (required) and up to 5 supporting files. Agenda is linked to the open meeting and gets an auto-generated ID like `AGD-2026-042`. |
 | **4. Close submissions** | VP | Moves meeting to `review`. No new agendas can be submitted. |
-| **5. Review agendas** | VP | Accept (assign item number), reject, merge into another agenda, or finalise accepted items for the official agenda. |
+| **5. Review agendas** | VP | Accept (assign item number), reject, or finalise accepted items for the official agenda. |
 | **6. Schedule meeting** | VP | Moves meeting to `scheduled` once the agenda is ready. Members receive a notification. |
 | **7. Senate meeting** | All | Discussion happens in person; the portal does not host live meetings. |
 | **8. Post-meeting notes** | VP | Adds discussion notes, consensus, and plan of action per agenda item. |
@@ -374,9 +374,8 @@ Each agenda progresses independently through review states.
 
 ```
 submitted ──► under_review ──► accepted ──► finalised
-                  │                │
-                  ├── rejected     └── merged (into another agenda)
-                  └── merged
+                  │
+                  └── rejected
 ```
 
 | Status | Meaning |
@@ -386,9 +385,8 @@ submitted ──► under_review ──► accepted ──► finalised
 | `accepted` | Approved; item number may be assigned. |
 | `finalised` | Included in the official meeting agenda (requires item number). |
 | `rejected` | Not included in the meeting. |
-| `merged` | Combined into another agenda (`mergedInto` reference). |
 
-**VP review actions:** `accept`, `reject`, `merge`, `finalise` — each updates status and optionally sets `itemNumber` or `vpRemarks`.
+**VP review actions (dashboard):** `accept`, `reject`, `finalise` — each updates status and optionally sets `itemNumber` or `vpRemarks`.
 
 **Submitter edits:** GS and Senators can update their own agenda's title, description, board, and files while the meeting is still open.
 
