@@ -4,6 +4,38 @@ import SenateMeeting from '../models/Senatemeeting.js';
 import { markCompleted } from './senateMeetingController.js';
 import Notification from '../models/Notification.js';
 import path from 'path';
+import fs from 'fs';
+import { resolveUploadPath } from '../utils/uploadFiles.js';
+
+const removeStoredUpload = (storedPath) => {
+  const fullPath = resolveUploadPath(storedPath);
+  if (fullPath && fs.existsSync(fullPath)) {
+    fs.unlinkSync(fullPath);
+  }
+};
+
+const clearMinutesUploadFiles = (minutes) => {
+  if (minutes.pdfUrl) {
+    removeStoredUpload(minutes.pdfUrl);
+    minutes.pdfUrl = undefined;
+  }
+  if (minutes.docUrl) {
+    removeStoredUpload(minutes.docUrl);
+    minutes.docUrl = undefined;
+  }
+};
+
+const applyUploadedFileToMinutes = (minutes, file) => {
+  const ext = path.extname(file.filename).toLowerCase();
+  const fileUrl = `/uploads/pdfs/${file.filename}`;
+  if (ext === '.pdf') {
+    minutes.pdfUrl = fileUrl;
+    minutes.docUrl = undefined;
+  } else {
+    minutes.docUrl = fileUrl;
+    minutes.pdfUrl = undefined;
+  }
+};
 
 const minutesListQuery = () =>
   Minutes.find({
@@ -124,13 +156,8 @@ export const uploadMinutesFile = async (req, res) => {
     }
 
     // Determine whether it's pdf or doc
-    const ext = path.extname(req.file.filename).toLowerCase();
-    const fileUrl = `/uploads/pdfs/${req.file.filename}`;
-    if (ext === '.pdf') {
-      minutes.pdfUrl = fileUrl;
-    } else {
-      minutes.docUrl = fileUrl;
-    }
+    clearMinutesUploadFiles(minutes);
+    applyUploadedFileToMinutes(minutes, req.file);
 
     minutes.isPublished = true;
     minutes.publishedAt = new Date();
@@ -159,10 +186,58 @@ export const uploadMinutesFile = async (req, res) => {
   }
 };
 
+export const replaceMinutesFile = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!req.file) return res.status(400).json({ message: 'File is required' });
+
+    const minutes = await Minutes.findById(id);
+    if (!minutes) return res.status(404).json({ message: 'Minutes not found' });
+    if (!minutes.pdfUrl && !minutes.docUrl) {
+      return res.status(400).json({ message: 'No uploaded minutes file exists for this meeting' });
+    }
+
+    const meeting = await SenateMeeting.findById(minutes.senate);
+    if (!meeting) return res.status(404).json({ message: 'Meeting not found' });
+
+    clearMinutesUploadFiles(minutes);
+    applyUploadedFileToMinutes(minutes, req.file);
+    minutes.isPublished = true;
+    minutes.publishedAt = new Date();
+    const updated = await minutes.save();
+
+    res.json(updated);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
+export const deleteMinutesFile = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const minutes = await Minutes.findById(id);
+    if (!minutes) return res.status(404).json({ message: 'Minutes not found' });
+    if (!minutes.pdfUrl && !minutes.docUrl) {
+      return res.status(400).json({ message: 'No uploaded minutes file to delete' });
+    }
+
+    clearMinutesUploadFiles(minutes);
+    minutes.isPublished = false;
+    minutes.publishedAt = undefined;
+    const updated = await minutes.save();
+
+    res.json(updated);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
 export default {
   listMinutes,
   generateMinutes,
   getMinutesForMeeting,
   publishMinutes,
   uploadMinutesFile,
+  replaceMinutesFile,
+  deleteMinutesFile,
 };

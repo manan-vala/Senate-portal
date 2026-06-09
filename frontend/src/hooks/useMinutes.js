@@ -7,6 +7,8 @@ const useMinutes = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [replacingId, setReplacingId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
 
   const fetchMinutes = useCallback(async () => {
     setLoading(true);
@@ -56,6 +58,55 @@ const useMinutes = () => {
     }
   };
 
+  const replaceMinutesFile = async (minutesId, file) => {
+    setReplacingId(minutesId);
+    setError(null);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const response = await axios.put(`api/minutes/file/${minutesId}`, formData, {
+        headers: {
+          ...getAuthHeaders(),
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      await fetchMinutes();
+      return response.data;
+    } catch (err) {
+      console.error('Error replacing minutes:', err);
+      const message =
+        err.response?.data?.message ||
+        err.message ||
+        'Failed to replace meeting minutes.';
+      setError(message);
+      throw new Error(message);
+    } finally {
+      setReplacingId(null);
+    }
+  };
+
+  const deleteMinutesFile = async (minutesId) => {
+    setDeletingId(minutesId);
+    setError(null);
+    try {
+      const response = await axios.delete(`api/minutes/file/${minutesId}`, {
+        headers: getAuthHeaders(),
+      });
+      await fetchMinutes();
+      return response.data;
+    } catch (err) {
+      console.error('Error deleting minutes:', err);
+      const message =
+        err.response?.data?.message ||
+        err.message ||
+        'Failed to delete meeting minutes.';
+      setError(message);
+      throw new Error(message);
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   useEffect(() => {
     fetchMinutes();
   }, [fetchMinutes]);
@@ -70,8 +121,12 @@ const useMinutes = () => {
     loading,
     error,
     uploading,
+    replacingId,
+    deletingId,
     refetch: fetchMinutes,
     uploadMinutesFile,
+    replaceMinutesFile,
+    deleteMinutesFile,
   };
 };
 

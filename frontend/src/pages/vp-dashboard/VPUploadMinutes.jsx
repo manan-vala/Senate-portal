@@ -1,26 +1,38 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { Upload, FileText, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { Upload, FileText, CheckCircle2, AlertCircle, Loader2, Edit3, Trash2 } from 'lucide-react';
 import useMinutes from '../../hooks/useMinutes';
 import { validateAgendaDocument } from '../../utils/validateFile';
 import { resolveUploadUrl } from '../../utils/uploads';
 
 export default function VPUploadMinutes() {
   const { meetings, meetingsLoading, formatDate } = useOutletContext();
-  const { minutes, loading: minutesLoading, uploading, error, uploadMinutesFile, refetch } =
-    useMinutes();
+  const {
+    minutes,
+    loading: minutesLoading,
+    uploading,
+    replacingId,
+    deletingId,
+    error,
+    uploadMinutesFile,
+    replaceMinutesFile,
+    deleteMinutesFile,
+    refetch,
+  } = useMinutes();
 
+  const replaceInputRef = useRef(null);
   const [selectedMeetingId, setSelectedMeetingId] = useState('');
   const [file, setFile] = useState(null);
   const [localError, setLocalError] = useState(null);
   const [successMessage, setSuccessMessage] = useState('');
+  const [replacingMinutesId, setReplacingMinutesId] = useState(null);
 
   const sortedMeetings = useMemo(
     () =>
       [...(meetings || [])].sort(
-        (a, b) => new Date(b.meetingDate || 0) - new Date(a.meetingDate || 0)
+        (a, b) => new Date(b.meetingDate || 0) - new Date(a.meetingDate || 0),
       ),
-    [meetings]
+    [meetings],
   );
 
   const publishedByMeeting = useMemo(() => {
@@ -69,8 +81,83 @@ export default function VPUploadMinutes() {
     }
   };
 
+  const handleReplaceClick = (minutesId) => {
+    setReplacingMinutesId(minutesId);
+    setLocalError(null);
+    setSuccessMessage('');
+    replaceInputRef.current?.click();
+  };
+
+  const handleReplaceFileSelected = async (e) => {
+    const nextFile = e.target.files?.[0];
+    e.target.value = '';
+    if (!nextFile || !replacingMinutesId) return;
+
+    setLocalError(null);
+    setSuccessMessage('');
+
+    const validationError = await validateAgendaDocument(nextFile);
+    if (validationError) {
+      setLocalError(validationError);
+      setReplacingMinutesId(null);
+      return;
+    }
+
+    try {
+      await replaceMinutesFile(replacingMinutesId, nextFile);
+      setSuccessMessage('Minutes file updated successfully.');
+      await refetch();
+    } catch (err) {
+      setLocalError(err.message);
+    } finally {
+      setReplacingMinutesId(null);
+    }
+  };
+
+  const handleDelete = async (minutesRecord) => {
+    const meeting = minutesRecord.senate;
+    const label = meeting?.title || 'this meeting';
+    if (
+      !window.confirm(
+        `Remove the uploaded minutes file for "${label}"? It will no longer appear on the public Minutes page.`,
+      )
+    ) {
+      return;
+    }
+
+    setLocalError(null);
+    setSuccessMessage('');
+
+    try {
+      await deleteMinutesFile(minutesRecord._id);
+      setSuccessMessage('Minutes file removed from the public archive.');
+      await refetch();
+    } catch (err) {
+      setLocalError(err.message);
+    }
+  };
+
+  const actionButtonStyle = {
+    padding: '4px 10px',
+    fontSize: '0.74rem',
+    width: 'auto',
+    height: '28px',
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '4px',
+    textDecoration: 'none',
+  };
+
   return (
     <>
+      <input
+        ref={replaceInputRef}
+        type="file"
+        accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        className="hidden"
+        onChange={handleReplaceFileSelected}
+      />
+
       <div className="vp-hero-card" style={{ marginBottom: '24px', width: '100%' }}>
         <h1
           className="vp-hero-title"
@@ -216,6 +303,9 @@ export default function VPUploadMinutes() {
                   .map((m) => {
                     const meeting = m.senate;
                     const url = resolveUploadUrl(m.pdfUrl || m.docUrl);
+                    const isReplacing = replacingId === m._id;
+                    const isDeleting = deletingId === m._id;
+
                     return (
                       <tr key={m._id}>
                         <td>
@@ -231,25 +321,47 @@ export default function VPUploadMinutes() {
                           </span>
                         </td>
                         <td>
-                          {url && (
-                            <a
-                              href={url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="vp-btn vp-btn-primary"
-                              style={{
-                                padding: '4px 10px',
-                                fontSize: '0.74rem',
-                                width: 'auto',
-                                height: '28px',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                textDecoration: 'none',
-                              }}
+                          <div className="flex flex-wrap items-center gap-2">
+                            {url && (
+                              <a
+                                href={url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="vp-btn vp-btn-primary"
+                                style={actionButtonStyle}
+                              >
+                                Download
+                              </a>
+                            )}
+                            <button
+                              type="button"
+                              className="vp-btn vp-btn-secondary"
+                              style={actionButtonStyle}
+                              disabled={isReplacing || isDeleting || uploading}
+                              onClick={() => handleReplaceClick(m._id)}
                             >
-                              Download
-                            </a>
-                          )}
+                              {isReplacing ? (
+                                <Loader2 size={14} className="animate-spin" />
+                              ) : (
+                                <Edit3 size={14} />
+                              )}
+                              Replace
+                            </button>
+                            <button
+                              type="button"
+                              className="vp-agenda-action-btn vp-agenda-action-btn--delete"
+                              style={actionButtonStyle}
+                              disabled={isReplacing || isDeleting || uploading}
+                              onClick={() => handleDelete(m)}
+                            >
+                              {isDeleting ? (
+                                <Loader2 size={14} className="animate-spin" />
+                              ) : (
+                                <Trash2 size={14} />
+                              )}
+                              Delete
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
