@@ -15,8 +15,8 @@ const useMeetings = () => {
     setError(null);
     try {
       const config = getRequestConfig();
-      const response = await axios.get('senate-meetings', config);
-      setMeetings(Array.isArray(response.data) ? response.data : []);
+      const response = await axios.get('api/senate-meetings', config);
+      setMeetings(response.data);
     } catch (err) {
       console.error('Error fetching meetings:', err);
       setError(
@@ -34,7 +34,7 @@ const useMeetings = () => {
   const createMeeting = async (meetingData) => {
     try {
       const config = getRequestConfig();
-      const response = await axios.post('senate-meetings', meetingData, config);
+      const response = await axios.post('api/senate-meetings', meetingData, config);
       await fetchMeetings();
       return response.data;
     } catch (err) {
@@ -47,7 +47,7 @@ const useMeetings = () => {
   const updateMeeting = async (id, updatedData) => {
     try {
       const config = getRequestConfig();
-      const response = await axios.patch(`senate-meetings/${id}`, updatedData, config);
+      const response = await axios.patch(`api/senate-meetings/${id}`, updatedData, config);
       await fetchMeetings();
       return response.data;
     } catch (err) {
@@ -60,7 +60,7 @@ const useMeetings = () => {
   const deleteMeeting = async (id) => {
     try {
       const config = getRequestConfig();
-      const response = await axios.delete(`senate-meetings/${id}`, config);
+      const response = await axios.delete(`api/senate-meetings/${id}`, config);
       await fetchMeetings();
       return response.data;
     } catch (err) {
@@ -73,7 +73,7 @@ const useMeetings = () => {
   const openSubmissions = async (id) => {
     try {
       const config = getRequestConfig();
-      const response = await axios.patch(`senate-meetings/${id}/open`, {}, config);
+      const response = await axios.patch(`api/senate-meetings/${id}/open`, {}, config);
       await fetchMeetings();
       return response.data;
     } catch (err) {
@@ -86,7 +86,7 @@ const useMeetings = () => {
     try {
       const config = getRequestConfig();
       const response = await axios.post(
-        `senate-meetings/${id}/notify-members`,
+        `/api/senate-meetings/${id}/notify-members`,
         text ? { text } : {},
         config,
       );
@@ -101,7 +101,7 @@ const useMeetings = () => {
   const closeSubmissions = async (id) => {
     try {
       const config = getRequestConfig();
-      const response = await axios.patch(`senate-meetings/${id}/close`, {}, config);
+      const response = await axios.patch(`api/senate-meetings/${id}/close`, {}, config);
       await fetchMeetings();
       return response.data;
     } catch (err) {
@@ -113,7 +113,7 @@ const useMeetings = () => {
   const scheduleMeeting = async (id) => {
     try {
       const config = getRequestConfig();
-      const response = await axios.patch(`senate-meetings/${id}/schedule`, {}, config);
+      const response = await axios.patch(`api/senate-meetings/${id}/schedule`, {}, config);
       await fetchMeetings();
       return response.data;
     } catch (err) {
@@ -126,7 +126,7 @@ const useMeetings = () => {
   const addAnnouncement = async (id, text) => {
     try {
       const config = getRequestConfig();
-      const response = await axios.post(`senate-meetings/${id}/announcements`, { text }, config);
+      const response = await axios.post(`api/senate-meetings/${id}/announcements`, { text }, config);
       await fetchMeetings();
       return response.data;
     } catch (err) {
@@ -138,7 +138,7 @@ const useMeetings = () => {
   const removeAnnouncement = async (id, index) => {
     try {
       const config = getRequestConfig();
-      const response = await axios.delete(`senate-meetings/${id}/announcements/${index}`, config);
+      const response = await axios.delete(`api/senate-meetings/${id}/announcements/${index}`, config);
       await fetchMeetings();
       return response.data;
     } catch (err) {

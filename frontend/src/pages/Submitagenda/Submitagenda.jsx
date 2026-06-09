@@ -125,7 +125,7 @@ const Submitagenda = ({ embedded = false, lockedMeetingId: lockedMeetingIdProp =
       };
 
       // Use axios for multipart upload (browser will set Content-Type boundary)
-      const res = await axios.post('agendas', form, apiConfig);
+      const res = await axios.post('api/agendas', form, apiConfig);
 
       setMessage({ type: 'success', text: res.data?.message || 'Agenda submitted successfully.' });
       setTitle('');
@@ -168,7 +168,7 @@ const Submitagenda = ({ embedded = false, lockedMeetingId: lockedMeetingIdProp =
     let cancelled = false;
     (async () => {
       try {
-        const res = await axios.get(`senate-meetings/${meetingId}`, {
+        const res = await axios.get(`api/senate-meetings/${meetingId}`, {
           headers: getAuthHeaders(),
         });
         if (!cancelled) {

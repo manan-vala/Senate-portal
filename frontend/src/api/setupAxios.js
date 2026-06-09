@@ -1,8 +1,6 @@
 import axios from 'axios';
 import { loadingManager } from './loadingManager';
 
-axios.defaults.baseURL = import.meta.env.VITE_BACKEND_URL || '/api';
-
 const isTrackedApiRequest = (config) => {
   if (config?.skipGlobalLoader) return false;
 
