@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ShieldAlert, LogIn, ArrowLeft } from 'lucide-react';
+import { publicUrl } from '../../utils/publicUrl';
 
 const Login = () => {
   const [searchParams] = useSearchParams();
@@ -19,7 +20,7 @@ const Login = () => {
     <div className="min-h-screen bg-[#030F26] flex flex-col items-center justify-center p-6 text-white font-[Inter,-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif]">
       {/* Brand Header */}
       <div className="flex flex-col items-center mb-12 mt-8">
-        <img src="/logo.png" alt="IITG Logo" className="w-20 h-20 bg-white rounded-full p-1 mb-4 shadow-[0_0_20px_rgba(255,255,255,0.1)]" />
+        <img src={publicUrl('logo.png')} alt="IITG Logo" className="w-20 h-20 bg-white rounded-full p-1 mb-4 shadow-[0_0_20px_rgba(255,255,255,0.1)]" />
         <h1 className="text-3xl font-bold tracking-wide text-center">Students' Senate Portal</h1>
         <p className="text-[#a0aec0] mt-2 text-center">Sign in to access your portal features</p>
       </div>
