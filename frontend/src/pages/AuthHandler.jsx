@@ -23,15 +23,18 @@ export default function AuthHandler() {
         // Ensure redirect is a safe absolute path
         let target = redirect || '/';
         try { target = decodeURIComponent(target); } catch (e) {}
-        if (!target.startsWith('/')) target = '/' + target;
+        // if (!target.startsWith('/')) target = '/' + target;
+        if (target.startsWith('/')) target = target.slice(1);
 
         // Perform a full-location replace to ensure router picks up auth state
         // window.location.replace(target);
         const base = import.meta.env.VITE_BASE || '/';
         let finalTarget = target;
         if (!target.startsWith(base)) {
-          finalTarget = base.replace(/\/$/, '') + '/' + target.replace(/^\//, '');
+          // finalTarget = base.replace(/\/$/, '') + '/' + target.replace(/^\//, '');
+          finalTarget = base + target;
         }
+        console.log("Redirecting to " , finalTarget);
         window.location.replace(finalTarget);
         return;
       } else {

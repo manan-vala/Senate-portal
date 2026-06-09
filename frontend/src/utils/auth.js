@@ -164,5 +164,6 @@ export const logout = () => {
   localStorage.removeItem('token');
   localStorage.removeItem('userToken');
   // window.location.href = '/';
+  console.log(import.meta.env.VITE_BASE);
   window.location.href = import.meta.env.VITE_BASE || '/';
 };
