@@ -26,6 +26,7 @@ export default function VPUploadMinutes() {
   const [localError, setLocalError] = useState(null);
   const [successMessage, setSuccessMessage] = useState('');
   const [replacingMinutesId, setReplacingMinutesId] = useState(null);
+  const [suppressExistingMinutesBanner, setSuppressExistingMinutesBanner] = useState(false);
 
   const sortedMeetings = useMemo(
     () =>
@@ -87,6 +88,7 @@ export default function VPUploadMinutes() {
     try {
       await uploadMinutesFile(selectedMeetingId, file);
       setSuccessMessage('Minutes uploaded and published. They are now visible on the Minutes page.');
+      setSuppressExistingMinutesBanner(true);
       setFile(null);
       e.currentTarget.reset();
       await refetch();
@@ -242,6 +244,7 @@ export default function VPUploadMinutes() {
                 setSelectedMeetingId(e.target.value);
                 setLocalError(null);
                 setSuccessMessage('');
+                setSuppressExistingMinutesBanner(false);
               }}
               disabled={meetingsLoading || uploading}
             >
@@ -257,7 +260,7 @@ export default function VPUploadMinutes() {
             </select>
           </div>
 
-          {selectedMinutesRecord && (
+          {selectedMinutesRecord && !suppressExistingMinutesBanner && (
             <div
               style={{
                 marginBottom: '20px',
