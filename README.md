@@ -153,7 +153,7 @@ See [Environment Variables](#environment-variables) for details.
 Ensure MongoDB is running. The backend defaults to:
 
 ```
-mongodb://127.0.0.1:27017/senate_portal
+your mongodb url
 ```
 
 ### 4. Run the backend
