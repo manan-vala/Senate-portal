@@ -27,10 +27,10 @@ router.get('/:senateId', protect, getMinutesForMeeting);
 router.patch('/:id/publish', protect, roleMiddleware('vp'), publishMinutes);
 
 // VP only - upload minutes document (pdf/docx)
-router.post('/upload/:senateId', protect, roleMiddleware('vp'), uploadDocument.single('file'), uploadMinutesFile);
+router.post('/upload/:senateId', protect, roleMiddleware('vp', 'admin'), uploadDocument.single('file'), uploadMinutesFile);
 
 // VP only - replace or delete an uploaded minutes file
-router.put('/file/:id', protect, roleMiddleware('vp'), uploadDocument.single('file'), replaceMinutesFile);
-router.delete('/file/:id', protect, roleMiddleware('vp'), deleteMinutesFile);
+router.put('/file/:id', protect, roleMiddleware('vp', 'admin'), uploadDocument.single('file'), replaceMinutesFile);
+router.delete('/file/:id', protect, roleMiddleware('vp', 'admin'), deleteMinutesFile);
 
 export default router;

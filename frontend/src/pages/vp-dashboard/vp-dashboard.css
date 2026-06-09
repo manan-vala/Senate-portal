@@ -838,6 +838,11 @@
   border-bottom: none;
 }
 
+.vp-table .vp-table-actions-col {
+  min-width: 240px;
+  white-space: nowrap;
+}
+
 .vp-table tbody tr:hover {
   background-color: #f8fafc;
 }
