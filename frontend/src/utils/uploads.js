@@ -7,9 +7,7 @@ export function resolveUploadUrl(storedPath) {
   if (/^https?:\/\//i.test(storedPath)) return storedPath;
 
   const path = storedPath.startsWith('/') ? storedPath : `/${storedPath}`;
-  const backend = (import.meta.env.VITE_BACKEND_URL || '')
-    .replace(/\/api\/?$/, '')
-    .replace(/\/$/, '');
+  const backend = (import.meta.env.VITE_BACKEND_URL || '').replace(/\/$/, '');
   return backend ? `${backend}${path}` : path;
 }
 

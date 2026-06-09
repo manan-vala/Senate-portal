@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { getAuthHeaders, isAuthenticated } from '../utils/auth';
+import { getAuthHeaders } from '../utils/auth';
 
 const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
   const [notifications, setNotifications] = useState([]);
@@ -18,7 +18,7 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
     setError(null);
     try {
       const config = getRequestConfig();
-      const response = await axios.get(`notifications${scopeQuery}`, {
+      const response = await axios.get(`api/notifications${scopeQuery}`, {
         ...config,
         skipGlobalLoader: silent,
       });
@@ -44,7 +44,7 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
     }
     try {
       const config = getRequestConfig();
-      const response = await axios.get(`notifications/count${scopeQuery}`, {
+      const response = await axios.get(`api/notifications/count${scopeQuery}`, {
         ...config,
         skipGlobalLoader: true,
       });
@@ -58,7 +58,7 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
   const markAsRead = async (id) => {
     try {
       const config = getRequestConfig();
-      await axios.patch(`notifications/${id}/read`, {}, config);
+      await axios.patch(`api/notifications/${id}/read`, {}, config);
       
       // Update local state
       setNotifications((prev) =>
@@ -78,7 +78,7 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
       if (unreadIds.length === 0) return;
 
       const config = getRequestConfig();
-      await axios.patch('notifications/read', { ids: unreadIds }, config);
+      await axios.patch('api/notifications/read', { ids: unreadIds }, config);
 
       // Update local state
       setNotifications((prev) =>
@@ -95,7 +95,7 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
   const createCustomNotification = async (notificationData) => {
     try {
       const config = getRequestConfig();
-      const response = await axios.post('notifications', notificationData, config);
+      const response = await axios.post('api/notifications', notificationData, config);
       return response.data;
     } catch (err) {
       console.error('Error creating notification:', err);
@@ -107,7 +107,7 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
   const announceMeetingNotifications = async (announcementData) => {
     try {
       const config = getRequestConfig();
-      const response = await axios.post('notifications/announce', announcementData, config);
+      const response = await axios.post('api/notifications/announce', announcementData, config);
       return response.data;
     } catch (err) {
       console.error('Error announcing meeting notifications:', err);
@@ -119,7 +119,7 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
   const updateNotification = async (id, updatedData) => {
     try {
       const config = getRequestConfig();
-      const response = await axios.put(`notifications/${id}`, updatedData, config);
+      const response = await axios.put(`api/notifications/${id}`, updatedData, config);
       await fetchNotifications();
       return response.data;
     } catch (err) {
@@ -132,7 +132,7 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
   const deleteNotification = async (id) => {
     try {
       const config = getRequestConfig();
-      const response = await axios.delete(`notifications/${id}`, config);
+      const response = await axios.delete(`api/notifications/${id}`, config);
       await fetchNotifications();
       await fetchUnreadCount();
       return response.data;

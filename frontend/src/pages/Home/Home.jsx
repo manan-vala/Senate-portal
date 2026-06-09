@@ -1,6 +1,5 @@
 import './Home.css';
 import useUpcomingMeeting from '../../hooks/useUpcomingMeeting';
-import { publicAsset } from '../../utils/publicAssets';
 import SenateMeetingCard from '../../components/MainBody/Cards/SenateMeetingCard';
 import SubmissionCard from '../../components/MainBody/Cards/SubmissionCard';
 import CalendarWidget from '../../components/MainBody/Calendar/CalendarWidget';
@@ -12,7 +11,7 @@ const Home = () => {
   return (
     <div
       className="home-page-wrapper"
-      style={{ '--home-bg-url': `url('${publicAsset('images/home-bg.png')}')` }}
+      style={{ '--home-bg-url': "url('/images/home-bg.png')" }}
     >
       
       {/* Top Hero Row (Welcome Text, Action Cards, and Deadlines/Calendar Grid) */}

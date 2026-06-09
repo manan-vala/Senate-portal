@@ -11,7 +11,7 @@ const usePublicMeetings = () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await axios.get('senate-meetings/public');
+      const response = await axios.get('api/senate-meetings/public');
       setConducted(response.data?.conducted || []);
       setScheduled(response.data?.scheduled || []);
     } catch (err) {

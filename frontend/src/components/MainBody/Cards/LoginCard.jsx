@@ -1,9 +1,11 @@
 import './CSS/LoginCard.css';
-import { getMicrosoftLoginUrl } from '../../../utils/publicAssets';
 
 const LoginCard = () => {
+  const backend = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+
   const handleLogin = () => {
-    window.location.href = getMicrosoftLoginUrl();
+    const origin = encodeURIComponent(window.location.origin);
+    window.location.href = `${backend}/auth/microsoft?origin=${origin}`;
   };
 
   return (

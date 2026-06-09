@@ -3,7 +3,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Home, LayoutDashboard, Calendar, BookOpen, Bell, Lock, Menu, X, LogOut } from 'lucide-react';
 import useNotifications from '../../hooks/useNotifications';
 import { getCurrentUser, getCurrentRole, logout, normalizeRole } from '../../utils/auth';
-import { publicAsset } from '../../utils/publicAssets';
 import NotificationDropdown from './NotificationDropdown';
 
 const MOBILE_NAV_LINK =
@@ -151,7 +150,7 @@ const Navbar = () => {
       {/* Brand */}
       <div className="flex min-w-0 flex-1 items-center gap-3 lg:flex-none">
         <img
-          src={publicAsset('logo.png')}
+          src="/logo.png"
           alt="IITG Logo"
           className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-0.5 sm:h-11 sm:w-11 lg:h-[50px] lg:w-[50px]"
         />

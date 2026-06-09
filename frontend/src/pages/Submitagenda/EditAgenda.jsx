@@ -54,7 +54,7 @@ const EditAgenda = ({ embedded = false, returnPath = '/dashboard' }) => {
       setFetchLoading(true);
       setFetchError(null);
       try {
-        const res = await axios.get(`agendas/${id}`, {
+        const res = await axios.get(`api/agendas/${id}`, {
           headers: getAuthHeaders(),
         });
         const agenda = res.data;
@@ -143,7 +143,7 @@ const EditAgenda = ({ embedded = false, returnPath = '/dashboard' }) => {
 
       const headers = getAuthHeaders();
 
-      await axios.patch(`agendas/${id}`, form, { headers });
+      await axios.patch(`api/agendas/${id}`, form, { headers });
 
       setMessage({ type: 'success', text: 'Agenda updated successfully!' });
       // Navigate back to dashboard after a short delay
