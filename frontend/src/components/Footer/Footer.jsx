@@ -21,6 +21,7 @@ const Footer = () => {
           <ul className="list-none p-0 m-0 flex flex-col gap-[10px] max-[480px]:items-center">
             <li><a href="https://swc.iitg.ac.in/saportal/sgc" target="_blank" rel="noopener noreferrer" className="text-[#a0aec0] no-underline text-[1.05rem] transition-colors duration-200 ease-in hover:text-white max-[480px]:px-[6px] max-[480px]:py-[10px] max-[480px]:inline-block max-[480px]:text-[1rem] max-[360px]:text-[0.95rem]">About Senate</a></li>
             <li><a href="https://www.iitg.ac.in/acad/academic_calendar.php" target="_blank" rel="noopener noreferrer" className="text-[#a0aec0] no-underline text-[1.05rem] transition-colors duration-200 ease-in hover:text-white max-[480px]:px-[6px] max-[480px]:py-[10px] max-[480px]:inline-block max-[480px]:text-[1rem] max-[360px]:text-[0.95rem]">Academic Calendar</a></li>
+            <li><a href="https://academic.iitg.ac.in/sso/" target="_blank" rel="noopener noreferrer" className="text-[#a0aec0] no-underline text-[1.05rem] transition-colors duration-200 ease-in hover:text-white max-[480px]:px-[6px] max-[480px]:py-[10px] max-[480px]:inline-block max-[480px]:text-[1rem] max-[360px]:text-[0.95rem]">SSO</a></li>
           </ul>
         </div>
 
