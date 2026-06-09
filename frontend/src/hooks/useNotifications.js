@@ -1,68 +1,75 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { getAuthHeaders, isAuthenticated } from '../utils/auth';
+import { getAuthHeaders, getAuthToken } from '../utils/auth';
 
-const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
+const NOTIFICATION_POLL_MS = 60_000;
+
+const useNotifications = ({ scope = 'inbox' } = {}) => {
+  const scopeQuery = scope === 'all' ? '?scope=all' : '';
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const scopeQuery = scope === 'all' ? '?scope=all' : '';
+  const getRequestConfig = (silent = false) => ({
+    headers: getAuthHeaders(),
+    skipGlobalLoader: silent,
+  });
 
-  const getRequestConfig = useCallback(() => ({ headers: getAuthHeaders() }), []);
-
-  // Fetch notifications (inbox = current user; all = VP hub view)
-  const fetchNotifications = useCallback(async ({ silent = false } = {}) => {
-    setLoading(true);
-    setError(null);
+  const fetchNotifications = async ({ silent = false } = {}) => {
+    if (!silent) {
+      setLoading(true);
+      setError(null);
+    }
     try {
-      const config = getRequestConfig();
-      const response = await axios.get(`api/notifications${scopeQuery}`, {
-        ...config,
-        skipGlobalLoader: silent,
-      });
+      const response = await axios.get(
+        `api/notifications${scopeQuery}`,
+        getRequestConfig(silent),
+      );
       setNotifications(Array.isArray(response.data) ? response.data : []);
     } catch (err) {
       console.error('Error fetching notifications:', err);
-      setError(
-        err.response?.data?.message ||
-        err.response?.data ||
-        err.message ||
-        'Failed to fetch notifications.'
-      );
+      if (!silent) {
+        setError(
+          err.response?.data?.message ||
+            err.response?.data ||
+            err.message ||
+            'Failed to fetch notifications.',
+        );
+      }
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
-  }, [getRequestConfig, scopeQuery]);
+  };
 
-  // Fetch unread count
-  const fetchUnreadCount = useCallback(async () => {
-    if (!isAuthenticated()) {
+  const fetchUnreadCount = async () => {
+    if (!getAuthToken()) {
       setUnreadCount(0);
       return;
     }
     try {
-      const config = getRequestConfig();
-      const response = await axios.get(`api/notifications/count${scopeQuery}`, {
-        ...config,
-        skipGlobalLoader: true,
-      });
+      const response = await axios.get(
+        `api/notifications/count${scopeQuery}`,
+        getRequestConfig(true),
+      );
       setUnreadCount(response.data?.unread ?? 0);
     } catch (err) {
       console.error('Error fetching unread count:', err);
     }
-  }, [getRequestConfig, scopeQuery]);
+  };
 
-  // Mark single notification as read
+  const pollNotifications = ({ silent = true } = {}) => {
+    fetchNotifications({ silent });
+    fetchUnreadCount();
+  };
+
   const markAsRead = async (id) => {
     try {
-      const config = getRequestConfig();
-      await axios.patch(`api/notifications/${id}/read`, {}, config);
-      
-      // Update local state
+      await axios.patch(`api/notifications/${id}/read`, {}, getRequestConfig());
       setNotifications((prev) =>
-        prev.map((n) => (n._id === id ? { ...n, isRead: true } : n))
+        prev.map((n) => (n._id === id ? { ...n, isRead: true } : n)),
       );
       setUnreadCount((prev) => Math.max(0, prev - 1));
     } catch (err) {
@@ -71,18 +78,15 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
     }
   };
 
-  // Mark all or many notifications as read
   const markAllRead = async () => {
     try {
       const unreadIds = notifications.filter((n) => !n.isRead).map((n) => n._id);
       if (unreadIds.length === 0) return;
 
-      const config = getRequestConfig();
-      await axios.patch('api/notifications/read', { ids: unreadIds }, config);
+      await axios.patch('api/notifications/read', { ids: unreadIds }, getRequestConfig());
 
-      // Update local state
       setNotifications((prev) =>
-        prev.map((n) => (unreadIds.includes(n._id) ? { ...n, isRead: true } : n))
+        prev.map((n) => (unreadIds.includes(n._id) ? { ...n, isRead: true } : n)),
       );
       setUnreadCount(0);
     } catch (err) {
@@ -91,11 +95,9 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
     }
   };
 
-  // VP Action: Create custom notification (VP only)
   const createCustomNotification = async (notificationData) => {
     try {
-      const config = getRequestConfig();
-      const response = await axios.post('api/notifications', notificationData, config);
+      const response = await axios.post('api/notifications', notificationData, getRequestConfig());
       return response.data;
     } catch (err) {
       console.error('Error creating notification:', err);
@@ -103,11 +105,13 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
     }
   };
 
-  // VP Action: Announce meeting-related notifications (submission/deadline/meeting etc.)
   const announceMeetingNotifications = async (announcementData) => {
     try {
-      const config = getRequestConfig();
-      const response = await axios.post('api/notifications/announce', announcementData, config);
+      const response = await axios.post(
+        'api/notifications/announce',
+        announcementData,
+        getRequestConfig(),
+      );
       return response.data;
     } catch (err) {
       console.error('Error announcing meeting notifications:', err);
@@ -115,12 +119,10 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
     }
   };
 
-  // VP Action: Update an existing notification
   const updateNotification = async (id, updatedData) => {
     try {
-      const config = getRequestConfig();
-      const response = await axios.put(`api/notifications/${id}`, updatedData, config);
-      await fetchNotifications();
+      const response = await axios.put(`api/notifications/${id}`, updatedData, getRequestConfig());
+      await fetchNotifications({ silent: true });
       return response.data;
     } catch (err) {
       console.error('Error updating notification:', err);
@@ -128,12 +130,10 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
     }
   };
 
-  // VP Action: Delete a notification
   const deleteNotification = async (id) => {
     try {
-      const config = getRequestConfig();
-      const response = await axios.delete(`api/notifications/${id}`, config);
-      await fetchNotifications();
+      const response = await axios.delete(`api/notifications/${id}`, getRequestConfig());
+      await fetchNotifications({ silent: true });
       await fetchUnreadCount();
       return response.data;
     } catch (err) {
@@ -142,34 +142,27 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
     }
   };
 
-  // Refetch wrapper
-  const refetch = useCallback(() => {
+  const refetch = () => {
     fetchNotifications();
     fetchUnreadCount();
-  }, [fetchNotifications, fetchUnreadCount]);
+  };
 
   useEffect(() => {
     fetchNotifications();
     fetchUnreadCount();
-  }, [fetchNotifications, fetchUnreadCount]);
 
-  useEffect(() => {
-    if (!pollMs || pollMs < 5000) return undefined;
-    const interval = setInterval(() => {
-      fetchNotifications({ silent: true });
-      fetchUnreadCount();
-    }, pollMs);
-    return () => clearInterval(interval);
-  }, [fetchNotifications, fetchUnreadCount, pollMs]);
+    const intervalId = window.setInterval(() => {
+      pollNotifications({ silent: true });
+    }, NOTIFICATION_POLL_MS);
 
-  useEffect(() => {
-    const refresh = () => {
-      fetchNotifications({ silent: true });
-      fetchUnreadCount();
+    const handleRefresh = () => pollNotifications({ silent: true });
+    window.addEventListener('notifications:refresh', handleRefresh);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('notifications:refresh', handleRefresh);
     };
-    window.addEventListener('notifications:refresh', refresh);
-    return () => window.removeEventListener('notifications:refresh', refresh);
-  }, [fetchNotifications, fetchUnreadCount]);
+  }, [scope]);
 
   return {
     notifications,
@@ -182,7 +175,7 @@ const useNotifications = ({ scope = 'inbox', pollMs = 45000 } = {}) => {
     createCustomNotification,
     announceMeetingNotifications,
     updateNotification,
-    deleteNotification
+    deleteNotification,
   };
 };
 

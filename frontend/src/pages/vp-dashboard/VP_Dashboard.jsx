@@ -97,7 +97,7 @@ const VP_Dashboard = () => {
     announceMeetingNotifications,
     updateNotification,
     deleteNotification,
-  } = useNotifications({ scope: "all", pollMs: 0 });
+  } = useNotifications({ scope: "all" });
 
   // --- Sidebar Responsive Toggle Handlers ---
   const [isSidebarOpen, setIsSidebarOpen] = useState(false); // Mobile Drawer (Closed by default)
